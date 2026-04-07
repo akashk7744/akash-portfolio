@@ -1,0 +1,138 @@
+.footer {
+  background: var(--ink);
+  padding: 4rem 3rem 2rem;
+}
+
+.footer__inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3rem;
+  flex-wrap: wrap;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.08);
+  margin-bottom: 2rem;
+}
+
+.footer__logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.footer__logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--rust);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+}
+
+.footer__logo span:last-child {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+
+.footer__tagline {
+  font-size: 0.8rem;
+  color: var(--stone);
+  font-style: italic;
+}
+
+.footer__copy {
+  font-size: 0.8rem;
+  color: var(--stone);
+  margin-bottom: 0.4rem;
+}
+
+.footer__built {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(140, 130, 114, 0.5);
+}
+
+.footer__right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.footer__social {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  transition: color 0.2s;
+  cursor: none;
+}
+
+.footer__social:hover {
+  color: var(--rust);
+}
+
+.footer__bar {
+  display: flex;
+  justify-content: center;
+}
+
+.footer__available {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+.footer__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.25);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(122, 158, 126, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(122, 158, 126, 0.1);
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    padding: 3rem 1.5rem 2rem;
+  }
+  .footer__inner {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .footer__right {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

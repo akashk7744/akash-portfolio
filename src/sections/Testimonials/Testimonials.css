@@ -1,0 +1,138 @@
+.testimonials {
+  padding: 8rem 3rem;
+  background: var(--cream);
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 6rem;
+  align-items: start;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.testimonials__header {
+  padding-top: 1rem;
+}
+
+.testimonials__body {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.8s var(--ease-expo) 0.2s,
+    transform 0.8s var(--ease-expo) 0.2s;
+}
+
+.testimonials__body.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.testimonials__quote-wrap {
+  position: relative;
+  min-height: 320px;
+}
+
+.testimonials__mark {
+  position: absolute;
+  top: -2rem;
+  left: -1rem;
+  font-family: var(--font-serif);
+  font-size: 10rem;
+  color: rgba(200, 75, 47, 0.08);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.testimonials__quote {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(20px);
+  transition:
+    opacity 0.5s var(--ease-expo),
+    transform 0.5s var(--ease-expo);
+  pointer-events: none;
+}
+
+.testimonials__quote.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  position: relative;
+}
+
+.testimonials__quote p {
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  line-height: 1.7;
+  color: var(--charcoal);
+  font-style: italic;
+  margin-bottom: 2.5rem;
+  border-left: 3px solid var(--accent);
+  padding-left: 1.5rem;
+}
+
+.testimonials__quote footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.testimonials__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--cream);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.testimonials__quote footer strong {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.testimonials__quote footer span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--stone);
+  margin-top: 0.15rem;
+}
+
+.testimonials__nav {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.testimonials__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(140, 130, 114, 0.4);
+  transition: all 0.3s var(--ease-expo);
+  cursor: none;
+}
+
+.testimonials__dot.active {
+  width: 28px;
+  border-radius: 4px;
+  background: var(--rust);
+}
+
+@media (max-width: 900px) {
+  .testimonials {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 5rem 1.5rem;
+  }
+}

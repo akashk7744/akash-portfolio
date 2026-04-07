@@ -1,0 +1,120 @@
+.process {
+  padding: 8rem 3rem;
+  background: var(--mist);
+}
+
+.process__header {
+  margin-bottom: 5rem;
+}
+
+.process__steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.process-step {
+  position: relative;
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.7s var(--ease-expo) var(--delay),
+    transform 0.7s var(--ease-expo) var(--delay);
+  padding: 0 2rem 3rem 0;
+}
+
+.process-step.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.process-step__connector {
+  position: absolute;
+  top: 2.2rem;
+  right: 0;
+  width: 40%;
+  height: 1px;
+  background: linear-gradient(to right, var(--stone), transparent);
+  opacity: 0.3;
+}
+
+.process-step__num {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  color: rgba(13, 13, 13, 0.06);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+
+.process-step__body {
+  padding-right: 1rem;
+}
+
+.process-step__icon {
+  font-size: 1.5rem;
+  color: var(--rust);
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.process-step__title {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+
+.process-step__desc {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--charcoal);
+  margin-bottom: 1.25rem;
+}
+
+.process-step__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.process-step__tools span {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.process-step__tools span::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 1px;
+  background: var(--rust);
+}
+
+@media (max-width: 900px) {
+  .process__steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem;
+  }
+  .process-step__connector {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .process {
+    padding: 5rem 1.5rem;
+  }
+  .process__steps {
+    grid-template-columns: 1fr;
+  }
+}
