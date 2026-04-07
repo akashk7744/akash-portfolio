@@ -3,26 +3,26 @@ import type { Testimonial } from '@/types';
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "Arya completely transformed how our users experience our fintech platform. She didn't just design screens — she redesigned our entire way of thinking about the product. The 3x increase in session time speaks for itself.",
-    name: 'Priya Mehta',
-    role: 'CPO, Bloom Finance',
-    company: 'BF',
-    color: '#7A9E7E',
+      "Akash completely transformed how our users experience our platform. He didn't just design screens -- he redesigned our entire way of thinking about the product. The increase in user engagement speaks for itself.",
+    name: 'Sushant Bhalerao',
+    role: 'Co-Founder, EC Infosolutions',
+    company: 'EC',
+    color: '#2D81E0',
   },
   {
     quote:
-      'Working with Arya is rare. She asks the questions no one else thinks to ask, then delivers designs that feel inevitable in hindsight. Our onboarding drop-off fell by 52% after her redesign.',
-    name: 'Rohan Kapoor',
-    role: 'CEO, Forma Studio',
-    company: 'FS',
+      'Working with Akash is a pleasure. He asks the questions no one else thinks to ask, then delivers designs that feel inevitable in hindsight. His attention to detail and user-first approach is what sets him apart.',
+    name: 'Shreyasee Bhalerao',
+    role: 'Co-Founder, EC Infosolutions',
+    company: 'EC',
     color: '#C84B2F',
   },
   {
     quote:
-      "Arya has an extraordinary ability to translate complex clinical workflows into interfaces that doctors actually want to use. She's not a designer who codes — she's a designer who thinks like a product manager.",
-    name: 'Dr. Anika Singh',
-    role: 'Co-Founder, Aether Health',
-    company: 'AH',
+      "Akash has an extraordinary ability to translate complex requirements into interfaces that users actually want to use. He's not just a designer -- he's a problem solver who thinks like a product manager.",
+    name: 'Kaustubh Bhalerao',
+    role: 'EC Infosolutions',
+    company: 'EC',
     color: '#D4A843',
   },
 ];

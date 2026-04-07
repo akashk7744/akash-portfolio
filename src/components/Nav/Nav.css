@@ -18,6 +18,24 @@
   border-bottom: 1px solid rgba(140, 130, 114, 0.2);
 }
 
+/* Dark variant for pages with dark hero backgrounds */
+.nav--dark .nav__logo-name,
+.nav--dark .nav__link,
+.nav--dark .nav__burger span {
+  color: var(--cream);
+}
+.nav--dark .nav__burger span {
+  background: var(--cream);
+}
+.nav--dark.nav--scrolled .nav__logo-name,
+.nav--dark.nav--scrolled .nav__link,
+.nav--dark.nav--scrolled .nav__burger span {
+  color: var(--ink);
+}
+.nav--dark.nav--scrolled .nav__burger span {
+  background: var(--ink);
+}
+
 .nav__logo {
   display: flex;
   align-items: center;
@@ -49,20 +67,21 @@
 .nav__links {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 1.2rem;
   list-style: none;
 }
 
 .nav__link {
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
   position: relative;
   padding-bottom: 2px;
   cursor: none;
+  white-space: nowrap;
 }
 
 .nav__link::after {
@@ -76,15 +95,16 @@
   transition: width 0.3s var(--ease-expo);
 }
 
-.nav__link:hover::after {
+.nav__link:hover::after,
+.nav__link--active::after {
   width: 100%;
 }
 
 .nav__cta {
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cream);
   background: var(--ink);

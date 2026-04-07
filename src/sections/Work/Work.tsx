@@ -1,8 +1,16 @@
 import { memo } from 'react';
+import { Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { PROJECTS } from '@/data/projects';
 import type { Project } from '@/types';
 import './Work.css';
+
+const PROJECT_SLUGS: Record<string, string> = {
+  '01': 'bloom-finance',
+  '02': 'forma-studio',
+  '03': 'aether-health',
+  '04': 'kinetic-commerce',
+};
 
 interface ProjectCardProps {
   project: Project;
@@ -11,9 +19,11 @@ interface ProjectCardProps {
 
 const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardProps) {
   const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
+  const slug = PROJECT_SLUGS[project.id];
 
   return (
-    <article
+    <Link
+      to={`/project/${slug}`}
       ref={ref}
       className={`project-card ${inView ? 'in-view' : ''}`}
       style={{ '--delay': `${index * 0.12}s`, '--accent': project.color } as React.CSSProperties}
@@ -52,7 +62,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
         </div>
         <div className="project-card__footer">
           <span className="project-card__role">{project.role}</span>
-          <button className="project-card__arrow" data-cursor aria-label={`View ${project.title}`}>
+          <span className="project-card__arrow" aria-label={`View ${project.title}`}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
                 d="M4 10H16M12 6l4 4-4 4"
@@ -62,10 +72,10 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
                 strokeLinejoin="round"
               />
             </svg>
-          </button>
+          </span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 });
 
@@ -92,7 +102,7 @@ export default function Work() {
       </div>
 
       <div className="work__more">
-        <button className="work__more-btn" data-cursor>
+        <Link to="/experience" className="work__more-btn" data-cursor>
           See All Projects
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path
@@ -103,7 +113,7 @@ export default function Work() {
               strokeLinejoin="round"
             />
           </svg>
-        </button>
+        </Link>
       </div>
     </section>
   );

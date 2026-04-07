@@ -36,7 +36,7 @@ export default function About() {
           </h2>
           <div className={`about__portrait ${inView ? 'in-view' : ''}`}>
             <div className="about__portrait-inner">
-              <div className="about__initials">AS</div>
+              <div className="about__initials">AK</div>
               <div className="about__portrait-deco" />
             </div>
           </div>
@@ -45,18 +45,19 @@ export default function About() {
         <div className="about__right">
           <div className={`about__bio ${inView ? 'in-view' : ''}`}>
             <p>
-              Hi, I'm <strong>Arya Sharma</strong> — a product designer based in Mumbai with 5+
-              years crafting interfaces that solve real problems for real people. I believe great
-              design is invisible: it just works.
+              Hi, I'm <strong>Akash Khangare</strong> — a UI/UX Designer based in Pune,
+              passionate about creating user-centered designs that are both aesthetically pleasing
+              and functional. I believe great design is invisible: it just works.
             </p>
             <p>
-              My process blends deep user empathy with systems thinking. I spend as much time in
-              user interviews as I do in Figma — because the best interfaces emerge from genuine
-              understanding, not assumptions.
+              I have a strong foundation in design principles and am constantly seeking to improve
+              my skills and stay up-to-date with the latest trends and technologies. I am a
+              collaborator at heart and enjoy working with teams to create meaningful and impactful
+              designs.
             </p>
             <p>
-              Previously at <strong>Razorpay</strong>, <strong>Meesho</strong>, and a handful of
-              early-stage startups where I wore every design hat imaginable.
+              Currently at <strong>EC Infosolutions Pvt Ltd</strong>, creating intuitive digital
+              experiences for websites and mobile apps.
             </p>
           </div>
 

@@ -28,8 +28,9 @@
 }
 
 .marquee__dot {
+  display: flex;
+  align-items: center;
   color: rgba(245, 240, 232, 0.4);
-  font-size: 0.9rem;
 }
 
 @keyframes marqueeScroll {

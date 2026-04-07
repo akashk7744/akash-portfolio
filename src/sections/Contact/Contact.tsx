@@ -1,5 +1,6 @@
 import { useState, useCallback, type ChangeEvent, type FormEvent } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { Check } from 'lucide-react';
 import { CONTACT_LINKS, PROJECT_TYPES } from '@/data/contact';
 import type { ContactFormData } from '@/types';
 import './Contact.css';
@@ -65,7 +66,7 @@ export default function Contact() {
         <div className={`contact__form-wrap ${inView ? 'in-view' : ''}`}>
           {sent ? (
             <div className="contact__success" role="status">
-              <div className="contact__success-icon">&#10003;</div>
+              <div className="contact__success-icon"><Check size={32} strokeWidth={2.5} /></div>
               <h3>Message sent!</h3>
               <p>I'll get back to you within 24 hours.</p>
             </div>

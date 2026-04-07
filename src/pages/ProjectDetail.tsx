@@ -1,0 +1,226 @@
+import { useCallback } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useInView } from 'react-intersection-observer';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { PROJECT_DETAILS } from '@/data/projectDetails';
+import Nav from '@/components/Nav';
+import Footer from '@/components/Footer';
+import './ProjectDetail.css';
+
+function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
+  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+
+  return (
+    <section
+      className="pd-hero"
+      ref={ref}
+      style={{ '--accent': detail.color } as React.CSSProperties}
+    >
+      <div className={`pd-hero__inner ${inView ? 'in-view' : ''}`}>
+        <Link to="/" className="pd-hero__back" data-cursor>
+          <ArrowLeft size={16} strokeWidth={2} />
+          Back to Home
+        </Link>
+        <div className="pd-hero__meta">
+          <span className="pd-hero__cat">{detail.category}</span>
+          <span className="pd-hero__divider" />
+          <span className="pd-hero__year">{detail.year}</span>
+        </div>
+        <h1 className="pd-hero__title">{detail.title}</h1>
+        <p className="pd-hero__desc">{detail.heroDesc}</p>
+        <div className="pd-hero__info">
+          <div className="pd-hero__info-item">
+            <span className="pd-hero__info-label">Role</span>
+            <span className="pd-hero__info-value">{detail.role}</span>
+          </div>
+          <div className="pd-hero__info-item">
+            <span className="pd-hero__info-label">Client</span>
+            <span className="pd-hero__info-value">{detail.client}</span>
+          </div>
+          <div className="pd-hero__info-item">
+            <span className="pd-hero__info-label">Duration</span>
+            <span className="pd-hero__info-value">{detail.duration}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className={`pd-hero__visual ${inView ? 'in-view' : ''}`}>
+        <div className="pd-hero__mock">
+          <div className="pd-hero__mock-bar">
+            <span /><span /><span />
+          </div>
+          <div className="pd-hero__mock-body">
+            <div className="pd-hero__mock-sidebar" style={{ background: detail.color, opacity: 0.15 }} />
+            <div className="pd-hero__mock-content">
+              <div className="pd-hero__mock-header" style={{ background: detail.color, opacity: 0.1 }} />
+              <div className="pd-hero__mock-lines">
+                <span style={{ width: '80%' }} />
+                <span style={{ width: '60%' }} />
+                <span style={{ width: '90%' }} />
+                <span style={{ width: '45%' }} />
+              </div>
+              <div className="pd-hero__mock-cards">
+                <div style={{ background: detail.color, opacity: 0.12 }} />
+                <div style={{ background: detail.color, opacity: 0.08 }} />
+                <div style={{ background: detail.color, opacity: 0.12 }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function MetricsSection({ metrics, color }: { metrics: { label: string; value: string }[]; color: string }) {
+  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
+
+  return (
+    <section className="pd-metrics" ref={ref}>
+      <div className="pd-metrics__grid">
+        {metrics.map((m, i) => (
+          <div
+            key={m.label}
+            className={`pd-metric ${inView ? 'in-view' : ''}`}
+            style={{ '--delay': `${i * 0.1}s`, '--accent': color } as React.CSSProperties}
+          >
+            <span className="pd-metric__value">{m.value}</span>
+            <span className="pd-metric__label">{m.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CaseStudySection({
+  title,
+  eyebrow,
+  children,
+}: {
+  title: string;
+  eyebrow: string;
+  children: React.ReactNode;
+}) {
+  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+
+  return (
+    <section className="pd-section" ref={ref}>
+      <div className={`pd-section__inner ${inView ? 'in-view' : ''}`}>
+        <p className="section-eyebrow">
+          <span className="eyebrow-line" />
+          {eyebrow}
+        </p>
+        <h2 className="pd-section__title">{title}</h2>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export default function ProjectDetail() {
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+
+  const detail = slug ? PROJECT_DETAILS[slug] : undefined;
+
+  const goHome = useCallback(() => navigate('/'), [navigate]);
+
+  if (!detail) {
+    return (
+      <>
+        <Nav />
+        <section className="pd-not-found">
+          <h1>Project not found</h1>
+          <button className="pd-not-found__btn" onClick={goHome} data-cursor>
+            Back to Home
+          </button>
+        </section>
+        <Footer />
+      </>
+    );
+  }
+
+  const nextProject = PROJECT_DETAILS[detail.nextProject];
+
+  return (
+    <>
+      <Nav />
+      <main className="pd">
+        <ProjectHero detail={detail} />
+
+        <MetricsSection metrics={detail.metrics} color={detail.color} />
+
+        <CaseStudySection eyebrow="The Problem" title="Challenge">
+          <p className="pd-section__text">{detail.challenge}</p>
+        </CaseStudySection>
+
+        <CaseStudySection eyebrow="The Solution" title="Approach">
+          <p className="pd-section__text">{detail.approach}</p>
+        </CaseStudySection>
+
+        <section className="pd-process">
+          <div className="pd-process__inner">
+            <p className="section-eyebrow">
+              <span className="eyebrow-line" />
+              Design Process
+            </p>
+            <h2 className="pd-section__title">How we got there</h2>
+            <div className="pd-process__grid">
+              {detail.process.map((step, i) => (
+                <ProcessCard key={step.title} step={step} index={i} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <CaseStudySection eyebrow="The Impact" title="Outcome">
+          <p className="pd-section__text">{detail.outcome}</p>
+          <div className="pd-tools">
+            <span className="pd-tools__label">Tools Used</span>
+            <div className="pd-tools__list">
+              {detail.tools.map((t) => (
+                <span key={t} className="pd-tool">{t}</span>
+              ))}
+            </div>
+          </div>
+        </CaseStudySection>
+
+        {nextProject && (
+          <section className="pd-next">
+            <div className="pd-next__inner">
+              <p className="pd-next__label">Next Project</p>
+              <Link
+                to={`/project/${nextProject.slug}`}
+                className="pd-next__link"
+                data-cursor
+                style={{ '--accent': nextProject.color } as React.CSSProperties}
+              >
+                <span className="pd-next__title">{nextProject.title}</span>
+                <ArrowRight size={24} strokeWidth={1.5} />
+              </Link>
+              <p className="pd-next__cat">{nextProject.category}</p>
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function ProcessCard({ step, index }: { step: { title: string; desc: string }; index: number }) {
+  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
+
+  return (
+    <div
+      ref={ref}
+      className={`pd-process-card ${inView ? 'in-view' : ''}`}
+      style={{ '--delay': `${index * 0.12}s` } as React.CSSProperties}
+    >
+      <span className="pd-process-card__num">{String(index + 1).padStart(2, '0')}</span>
+      <h3 className="pd-process-card__title">{step.title}</h3>
+      <p className="pd-process-card__desc">{step.desc}</p>
+    </div>
+  );
+}

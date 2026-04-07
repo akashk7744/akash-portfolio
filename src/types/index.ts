@@ -17,7 +17,7 @@ export interface SkillGroup {
 export interface ProcessStep {
   num: string;
   title: string;
-  icon: string;
+  icon: React.ReactNode;
   desc: string;
   tools: string[];
 }
@@ -36,10 +36,6 @@ export interface ContactLink {
   href: string;
 }
 
-export interface NavLink {
-  label: string;
-  sectionId: string;
-}
 
 export interface Stat {
   number: string;
@@ -52,3 +48,41 @@ export interface ContactFormData {
   project: string;
   message: string;
 }
+
+export interface ProjectDetail {
+  slug: string;
+  title: string;
+  category: string;
+  year: string;
+  role: string;
+  client: string;
+  duration: string;
+  color: string;
+  heroDesc: string;
+  challenge: string;
+  approach: string;
+  outcome: string;
+  metrics: { label: string; value: string }[];
+  process: { title: string; desc: string }[];
+  tools: string[];
+  nextProject: string;
+}
+
+export interface Experience {
+  id: string;
+  company: string;
+  role: string;
+  period: string;
+  location: string;
+  desc: string;
+  highlights: string[];
+  tags: string[];
+  color: string;
+}
+
+export interface NavLink {
+  label: string;
+  sectionId?: string;
+  path?: string;
+}
+

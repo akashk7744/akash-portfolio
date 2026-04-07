@@ -11,12 +11,12 @@ const Footer = memo(function Footer() {
         <div className="footer__left">
           <div className="footer__logo">
             <span className="footer__logo-mark">A</span>
-            <span>Arya Sharma</span>
+            <span>Akash Khangare</span>
           </div>
           <p className="footer__tagline">Designing with intention. Shipping with care.</p>
         </div>
         <div className="footer__center">
-          <p className="footer__copy">&copy; {year} Arya Sharma. All rights reserved.</p>
+          <p className="footer__copy">&copy; {year} Akash Khangare. All rights reserved.</p>
           <p className="footer__built">Built with React + Vite + Three.js</p>
         </div>
         <div className="footer__right">

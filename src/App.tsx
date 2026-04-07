@@ -1,16 +1,32 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Cursor from '@/components/Cursor';
 import Home from '@/pages/Home';
+import ProjectDetail from '@/pages/ProjectDetail';
+import Experience from '@/pages/Experience';
 import NotFound from '@/pages/NotFound';
 import './index.css';
 import './App.css';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Cursor />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/project/:slug" element={<ProjectDetail />} />
+        <Route path="/experience" element={<Experience />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

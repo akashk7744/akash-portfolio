@@ -65,6 +65,9 @@
 }
 
 .project-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
   background: var(--mist);
   padding: 2.5rem;
   opacity: 0;
