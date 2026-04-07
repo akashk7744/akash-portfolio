@@ -25,4 +25,12 @@ export const TESTIMONIALS: Testimonial[] = [
     company: 'EC',
     color: '#D4A843',
   },
+  {
+    quote:
+      'Working with Akash is a pleasure. He asks the questions no one else thinks to ask, then delivers designs that feel inevitable in hindsight. His attention to detail and user-first approach is what sets him apart.',
+    name: 'Asma Mulla',
+    role: 'Reporting Manager, EC Infosolutions',
+    company: 'EC',
+    color: '#C84B2F',
+  },
 ];
