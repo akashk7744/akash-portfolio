@@ -223,7 +223,9 @@
   height: 12px;
   border-radius: 50%;
   background: var(--accent, var(--rust));
-  box-shadow: 0 0 0 4px var(--cream), 0 0 0 5px rgba(140, 130, 114, 0.2);
+  box-shadow:
+    0 0 0 4px var(--cream),
+    0 0 0 5px rgba(140, 130, 114, 0.2);
   flex-shrink: 0;
 }
 

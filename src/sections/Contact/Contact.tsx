@@ -66,7 +66,9 @@ export default function Contact() {
         <div className={`contact__form-wrap ${inView ? 'in-view' : ''}`}>
           {sent ? (
             <div className="contact__success" role="status">
-              <div className="contact__success-icon"><Check size={32} strokeWidth={2.5} /></div>
+              <div className="contact__success-icon">
+                <Check size={32} strokeWidth={2.5} />
+              </div>
               <h3>Message sent!</h3>
               <p>I'll get back to you within 24 hours.</p>
             </div>

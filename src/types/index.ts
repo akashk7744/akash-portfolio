@@ -36,7 +36,6 @@ export interface ContactLink {
   href: string;
 }
 
-
 export interface Stat {
   number: string;
   label: string;
@@ -85,4 +84,3 @@ export interface NavLink {
   sectionId?: string;
   path?: string;
 }
-

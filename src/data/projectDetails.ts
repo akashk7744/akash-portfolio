@@ -145,7 +145,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     heroDesc:
       'End-to-end redesign of a $200M retail platform, increasing checkout conversion by 34% through progressive disclosure and smart defaults.',
     challenge:
-      'Kinetic\'s e-commerce platform had a checkout conversion rate 23% below industry average. Cart abandonment was highest on mobile, and the platform\'s outdated visual language was eroding brand trust with younger demographics.',
+      "Kinetic's e-commerce platform had a checkout conversion rate 23% below industry average. Cart abandonment was highest on mobile, and the platform's outdated visual language was eroding brand trust with younger demographics.",
     approach:
       'Ran a comprehensive analytics deep-dive to identify the exact drop-off points, then conducted A/B tests on 12 different checkout variations. Combined quantitative data with qualitative insights from 20 user interviews to arrive at the optimal flow.',
     outcome:

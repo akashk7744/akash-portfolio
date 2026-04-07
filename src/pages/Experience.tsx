@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { ArrowLeft, MapPin } from 'lucide-react';
@@ -53,7 +54,9 @@ const ExperienceCard = memo(function ExperienceCard({
 
         <div className="exp-card__tags">
           {exp.tags.map((t) => (
-            <span key={t} className="exp-card__tag">{t}</span>
+            <span key={t} className="exp-card__tag">
+              {t}
+            </span>
           ))}
         </div>
       </div>
@@ -67,6 +70,13 @@ export default function Experience() {
 
   return (
     <>
+      <Helmet>
+        <title>Experience — Akash Khangare</title>
+        <meta
+          name="description"
+          content="Career journey of Akash Khangare — UI/UX Designer with expertise in user-centered design and product thinking."
+        />
+      </Helmet>
       <Nav dark />
       <main className="experience">
         <section className="exp-hero" ref={heroRef}>
@@ -84,9 +94,8 @@ export default function Experience() {
             </h1>
 
             <p className="exp-hero__intro">
-              Creating intuitive digital experiences for websites and mobile apps —
-              passionate about user-centered designs that are both aesthetically
-              pleasing and functional.
+              Creating intuitive digital experiences for websites and mobile apps — passionate about
+              user-centered designs that are both aesthetically pleasing and functional.
             </p>
           </div>
         </section>

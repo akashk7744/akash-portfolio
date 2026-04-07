@@ -43,18 +43,6 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
     }
   }, [navigate, location.pathname]);
 
-  const handleContact = useCallback(() => {
-    setMenuOpen(false);
-    if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => {
-        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [navigate, location.pathname]);
-
   const toggleMenu = useCallback(() => {
     setMenuOpen((prev) => !prev);
   }, []);
@@ -62,7 +50,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   return (
     <nav className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''}`}>
       <div className="nav__logo" onClick={goHome} data-cursor>
-        <span className="nav__logo-mark">A</span>
+        <span className="nav__logo-mark">AK</span>
         <span className="nav__logo-name">Akash Khangare</span>
       </div>
 
@@ -78,11 +66,6 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             </button>
           </li>
         ))}
-        <li>
-          <button className="nav__cta" onClick={handleContact} data-cursor>
-            Let's Talk
-          </button>
-        </li>
       </ul>
 
       <button
@@ -108,13 +91,6 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             {link.label}
           </button>
         ))}
-        <button
-          className="nav__mobile-link nav__mobile-cta"
-          onClick={handleContact}
-          data-cursor
-        >
-          Let's Talk
-        </button>
       </div>
     </nav>
   );

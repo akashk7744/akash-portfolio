@@ -5,7 +5,14 @@
       "Bash(yarn dev:*)",
       "Bash(yarn build:*)",
       "Bash(git commit -m ':*)",
-      "Bash(npx vite:*)"
+      "Bash(npx vite:*)",
+      "Bash(npx --yes sharp-cli -i public/favicon.svg -o public/favicon-32x32.png --width 32 --height 32)",
+      "Bash(npx --yes sharp-cli -i public/favicon.svg -o public/favicon-32x32.png resize 32 32)",
+      "Bash(npx sharp-cli:*)",
+      "Bash(npx tsc:*)"
+    ],
+    "additionalDirectories": [
+      "/tmp"
     ]
   }
 }

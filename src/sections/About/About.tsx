@@ -45,9 +45,9 @@ export default function About() {
         <div className="about__right">
           <div className={`about__bio ${inView ? 'in-view' : ''}`}>
             <p>
-              Hi, I'm <strong>Akash Khangare</strong> — a UI/UX Designer based in Pune,
-              passionate about creating user-centered designs that are both aesthetically pleasing
-              and functional. I believe great design is invisible: it just works.
+              Hi, I'm <strong>Akash Khangare</strong> — a UI/UX Designer based in Pune, passionate
+              about creating user-centered designs that are both aesthetically pleasing and
+              functional. I believe great design is invisible: it just works.
             </p>
             <p>
               I have a strong foundation in design principles and am constantly seeking to improve

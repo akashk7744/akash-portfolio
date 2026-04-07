@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -47,12 +48,20 @@ function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
       <div className={`pd-hero__visual ${inView ? 'in-view' : ''}`}>
         <div className="pd-hero__mock">
           <div className="pd-hero__mock-bar">
-            <span /><span /><span />
+            <span />
+            <span />
+            <span />
           </div>
           <div className="pd-hero__mock-body">
-            <div className="pd-hero__mock-sidebar" style={{ background: detail.color, opacity: 0.15 }} />
+            <div
+              className="pd-hero__mock-sidebar"
+              style={{ background: detail.color, opacity: 0.15 }}
+            />
             <div className="pd-hero__mock-content">
-              <div className="pd-hero__mock-header" style={{ background: detail.color, opacity: 0.1 }} />
+              <div
+                className="pd-hero__mock-header"
+                style={{ background: detail.color, opacity: 0.1 }}
+              />
               <div className="pd-hero__mock-lines">
                 <span style={{ width: '80%' }} />
                 <span style={{ width: '60%' }} />
@@ -72,7 +81,13 @@ function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
   );
 }
 
-function MetricsSection({ metrics, color }: { metrics: { label: string; value: string }[]; color: string }) {
+function MetricsSection({
+  metrics,
+  color,
+}: {
+  metrics: { label: string; value: string }[];
+  color: string;
+}) {
   const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
 
   return (
@@ -145,6 +160,10 @@ export default function ProjectDetail() {
 
   return (
     <>
+      <Helmet>
+        <title>{detail.title} — Akash Khangare</title>
+        <meta name="description" content={detail.heroDesc} />
+      </Helmet>
       <Nav />
       <main className="pd">
         <ProjectHero detail={detail} />
@@ -180,7 +199,9 @@ export default function ProjectDetail() {
             <span className="pd-tools__label">Tools Used</span>
             <div className="pd-tools__list">
               {detail.tools.map((t) => (
-                <span key={t} className="pd-tool">{t}</span>
+                <span key={t} className="pd-tool">
+                  {t}
+                </span>
               ))}
             </div>
           </div>
