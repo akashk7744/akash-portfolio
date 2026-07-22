@@ -17,12 +17,18 @@ const Footer = memo(function Footer() {
         </div>
         <div className="footer__center">
           <p className="footer__copy">&copy; {year} Akash Khangare. All rights reserved.</p>
-          <p className="footer__built">Built with React + Vite + Three.js</p>
         </div>
         <div className="footer__right">
           {SOCIAL_LINKS.map((s) => (
-            <a key={s} href="#" className="footer__social" data-cursor>
-              {s}
+            <a
+              key={s.label}
+              href={s.href}
+              className="footer__social"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor
+            >
+              {s.label}
             </a>
           ))}
         </div>

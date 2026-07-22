@@ -1,5 +1,6 @@
 export interface Project {
   id: string;
+  slug: string;
   title: string;
   category: string;
   desc: string;
@@ -7,6 +8,10 @@ export interface Project {
   color: string;
   year: string;
   role: string;
+  image: string;
+  /** 'app' = square store icon (cover), 'web' = logo (contain) */
+  imageType: 'app' | 'web';
+  link?: string;
 }
 
 export interface SkillGroup {
@@ -57,6 +62,10 @@ export interface ProjectDetail {
   client: string;
   duration: string;
   color: string;
+  image: string;
+  imageType: 'app' | 'web';
+  link?: string;
+  linkLabel?: string;
   heroDesc: string;
   challenge: string;
   approach: string;
@@ -64,6 +73,7 @@ export interface ProjectDetail {
   metrics: { label: string; value: string }[];
   process: { title: string; desc: string }[];
   tools: string[];
+  screenshots?: string[];
   nextProject: string;
 }
 

@@ -79,6 +79,19 @@
   cursor: none;
   position: relative;
   overflow: hidden;
+  perspective: 1000px;
+}
+
+.project-card__inner {
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease-expo);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card__inner {
+    transform: none !important;
+  }
 }
 
 .project-card::before {
@@ -133,62 +146,43 @@
   color: var(--stone);
 }
 
-.project-card__visual {
-  flex: 1;
-  max-width: 160px;
+.project-card__thumb {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
   margin-left: 2rem;
-}
-
-.project-card__mock {
-  background: var(--ink);
-  border-radius: 6px;
+  border-radius: 20px;
   overflow: hidden;
-  aspect-ratio: 16/10;
-}
-
-.mock-bar {
-  height: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
-  padding-left: 8px;
-  gap: 4px;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  box-shadow:
+    0 8px 24px -12px color-mix(in srgb, var(--accent) 70%, transparent),
+    inset 0 0 0 1px rgba(13, 13, 13, 0.06);
+  transition: transform 0.4s var(--ease-expo);
 }
 
-.mock-bar::before,
-.mock-bar::after,
-.mock-bar + * {
-  content: '';
+.project-card:hover .project-card__thumb {
+  transform: translateY(-4px) scale(1.03);
 }
 
-.mock-content {
-  padding: 8px;
-  display: flex;
-  gap: 6px;
+/* Square app icons fill the tile */
+.project-card__thumb--app img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.mock-rect {
-  width: 40%;
-  background: var(--accent);
-  border-radius: 3px;
-  min-height: 40px;
-  opacity: 0.25;
+/* Web logos sit contained with breathing room */
+.project-card__thumb--web {
+  background: #fff;
 }
 
-.mock-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding-top: 4px;
-}
-
-.mock-lines span {
-  display: block;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 2px;
+.project-card__thumb--web img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
 }
 
 .project-card__cat {

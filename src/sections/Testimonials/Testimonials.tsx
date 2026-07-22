@@ -39,9 +39,6 @@ export default function Testimonials() {
             >
               <p>{t.quote}</p>
               <footer>
-                <div className="testimonials__avatar" style={{ background: t.color }}>
-                  {t.company}
-                </div>
                 <div>
                   <strong>{t.name}</strong>
                   <span>{t.role}</span>

@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Cursor from '@/components/Cursor';
+import ScrollProgress from '@/components/ScrollProgress';
+import { useSmoothScroll } from '@/hooks/useSmoothScroll';
+import { useMagnetic } from '@/hooks/useMagnetic';
 import Home from '@/pages/Home';
 import ProjectDetail from '@/pages/ProjectDetail';
 import Experience from '@/pages/Experience';
@@ -20,10 +23,14 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  useSmoothScroll();
+  useMagnetic();
+
   return (
     <HelmetProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <ScrollProgress />
         <Cursor />
         <Routes>
           <Route path="/" element={<Home />} />

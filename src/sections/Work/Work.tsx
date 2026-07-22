@@ -1,16 +1,9 @@
-import { memo } from 'react';
+import { memo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { PROJECTS } from '@/data/projects';
 import type { Project } from '@/types';
 import './Work.css';
-
-const PROJECT_SLUGS: Record<string, string> = {
-  '01': 'bloom-finance',
-  '02': 'forma-studio',
-  '03': 'aether-health',
-  '04': 'kinetic-commerce',
-};
 
 interface ProjectCardProps {
   project: Project;
@@ -19,33 +12,39 @@ interface ProjectCardProps {
 
 const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardProps) {
   const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
-  const slug = PROJECT_SLUGS[project.id];
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  const handleMove = useCallback((e: React.MouseEvent) => {
+    const el = innerRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`;
+  }, []);
+
+  const handleLeave = useCallback(() => {
+    if (innerRef.current) innerRef.current.style.transform = '';
+  }, []);
 
   return (
     <Link
-      to={`/project/${slug}`}
+      to={`/project/${project.slug}`}
       ref={ref}
       className={`project-card ${inView ? 'in-view' : ''}`}
       style={{ '--delay': `${index * 0.12}s`, '--accent': project.color } as React.CSSProperties}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
       data-cursor
     >
+      <div className="project-card__inner" ref={innerRef}>
       <div className="project-card__top">
         <div className="project-card__meta">
           <span className="project-card__id">{project.id}</span>
           <span className="project-card__year">{project.year}</span>
         </div>
-        <div className="project-card__visual">
-          <div className="project-card__mock">
-            <div className="mock-bar" />
-            <div className="mock-content">
-              <div className="mock-rect" style={{ background: project.color, opacity: 0.2 }} />
-              <div className="mock-lines">
-                <span />
-                <span />
-                <span style={{ width: '60%' }} />
-              </div>
-            </div>
-          </div>
+        <div className={`project-card__thumb project-card__thumb--${project.imageType}`}>
+          <img src={project.image} alt={`${project.title} logo`} loading="lazy" />
         </div>
       </div>
 
@@ -75,6 +74,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
           </span>
         </div>
       </div>
+      </div>
     </Link>
   );
 });
@@ -102,7 +102,7 @@ export default function Work() {
       </div>
 
       <div className="work__more">
-        <Link to="/experience" className="work__more-btn" data-cursor>
+        <Link to="/experience" className="work__more-btn" data-cursor data-magnetic>
           See All Projects
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path

@@ -1,14 +1,13 @@
 import type { ContactLink } from '@/types';
 
 export const CONTACT_LINKS: ContactLink[] = [
-  { label: 'Email', value: 'akash.khangare@gmail.com', href: 'mailto:akash.khangare@gmail.com' },
+  { label: 'Email', value: 'akashkk937@gmail.com', href: 'mailto:akashkk937@gmail.com' },
+  { label: 'Phone', value: '+91 77449 70605', href: 'tel:+917744970605' },
   {
     label: 'LinkedIn',
-    value: 'linkedin.com/in/akash-khangare',
-    href: 'https://www.linkedin.com/in/akash-khangare',
+    value: 'linkedin.com/in/akash-khangare-507513245',
+    href: 'https://www.linkedin.com/in/akash-khangare-507513245/',
   },
-  { label: 'Behance', value: 'behance.net/akash-khangare', href: '#' },
-  { label: 'Dribbble', value: 'dribbble.com/akash-khangare', href: '#' },
 ];
 
 export const PROJECT_TYPES = [

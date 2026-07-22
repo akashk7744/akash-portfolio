@@ -1,180 +1,413 @@
 import type { ProjectDetail } from '@/types';
 
+/**
+ * Content below is drafted from each product's public store / website listing.
+ * Descriptions are factual; metrics are included ONLY where a real figure is known.
+ * Replace `challenge/approach/outcome/metrics/process/tools/client/duration`
+ * with your real project specifics whenever you have them.
+ */
 export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
-  'bloom-finance': {
-    slug: 'bloom-finance',
-    title: 'Bloom Finance',
-    category: 'FinTech · Mobile App',
+  sailorshub: {
+    slug: 'sailorshub',
+    title: 'SailorsHUB',
+    category: 'Social · Mobile App',
     year: '2024',
-    role: 'Lead Designer',
-    client: 'Bloom Financial Services',
-    duration: '6 months',
-    color: '#7A9E7E',
+    role: 'UI/UX Designer',
+    client: 'EC Infosolutions Pvt. Ltd.',
+    duration: 'Mobile · iOS & Android',
+    color: '#1F4E79',
+    image: '/projects/sailorshub.jpg',
+    imageType: 'app',
+    link: 'https://apps.apple.com/in/app/sailorshub/id6670463822',
+    linkLabel: 'View on App Store',
     heroDesc:
-      'Reimagining personal finance for millennials -- a zero-friction banking app with biometric auth, smart spending insights, and real-time portfolio tracking.',
+      'A dedicated social media platform for seafarers across the seven seas — focused on business, networking and job-seeking for the merchant navy community.',
     challenge:
-      'Millennials were abandoning traditional banking apps due to cluttered interfaces and lack of actionable financial insights. Bloom needed a mobile-first experience that could compete with neobanks while maintaining the trust of a licensed financial institution.',
+      'Seafarers lacked a single professional space built around their world — finding jobs, staying connected while at sea, and tracking the documents their careers depend on. The experience had to feel social and effortless while handling profile, job and compliance data in one place.',
     approach:
-      'I led a design sprint with 12 user interviews, created detailed journey maps for 3 core personas, and established a component-driven design system from day one. Every interaction was prototyped and tested with real users before engineering handoff.',
+      'I designed the app around a few clear pillars — a professional profile and resume, real-time job and vacancy listings, networking groups, a “Day Room” for arranging offline events, and document-validity tracking. Flows were kept simple and familiar so a global, non-uniform audience could adopt them without a learning curve.',
     outcome:
-      'The redesigned app launched to 50K+ users in the first quarter. User engagement increased dramatically, with daily active users growing 3x compared to the legacy app. The design system reduced dev handoff time by 40%.',
-    metrics: [
-      { label: 'DAU Growth', value: '3x' },
-      { label: 'Task Completion', value: '94%' },
-      { label: 'App Store Rating', value: '4.8' },
-      { label: 'Onboarding Drop-off', value: '-62%' },
-    ],
+      'SailorsHUB shipped to both the App Store and Google Play as a social hub for the seafaring community, giving job seekers and companies a real-time place to connect around opportunities, news and events.',
+    metrics: [],
     process: [
       {
-        title: 'Research & Discovery',
-        desc: 'Conducted 12 in-depth user interviews, competitive analysis of 8 fintech apps, and synthesized findings into 3 primary personas with detailed journey maps.',
+        title: 'Discovery',
+        desc: 'Mapped the seafarer journey — job hunting, networking and document management — to understand the core jobs-to-be-done for both crew and hiring companies.',
       },
       {
         title: 'Information Architecture',
-        desc: 'Restructured the app navigation from 7 top-level sections to 4, using card sorting sessions with 20 participants to validate the new hierarchy.',
+        desc: 'Structured the app into distinct but connected spaces: profile & resume, jobs, groups, the Day Room, and document tracking.',
       },
       {
-        title: 'Design System',
-        desc: 'Built a comprehensive design system with 120+ components, 8 color tokens, and responsive typography scale. Used atomic design principles for maximum reusability.',
+        title: 'UI Design',
+        desc: 'Built a clean, trustworthy visual language with a maritime-inspired palette, designing screens for feed, listings, profiles and messaging.',
       },
       {
-        title: 'Prototyping & Testing',
-        desc: 'Created high-fidelity prototypes in Figma and ProtoPie, ran 3 rounds of usability testing with 8 participants each, iterating on critical flows like onboarding and money transfer.',
+        title: 'Prototyping & Handoff',
+        desc: 'Prototyped the key flows and prepared developer-ready specs and assets for iOS and Android delivery.',
       },
     ],
-    tools: ['Figma', 'ProtoPie', 'Maze', 'Miro', 'Lottie', 'Jira'],
-    nextProject: 'forma-studio',
+    tools: ['Figma', 'Prototyping', 'Design System', 'iOS', 'Android'],
+    screenshots: [
+      '/projects/sailorshub/shot-1.jpg',
+      '/projects/sailorshub/shot-2.jpg',
+      '/projects/sailorshub/shot-3.jpg',
+    ],
+    nextProject: 'soul33',
   },
-  'forma-studio': {
-    slug: 'forma-studio',
-    title: 'Forma Studio',
-    category: 'SaaS · Web Platform',
+
+  soul33: {
+    slug: 'soul33',
+    title: 'Soul33',
+    category: 'Lifestyle · Mobile App',
+    year: '2025',
+    role: 'UI/UX Designer',
+    client: 'Gaia Chinniah Consultancy Ltd',
+    duration: 'Mobile · iOS',
+    color: '#6B5B95',
+    image: '/projects/soul33.jpg',
+    imageType: 'app',
+    link: 'https://apps.apple.com/us/app/soul33/id1496751333',
+    linkLabel: 'View on App Store',
+    heroDesc:
+      'The Beacon by Soul33 — a spiritual wellness app by international healer Gaia Chinniah, offering guided meditations, teachings on intuition and energy work.',
+    challenge:
+      'Spiritual guidance is deeply personal — the app had to feel calm, safe and supportive while bringing together many kinds of content: meditations, teachings, a magazine, mood tracking and community, without overwhelming the user.',
+    approach:
+      'I crafted a serene, unhurried interface that lets each feature breathe — guided meditations, a Spiritual Health Magazine, lunar-aligned mood tracking, a tarot oracle and group chat. Typography, spacing and a soft palette were used to create a sense of ritual and focus.',
+    outcome:
+      'Soul33 is live on the App Store with a 4.8★ average rating, offering members an ongoing space for guided meditation, reflection and spiritual growth.',
+    metrics: [
+      { label: 'App Store Rating', value: '4.8★' },
+      { label: 'Platform', value: 'iOS' },
+      { label: 'Category', value: 'Lifestyle' },
+    ],
+    process: [
+      {
+        title: 'Content Mapping',
+        desc: 'Organised a broad content library — meditations, teachings, magazine, oracle and community — into a coherent, calm navigation.',
+      },
+      {
+        title: 'Mood & Ritual',
+        desc: 'Designed lunar-phase mood tracking and daily touchpoints that make the app a gentle part of a user’s routine.',
+      },
+      {
+        title: 'Visual Language',
+        desc: 'Developed a soft, spiritual aesthetic using considered typography, imagery and colour to evoke trust and stillness.',
+      },
+      {
+        title: 'Prototyping',
+        desc: 'Prototyped and refined the core flows for onboarding, meditation playback and community interaction.',
+      },
+    ],
+    tools: ['Figma', 'Prototyping', 'Design System', 'iOS'],
+    screenshots: [
+      '/projects/soul33/shot-1.jpg',
+      '/projects/soul33/shot-2.jpg',
+      '/projects/soul33/shot-3.jpg',
+      '/projects/soul33/shot-4.jpg',
+      '/projects/soul33/shot-5.jpg',
+      '/projects/soul33/shot-6.jpg',
+    ],
+    nextProject: 'yoke-yoga',
+  },
+
+  'yoke-yoga': {
+    slug: 'yoke-yoga',
+    title: 'Yoke Yoga',
+    category: 'Wellness · Mobile App',
     year: '2024',
-    role: 'Product Designer',
-    client: 'Forma Inc.',
-    duration: '8 months',
-    color: '#C84B2F',
+    role: 'UI/UX Designer',
+    client: 'Yoke Yoga',
+    duration: 'Mobile · iOS & Android',
+    color: '#6E8B6E',
+    image: '/projects/yoke-yoga.png',
+    imageType: 'app',
+    link: 'https://play.google.com/store/apps/details?id=com.yoke.yoga',
+    linkLabel: 'View on Google Play',
     heroDesc:
-      'A collaborative design system management platform for distributed teams -- think Figma meets Notion, with built-in version control for design tokens.',
+      'A new social platform that connects you with authentic yoga through fun, creative, bite-sized short videos — accessible practice that can become a way of life.',
     challenge:
-      'Design teams at enterprise companies were struggling to maintain consistency across products. Existing tools lacked proper version control for design tokens and had no way to bridge the gap between design and engineering vocabularies.',
+      'Traditional yoga apps can feel long-form and intimidating. Yoke needed to make authentic practice approachable for everyone by meeting people where they already are — short, scrollable video.',
     approach:
-      'Embedded with 3 enterprise design teams for 2 weeks each to understand their workflows. Built interactive prototypes of the token management system and iterated through 5 major versions before finding the right mental model.',
+      'I designed a short-form, scroll-first experience — a familiar video feed reimagined for wellbeing — paired with a subscription-based “Yoga Solution Center” for deeper courses and downloads. The interface keeps the free scroll effortless while making the upgrade path clear.',
     outcome:
-      'Forma Studio was adopted by 200+ design teams within 6 months of launch. The platform reduced design-to-dev handoff errors by 73% and cut design system maintenance time in half for enterprise clients.',
-    metrics: [
-      { label: 'Teams Onboarded', value: '200+' },
-      { label: 'Handoff Errors', value: '-73%' },
-      { label: 'Maintenance Time', value: '-50%' },
-      { label: 'NPS Score', value: '72' },
-    ],
+      'Yoke Yoga launched on Google Play and the App Store, turning yoga into a bite-sized daily habit with a free scroll and optional membership for longer practices.',
+    metrics: [],
     process: [
       {
-        title: 'Contextual Inquiry',
-        desc: 'Spent 6 weeks embedded with enterprise design teams, observing their design system workflows, pain points, and collaboration patterns firsthand.',
+        title: 'Concept',
+        desc: 'Reframed yoga instruction as short, accessible, scrollable video to lower the barrier to daily practice.',
       },
       {
-        title: 'Concept Validation',
-        desc: 'Tested 3 fundamentally different interaction models for token management with 15 designers and 10 engineers to find the right abstraction layer.',
+        title: 'Feed Experience',
+        desc: 'Designed the core vertical video feed and interactions so practice feels fun, social and frictionless.',
       },
       {
-        title: 'Iterative Design',
-        desc: 'Went through 5 major design iterations over 4 months, each informed by usability testing and analytics from the beta program with 30 early-access teams.',
+        title: 'Membership Flow',
+        desc: 'Designed the Yoga Solution Center and subscription journey for unlimited courses, longer practices and downloads.',
       },
       {
-        title: 'Design-Dev Bridge',
-        desc: 'Collaborated with engineers to create a real-time sync between design tokens in Figma and code variables, ensuring single-source-of-truth integrity.',
+        title: 'UI System',
+        desc: 'Built a warm, calming component system that scales across the feed, library and profile.',
       },
     ],
-    tools: ['Figma', 'Storybook', 'Linear', 'Notion', 'Hotjar', 'Amplitude'],
-    nextProject: 'aether-health',
+    tools: ['Figma', 'Prototyping', 'Design System', 'iOS', 'Android'],
+    screenshots: [
+      '/projects/yoke-yoga/shot-1.jpg',
+      '/projects/yoke-yoga/shot-2.jpg',
+      '/projects/yoke-yoga/shot-3.jpg',
+      '/projects/yoke-yoga/shot-4.jpg',
+      '/projects/yoke-yoga/shot-5.jpg',
+      '/projects/yoke-yoga/shot-6.jpg',
+      '/projects/yoke-yoga/shot-7.jpg',
+      '/projects/yoke-yoga/shot-8.jpg',
+    ],
+    nextProject: 'rewater',
   },
-  'aether-health': {
-    slug: 'aether-health',
-    title: 'Aether Health',
-    category: 'HealthTech · Dashboard',
-    year: '2023',
-    role: 'UX Lead',
-    client: 'Aether Healthcare',
-    duration: '5 months',
-    color: '#D4A843',
+
+  rewater: {
+    slug: 'rewater',
+    title: 'RE Water',
+    category: 'Water Tech · Mobile App',
+    year: '2024',
+    role: 'UI/UX Designer',
+    client: 'AirOWater',
+    duration: 'Mobile · Android',
+    color: '#2E9D96',
+    image: '/projects/rewater.jpg',
+    imageType: 'web',
+    link: 'https://play.google.com/store/apps/details?id=com.plataformarewater',
+    linkLabel: 'View on Google Play',
     heroDesc:
-      'A patient-centric telemedicine platform reducing cognitive load for both physicians and patients. Reduced appointment booking time by 68%.',
+      'Plataforma RE Water ensures access to pure, safe and sustainable drinking water using AirOWater’s Atmospheric Water Generator (AWG) technology that creates water directly from air humidity.',
     challenge:
-      'The existing telemedicine platform had a 45% abandonment rate during appointment booking. Physicians were spending more time navigating the dashboard than with patients. The system needed to serve both audiences without compromise.',
+      'Delivering water made from air is only half the story — customers also need to trust and manage it. The platform had to turn a novel hardware utility into an everyday consumer experience: monitoring consumption, paying bills and managing accounts, all with confidence in the water’s purity.',
     approach:
-      'Mapped the complete patient and physician journeys separately, identifying 14 friction points. Used progressive disclosure to simplify the booking flow from 8 steps to 3, while giving physicians a customizable dashboard with smart defaults.',
+      'I designed a clear, reassuring platform around the essentials — real-time water consumption metering, a payment gateway, invoice generation and profile management. Technical AWG concepts were translated into calm, water-inspired screens that feel simple and trustworthy for a general audience.',
     outcome:
-      'Appointment booking time dropped by 68%, physician dashboard satisfaction increased from 3.2 to 4.7 out of 5, and the platform passed WCAG 2.1 AA accessibility audit on first submission.',
-    metrics: [
-      { label: 'Booking Time', value: '-68%' },
-      { label: 'Doctor Satisfaction', value: '4.7/5' },
-      { label: 'Abandonment Rate', value: '-52%' },
-      { label: 'Accessibility', value: 'AA' },
-    ],
+      'RE Water gives AirOWater customers a seamless, transparent way to access clean water made from air — combining device metering with payments and billing in one approachable Android app.',
+    metrics: [],
     process: [
       {
-        title: 'Dual-User Research',
-        desc: 'Conducted separate research tracks for patients (surveys, interviews) and physicians (contextual inquiry, diary studies) to understand both sides of the platform.',
+        title: 'Understanding the Utility',
+        desc: 'Mapped how customers consume and pay for AWG water, so metering, billing and account management could feel effortless.',
       },
       {
-        title: 'Accessibility Audit',
-        desc: 'Performed comprehensive accessibility review against WCAG 2.1 AA standards, identifying 23 critical issues in the existing platform and establishing accessibility-first design principles.',
+        title: 'Metering & Payments',
+        desc: 'Designed real-time consumption metering, a payment gateway and invoice generation into clear, trustworthy flows.',
       },
       {
-        title: 'Progressive Disclosure',
-        desc: 'Redesigned the booking flow using progressive disclosure, reducing cognitive load by showing only relevant information at each step. Tested with elderly patients and tech-savvy millennials alike.',
+        title: 'UI Design',
+        desc: 'Created a fresh, water-inspired visual language emphasising purity, transparency and ease.',
       },
       {
-        title: 'Dashboard Customization',
-        desc: 'Built a modular dashboard system allowing physicians to arrange widgets, set smart defaults based on specialty, and surface the most-needed patient data within one click.',
+        title: 'Handoff',
+        desc: 'Delivered developer-ready screens and assets for Android.',
       },
     ],
-    tools: ['Figma', 'axe DevTools', 'UserTesting', 'Mixpanel', 'Zeplin', 'Confluence'],
-    nextProject: 'kinetic-commerce',
+    tools: ['Figma', 'Prototyping', 'IoT UX', 'Android'],
+    screenshots: [
+      '/projects/rewater/shot-1.jpg',
+      '/projects/rewater/shot-2.jpg',
+      '/projects/rewater/shot-3.jpg',
+      '/projects/rewater/shot-4.jpg',
+      '/projects/rewater/shot-5.jpg',
+      '/projects/rewater/shot-6.jpg',
+    ],
+    nextProject: 'landrecords',
   },
-  'kinetic-commerce': {
-    slug: 'kinetic-commerce',
-    title: 'Kinetic Commerce',
-    category: 'E-Commerce · Redesign',
-    year: '2023',
-    role: 'Senior Designer',
-    client: 'Kinetic Retail Group',
-    duration: '7 months',
-    color: '#0D0D0D',
+
+  landrecords: {
+    slug: 'landrecords',
+    title: 'LandRecords.ai',
+    category: 'GIS · Web Platform',
+    year: '2024',
+    role: 'UI/UX Designer',
+    client: 'LandRecords.ai',
+    duration: 'Web · SaaS Platform',
+    color: '#2FA37C',
+    image: '/projects/landrecords.png',
+    imageType: 'web',
+    link: 'https://landrecords.ai/',
+    linkLabel: 'Visit Website',
     heroDesc:
-      'End-to-end redesign of a $200M retail platform, increasing checkout conversion by 34% through progressive disclosure and smart defaults.',
+      'Map your world, your way — powerful GIS made simple. An intuitive platform that turns complex geospatial data into actionable insight without deep technical expertise.',
     challenge:
-      "Kinetic's e-commerce platform had a checkout conversion rate 23% below industry average. Cart abandonment was highest on mobile, and the platform's outdated visual language was eroding brand trust with younger demographics.",
+      'GIS tools are powerful but notoriously complex. LandRecords.ai needed to make map-making, data organisation and collaboration approachable for professionals who aren’t GIS specialists — across property, natural resources and infrastructure.',
     approach:
-      'Ran a comprehensive analytics deep-dive to identify the exact drop-off points, then conducted A/B tests on 12 different checkout variations. Combined quantitative data with qualitative insights from 20 user interviews to arrive at the optimal flow.',
+      'I designed intuitive drawing tools for points, lines and polygons, hierarchical organisation with nested categories and tags, property-driven map styling, and real-time sharing. The interface hides GIS complexity behind clear, direct interactions.',
     outcome:
-      'Checkout conversion increased by 34%, mobile revenue grew by 41%, and average order value increased by 12% thanks to smart cross-sell recommendations placed at optimal points in the journey.',
-    metrics: [
-      { label: 'Conversion', value: '+34%' },
-      { label: 'Mobile Revenue', value: '+41%' },
-      { label: 'Avg Order Value', value: '+12%' },
-      { label: 'Cart Abandonment', value: '-28%' },
-    ],
+      'LandRecords.ai delivers a simple, collaborative mapping experience — letting teams create custom maps, attach unlimited attributes, generate reports and export data without specialist training.',
+    metrics: [],
     process: [
       {
-        title: 'Analytics Deep-Dive',
-        desc: 'Analyzed 6 months of user behavior data, identifying 8 critical drop-off points in the purchase funnel. Created heat maps and session recordings for the top 20 user flows.',
+        title: 'Problem Framing',
+        desc: 'Identified where existing GIS tools overwhelm non-expert users across property and infrastructure work.',
       },
       {
-        title: 'Competitive Benchmarking',
-        desc: 'Audited 15 competitor platforms across checkout UX, mobile experience, and visual design. Identified best practices and opportunities for differentiation.',
+        title: 'Interaction Design',
+        desc: 'Designed drawing tools and a hierarchical data model that feel direct and forgiving.',
       },
       {
-        title: 'A/B Testing Program',
-        desc: 'Designed and ran 12 A/B tests over 3 months, testing everything from button placement to checkout flow length. Each test ran for a minimum of 2 weeks with statistical significance.',
+        title: 'Visualization',
+        desc: 'Created flexible, data-driven map styling and clean reporting layouts.',
       },
       {
-        title: 'Visual Redesign',
-        desc: 'Modernized the entire visual language while maintaining brand recognition. Created a new typography system, color palette, and illustration style that resonated with the target 25-40 demographic.',
+        title: 'Collaboration',
+        desc: 'Designed real-time sharing and stakeholder views for team workflows.',
       },
     ],
-    tools: ['Figma', 'Google Analytics', 'Optimizely', 'Hotjar', 'Shopify Plus', 'Abstract'],
-    nextProject: 'bloom-finance',
+    tools: ['Figma', 'Web App', 'Design System', 'Data Viz'],
+    nextProject: 'intrinsicvalue',
+  },
+
+  intrinsicvalue: {
+    slug: 'intrinsicvalue',
+    title: 'IntrinsicValue.ai',
+    category: 'FinTech · Web Platform',
+    year: '2024',
+    role: 'UI/UX Designer',
+    client: 'IntrinsicValue.ai',
+    duration: 'Web · SaaS Platform',
+    color: '#3B4CCA',
+    image: '/projects/intrinsicvalue.png',
+    imageType: 'web',
+    link: 'https://intrinsicvalue.ai/',
+    linkLabel: 'Visit Website',
+    heroDesc:
+      'Value investing meets artificial intelligence — calculate a stock’s intrinsic value instantly and access data-driven tools built on “facts over advice.”',
+    challenge:
+      'Investment analysis is dense and intimidating. The platform had to serve both value and momentum investors — from DCF-based intrinsic value to technical charting and AI sentiment — without becoming an overwhelming wall of data.',
+    approach:
+      'I organised a broad toolkit into clear investor journeys: an intrinsic value calculator and financial analysis for value investors, technical charting and trend signals for momentum investors, plus portfolio tracking, rankings and a dashboard. Data visualisation was designed to make complex numbers legible at a glance.',
+    outcome:
+      'IntrinsicValue.ai gives investors a single, data-driven workspace — combining fundamental analysis, technical indicators and AI sentiment to support informed decisions.',
+    metrics: [],
+    process: [
+      {
+        title: 'Structuring Complexity',
+        desc: 'Split a large feature set into clear value-investor and momentum-investor journeys plus shared tools.',
+      },
+      {
+        title: 'Dashboards & Charts',
+        desc: 'Designed dashboards, rankings and financial data views that make dense numbers scannable.',
+      },
+      {
+        title: 'Data Visualization',
+        desc: 'Created charting and analysis screens balancing depth with clarity.',
+      },
+      {
+        title: 'System Design',
+        desc: 'Built a scalable component system to support the platform’s many analytical modules.',
+      },
+    ],
+    tools: ['Figma', 'Web App', 'Data Viz', 'Design System'],
+    screenshots: [
+      '/projects/intrinsicvalue/dashnew.png',
+      '/projects/intrinsicvalue/myport.png',
+      '/projects/intrinsicvalue/FTSMTradingStrategynew.png',
+      '/projects/intrinsicvalue/ftsmalgonew.png',
+      '/projects/intrinsicvalue/techstrgnew.png',
+      '/projects/intrinsicvalue/newleaderbord1.png',
+    ],
+    nextProject: 'pinion',
+  },
+
+  pinion: {
+    slug: 'pinion',
+    title: 'Pinion',
+    category: 'AgriTech · Web Platform',
+    year: '2024',
+    role: 'UI/UX Designer',
+    client: 'SoilDX',
+    duration: 'Web · Platform',
+    color: '#8A6D3B',
+    image: '/projects/pinion.svg',
+    imageType: 'web',
+    link: 'https://pinionfe.soildx.com/',
+    linkLabel: 'Visit Website',
+    heroDesc:
+      'A soil-data web platform by SoilDX — a clean, structured interface for exploring and managing soil and land intelligence.',
+    challenge:
+      'Soil and land data is technical and detail-heavy. Pinion needed a clear, secure interface that lets professionals sign in and work with that intelligence without friction.',
+    approach:
+      'I designed a focused, credible interface — starting from a secure authentication experience with SSO — built to present structured soil and land data in an organised, easy-to-navigate way.',
+    outcome:
+      'Pinion provides SoilDX users with a streamlined web platform for working with soil and land data.',
+    metrics: [],
+    process: [
+      {
+        title: 'Access & Onboarding',
+        desc: 'Designed a clear, secure sign-in with email/password and SSO options.',
+      },
+      {
+        title: 'Information Structure',
+        desc: 'Organised soil and land data into a navigable, understandable hierarchy.',
+      },
+      {
+        title: 'UI Design',
+        desc: 'Built a clean, professional interface suited to a data-heavy platform.',
+      },
+      {
+        title: 'Handoff',
+        desc: 'Delivered developer-ready screens and specifications for the web app.',
+      },
+    ],
+    tools: ['Figma', 'Web App', 'Design System'],
+    nextProject: 'culture-max',
+  },
+
+  'culture-max': {
+    slug: 'culture-max',
+    title: 'Culture Max',
+    category: 'Games · Mobile App',
+    year: '2024',
+    role: 'UI/UX Designer',
+    client: 'Culture Max',
+    duration: 'Mobile · Android',
+    color: '#E0793B',
+    image: '/projects/culture-max.png',
+    imageType: 'app',
+    link: 'https://play.google.com/store/apps/details?id=com.culturemaxapk',
+    linkLabel: 'View on Google Play',
+    heroDesc:
+      'A playful Marathi language and brain-teaser game — unique card puzzles and daily challenges that blend entertainment with multilingual learning for all ages.',
+    challenge:
+      'Learning games have to be genuinely fun first. Culture Max needed to make Marathi and Indian-script learning feel like play — engaging for an 8-year-old and an 80-year-old alike — while keeping people coming back.',
+    approach:
+      'I designed brain-boosting card games, multilingual script identification, daily challenges and leaderboards into a bright, energetic experience. The playful visual language and clear game flows keep the learning light and the competition motivating.',
+    outcome:
+      'Culture Max launched on Google Play as a fun, all-ages way to explore Marathi and Indian scripts through games, challenges and leaderboards.',
+    metrics: [],
+    process: [
+      {
+        title: 'Game Concept',
+        desc: 'Shaped card-based puzzles and script-identification play that make language learning genuinely fun.',
+      },
+      {
+        title: 'Engagement Loops',
+        desc: 'Designed daily challenges and leaderboards to keep players returning and progressing.',
+      },
+      {
+        title: 'Playful UI',
+        desc: 'Created a bright, energetic visual style that works for a wide age range.',
+      },
+      {
+        title: 'Prototyping',
+        desc: 'Prototyped and refined the core gameplay and navigation for Android.',
+      },
+    ],
+    tools: ['Figma', 'Prototyping', 'Game UI', 'Android'],
+    screenshots: [
+      '/projects/culture-max/shot-1.jpg',
+      '/projects/culture-max/shot-2.jpg',
+      '/projects/culture-max/shot-3.jpg',
+      '/projects/culture-max/shot-4.jpg',
+      '/projects/culture-max/shot-5.jpg',
+      '/projects/culture-max/shot-6.jpg',
+      '/projects/culture-max/shot-7.jpg',
+    ],
+    nextProject: 'sailorshub',
   },
 };

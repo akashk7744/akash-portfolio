@@ -33,6 +33,31 @@ html {
   font-size: 16px;
 }
 
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Magnetic elements ease as they follow / release the cursor */
+[data-magnetic] {
+  transition: transform 0.3s var(--ease-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-magnetic] {
+    transform: none !important;
+  }
+}
+
 body {
   background: var(--cream);
   color: var(--ink);

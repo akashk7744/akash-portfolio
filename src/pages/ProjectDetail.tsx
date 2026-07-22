@@ -29,6 +29,18 @@ function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
         </div>
         <h1 className="pd-hero__title">{detail.title}</h1>
         <p className="pd-hero__desc">{detail.heroDesc}</p>
+        {detail.link && (
+          <a
+            className="pd-hero__link"
+            href={detail.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor
+          >
+            {detail.linkLabel ?? 'View Live'}
+            <ArrowRight size={16} strokeWidth={2} />
+          </a>
+        )}
         <div className="pd-hero__info">
           <div className="pd-hero__info-item">
             <span className="pd-hero__info-label">Role</span>
@@ -46,35 +58,8 @@ function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
       </div>
 
       <div className={`pd-hero__visual ${inView ? 'in-view' : ''}`}>
-        <div className="pd-hero__mock">
-          <div className="pd-hero__mock-bar">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className="pd-hero__mock-body">
-            <div
-              className="pd-hero__mock-sidebar"
-              style={{ background: detail.color, opacity: 0.15 }}
-            />
-            <div className="pd-hero__mock-content">
-              <div
-                className="pd-hero__mock-header"
-                style={{ background: detail.color, opacity: 0.1 }}
-              />
-              <div className="pd-hero__mock-lines">
-                <span style={{ width: '80%' }} />
-                <span style={{ width: '60%' }} />
-                <span style={{ width: '90%' }} />
-                <span style={{ width: '45%' }} />
-              </div>
-              <div className="pd-hero__mock-cards">
-                <div style={{ background: detail.color, opacity: 0.12 }} />
-                <div style={{ background: detail.color, opacity: 0.08 }} />
-                <div style={{ background: detail.color, opacity: 0.12 }} />
-              </div>
-            </div>
-          </div>
+        <div className={`pd-hero__thumb pd-hero__thumb--${detail.imageType}`}>
+          <img src={detail.image} alt={`${detail.title} logo`} />
         </div>
       </div>
     </section>
@@ -102,6 +87,33 @@ function MetricsSection({
             <span className="pd-metric__value">{m.value}</span>
             <span className="pd-metric__label">{m.label}</span>
           </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function GallerySection({ screenshots, title }: { screenshots: string[]; title: string }) {
+  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+
+  return (
+    <section className="pd-gallery" ref={ref}>
+      <div className={`pd-gallery__inner ${inView ? 'in-view' : ''}`}>
+        <p className="section-eyebrow">
+          <span className="eyebrow-line" />
+          Screens
+        </p>
+        <h2 className="pd-section__title">A look inside</h2>
+      </div>
+      <div className="pd-gallery__scroll">
+        {screenshots.map((src, i) => (
+          <figure
+            key={src}
+            className={`pd-shot ${inView ? 'in-view' : ''}`}
+            style={{ '--delay': `${i * 0.08}s` } as React.CSSProperties}
+          >
+            <img src={src} alt={`${title} screen ${i + 1}`} loading="lazy" />
+          </figure>
         ))}
       </div>
     </section>
@@ -168,7 +180,9 @@ export default function ProjectDetail() {
       <main className="pd">
         <ProjectHero detail={detail} />
 
-        <MetricsSection metrics={detail.metrics} color={detail.color} />
+        {detail.metrics.length > 0 && (
+          <MetricsSection metrics={detail.metrics} color={detail.color} />
+        )}
 
         <CaseStudySection eyebrow="The Problem" title="Challenge">
           <p className="pd-section__text">{detail.challenge}</p>
@@ -177,6 +191,10 @@ export default function ProjectDetail() {
         <CaseStudySection eyebrow="The Solution" title="Approach">
           <p className="pd-section__text">{detail.approach}</p>
         </CaseStudySection>
+
+        {detail.screenshots && detail.screenshots.length > 0 && (
+          <GallerySection screenshots={detail.screenshots} title={detail.title} />
+        )}
 
         <section className="pd-process">
           <div className="pd-process__inner">

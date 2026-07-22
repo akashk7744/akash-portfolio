@@ -50,10 +50,15 @@ export default function About() {
               functional. I believe great design is invisible: it just works.
             </p>
             <p>
-              I have a strong foundation in design principles and am constantly seeking to improve
-              my skills and stay up-to-date with the latest trends and technologies. I am a
-              collaborator at heart and enjoy working with teams to create meaningful and impactful
-              designs.
+              I turn ambiguity into <strong>clear product design direction</strong> and ship with
+              cross-functional teams at speed — translating messy, complex problems into focused,
+              buildable experiences.
+            </p>
+            <p>
+              I build with <strong>AI</strong> too, prototyping ideas and exploring the edge of
+              design and technology. I'm hands-on in <strong>Visual Studio Code</strong> and{' '}
+              <strong>Claude Code</strong>, moving fluidly from design straight into working
+              prototypes.
             </p>
             <p>
               Currently at <strong>EC Infosolutions Pvt Ltd</strong>, creating intuitive digital

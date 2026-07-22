@@ -46,10 +46,17 @@ export default function Contact() {
             together.
           </h2>
           <div className={`contact__links ${inView ? 'in-view' : ''}`}>
-            {CONTACT_LINKS.map(({ label, value, href }) => (
-              <a key={label} href={href} className="contact__link" data-cursor>
+            {CONTACT_LINKS.map(({ label, href }) => {
+              const external = href.startsWith('http');
+              return (
+              <a
+                key={label}
+                href={href}
+                className="contact__link"
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                data-cursor
+              >
                 <span className="contact__link-label">{label}</span>
-                <span className="contact__link-value">{value}</span>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                   <path
                     d="M2 7H12M8.5 3.5l3.5 3.5-3.5 3.5"
@@ -59,7 +66,8 @@ export default function Contact() {
                   />
                 </svg>
               </a>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -129,7 +137,7 @@ export default function Contact() {
                   required
                 />
               </div>
-              <button type="submit" className="contact__submit" data-cursor>
+              <button type="submit" className="contact__submit" data-cursor data-magnetic>
                 Send Message
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path

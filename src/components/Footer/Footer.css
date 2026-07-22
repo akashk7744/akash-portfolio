@@ -55,15 +55,6 @@
   margin-bottom: 0.4rem;
 }
 
-.footer__built {
-  font-family: var(--font-ui);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(140, 130, 114, 0.5);
-}
-
 .footer__right {
   display: flex;
   flex-direction: column;
