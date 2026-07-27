@@ -1,0 +1,28 @@
+.text-pressure {
+  display: block;
+}
+
+.text-pressure__line {
+  display: block;
+  position: relative;
+}
+
+/* Origin sits near the baseline so vertical growth pushes the cap height up
+   rather than dropping glyphs through the line below. */
+.text-pressure__char {
+  display: inline-block;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+/* The split glyphs are aria-hidden; screen readers and copy-paste get the
+   intact line from here. */
+.text-pressure__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

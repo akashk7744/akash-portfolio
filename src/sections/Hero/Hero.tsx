@@ -1,8 +1,11 @@
 import { useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { HERO_STATS } from '@/data/stats';
+import TextPressure from '@/components/TextPressure';
 import './Hero.css';
 
 const HeroCanvas = lazy(() => import('@/components/HeroCanvas'));
+
+const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
 
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -38,11 +41,7 @@ export default function Hero() {
         </p>
 
         <h1 className="hero__title" ref={titleRef}>
-          {['Crafting', 'Digital', 'Experiences', 'That', 'Matter'].map((w, i) => (
-            <span key={i} className="hero__word">
-              {w}
-            </span>
-          ))}
+          <TextPressure text={TITLE} lineClassName="hero__word" width weight />
         </h1>
 
         <p className="hero__sub">
