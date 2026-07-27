@@ -66,6 +66,18 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+/* Zigzag: the right column rides lower than the left, so the eye steps down the
+   page instead of scanning two flat rows.
+
+   Done with margin rather than transform — a transform would move the card
+   without moving the space it occupies, so the grid would still reserve a
+   square block and leave the offset looking like a mistake at the bottom.
+   align-items: start keeps the shorter card from stretching to match its row. */
+.work__grid > :nth-child(even) {
+  margin-top: clamp(2.5rem, 7vw, 6rem);
 }
 
 .work__more {
@@ -112,5 +124,10 @@
 @media (max-width: 900px) {
   .work__grid {
     grid-template-columns: 1fr;
+  }
+  /* One column has no second column to zigzag against — the offset would just
+     read as an inconsistent gap between cards. */
+  .work__grid > :nth-child(even) {
+    margin-top: 0;
   }
 }

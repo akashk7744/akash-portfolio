@@ -116,6 +116,13 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+/* Same zigzag the home grid uses — see the note in Work.css for why this is a
+   margin rather than a transform. */
+.projects-grid > :nth-child(even) {
+  margin-top: clamp(2.5rem, 7vw, 6rem);
 }
 
 @media (max-width: 900px) {
@@ -124,6 +131,9 @@
   }
   .projects-grid {
     grid-template-columns: 1fr;
+  }
+  .projects-grid > :nth-child(even) {
+    margin-top: 0;
   }
 }
 

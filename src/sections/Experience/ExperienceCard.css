@@ -51,20 +51,57 @@
   min-height: 40px;
 }
 
-/* Right: Content */
+/* Right: Content — the same glass recipe the header pill and the folder cards
+   use, tinted with each role's own accent rather than a flat mist fill.
+
+   The section sits on flat cream, so there is little behind the panel for the
+   blur to work on; what carries the effect here is the rim and the inset
+   highlights. The blur still earns its place where a card overlaps the stats
+   rules above it. */
 .exp-card__content {
-  background: var(--mist);
-  border-radius: 6px;
-  padding: 2.5rem;
   position: relative;
+  padding: 2.5rem;
+  border-radius: 18px;
+
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--accent, var(--rust)) 14%, transparent) 0%,
+    color-mix(in srgb, var(--accent, var(--rust)) 5%, transparent) 55%,
+    color-mix(in srgb, var(--accent, var(--rust)) 10%, transparent) 100%
+  );
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 10px 34px -18px rgba(13, 13, 13, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 0 30px rgba(255, 255, 255, 0.14);
   transition:
     box-shadow 0.4s var(--ease-expo),
+    border-color 0.4s var(--ease-expo),
     transform 0.4s var(--ease-expo);
 }
 
 .exp-card__content:hover {
-  box-shadow: 0 8px 30px rgba(13, 13, 13, 0.06);
   transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 18px 46px -20px rgba(13, 13, 13, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 0 30px rgba(255, 255, 255, 0.2);
+}
+
+/* Without a blur the panel would be a near-transparent box over the section. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .exp-card__content {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent, var(--rust)) 12%, #fff) 0%,
+      color-mix(in srgb, var(--accent, var(--rust)) 4%, #fff) 100%
+    );
+  }
 }
 
 .exp-card__content::after {
@@ -75,7 +112,8 @@
   width: 100%;
   height: 3px;
   background: var(--accent, var(--rust));
-  border-radius: 0 0 6px 6px;
+  /* has to follow the panel's corner, or the bar's ends poke past the curve */
+  border-radius: 0 0 18px 18px;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s var(--ease-expo);
@@ -99,15 +137,19 @@
   gap: 1rem;
 }
 
+/* A white tile, the same treatment the folder cards give a wordmark — the logos
+   here are a mix of shapes, so a solid ground and a contained fit is what keeps
+   them from being cropped or sitting on a tint that fights them. */
 .exp-card__logo {
   width: 52px;
   height: 52px;
   flex-shrink: 0;
   object-fit: contain;
-  background: var(--cream);
-  border: 1px solid rgba(140, 130, 114, 0.2);
-  border-radius: 8px;
-  padding: 6px;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+  padding: 7px;
+  box-shadow: 0 6px 16px -10px rgba(13, 13, 13, 0.4);
 }
 
 .exp-card__company {
@@ -144,9 +186,10 @@
   letter-spacing: 0.06em;
   color: var(--stone);
   white-space: nowrap;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid rgba(140, 130, 114, 0.3);
-  border-radius: 2px;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
   flex-shrink: 0;
 }
 
@@ -201,7 +244,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(140, 130, 114, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
 }
 
 .exp-card__tag {
@@ -211,17 +254,20 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--stone);
-  padding: 0.3rem 0.75rem;
-  background: var(--cream);
-  border-radius: 2px;
+  padding: 0.32rem 0.8rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
   transition:
     color 0.25s,
-    background 0.25s;
+    background 0.25s,
+    border-color 0.25s;
 }
 
 .exp-card__tag:hover {
-  color: var(--rust);
-  background: rgba(200, 75, 47, 0.08);
+  color: var(--accent, var(--rust));
+  background: #fff;
+  border-color: #fff;
 }
 
 /* ── Responsive ── */

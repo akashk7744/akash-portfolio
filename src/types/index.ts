@@ -13,6 +13,8 @@ export interface Project {
   imageType: 'app' | 'web';
   /** Overrides the folder card's logo tile ground when a mark needs its own. */
   logoBg?: string;
+  /** Which card treatment the grid renders. Defaults to the wallet. */
+  cardStyle?: 'folder' | 'wallet';
   link?: string;
 }
 

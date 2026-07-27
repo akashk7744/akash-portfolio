@@ -6,6 +6,9 @@
   height: 100vh;
   z-index: 90;
   pointer-events: none;
+  /* Translated per frame from the scroll handler once the contact section ends,
+     so no transition here — it would lag the scroll rather than track it. */
+  will-change: transform;
 }
 
 .scroll-drawn-path svg {
@@ -31,10 +34,31 @@
   opacity: 0.7;
 }
 
+/* Same rust the head circle used. Positioned entirely by the transform set in
+   the scroll handler, so nothing here may set one. */
 .scroll-drawn-path__head {
   fill: var(--rust);
   opacity: 0;
   transition: opacity 0.3s var(--ease-expo);
+}
+
+/* Turns to face the way the page is moving. fill-box puts the origin at the
+   arrow's own centre, which sits within a unit of the point it is tracking —
+   near enough that it reads as the cursor pivoting in place. */
+.scroll-drawn-path__head-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.4s var(--ease-expo);
+}
+
+.scroll-drawn-path__head.is-reversed .scroll-drawn-path__head-flip {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-drawn-path__head-flip {
+    transition: none;
+  }
 }
 
 /* Content is centred at --container, so its left edge is (100vw - 1200px) / 2.

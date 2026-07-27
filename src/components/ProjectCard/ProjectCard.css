@@ -78,7 +78,10 @@
     color-mix(in srgb, var(--accent) 88%, #fff 12%) 0%,
     color-mix(in srgb, var(--accent) 70%, #000 30%) 100%
   );
-  box-shadow: 0 22px 50px -24px color-mix(in srgb, var(--accent) 75%, transparent);
+  /* Only the band above the front is ever visible here, so this is just the lip
+     of the folder casting onto the sheet behind it. The card's own drop shadow
+     is on the front, which is the outermost silhouette. */
+  box-shadow: 0 10px 22px -14px rgba(13, 13, 13, 0.45);
 }
 
 /* ---- papers ---------------------------------------------------------- */
@@ -180,8 +183,16 @@
   backdrop-filter: blur(14px) saturate(180%);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.42);
+  /* The card's whole drop shadow lives here, not on the back panel. The front is
+     both wider and lower than the back, so anything cast from behind is covered
+     by this element on every edge a shadow would actually be seen.
+
+     Three layers: contact, body, and a broad accent-tinted pool. The old single
+     `-20px` spread cancelled most of its own blur, which is why nothing read. */
   box-shadow:
-    0 20px 45px -20px rgba(13, 13, 13, 0.35),
+    0 3px 6px -3px rgba(13, 13, 13, 0.2),
+    0 16px 28px -12px rgba(13, 13, 13, 0.22),
+    0 40px 64px -26px color-mix(in srgb, var(--accent) 68%, transparent),
     inset 0 1px 1px rgba(255, 255, 255, 0.6),
     inset 0 -1px 1px rgba(255, 255, 255, 0.2),
     inset 0 0 30px rgba(255, 255, 255, 0.08);
@@ -194,7 +205,9 @@
 .folder-card:hover .folder-card__front {
   transform: translateY(2%);
   box-shadow:
-    0 26px 55px -20px rgba(13, 13, 13, 0.42),
+    0 5px 10px -4px rgba(13, 13, 13, 0.18),
+    0 24px 40px -14px rgba(13, 13, 13, 0.24),
+    0 56px 86px -28px color-mix(in srgb, var(--accent) 74%, transparent),
     inset 0 1px 1px rgba(255, 255, 255, 0.75),
     inset 0 -1px 1px rgba(255, 255, 255, 0.25),
     inset 0 0 30px rgba(255, 255, 255, 0.12);
