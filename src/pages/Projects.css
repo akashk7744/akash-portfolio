@@ -1,0 +1,140 @@
+/* ── Projects Page ── */
+/* Mirrors the Experience page's hero so the two inner pages read as siblings. */
+
+.projects-hero {
+  padding: 10rem var(--gutter) 5rem;
+  background: var(--ink);
+  color: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+
+.projects-hero::before {
+  content: 'WORK';
+  position: absolute;
+  top: 50%;
+  right: -2%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(12rem, 22vw, 20rem);
+  color: rgba(245, 240, 232, 0.03);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.projects-hero__content {
+  max-width: var(--container);
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.9s var(--ease-expo),
+    transform 0.9s var(--ease-expo);
+}
+
+.projects-hero__content.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.projects-hero__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 3rem;
+  transition: color 0.25s;
+  cursor: none;
+}
+
+.projects-hero__back:hover {
+  color: var(--rust);
+}
+
+.projects-hero__eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.projects-hero__eyebrow::before {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: var(--rust);
+}
+
+.projects-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  margin-bottom: 2rem;
+}
+
+.projects-hero__title span {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.55em;
+  color: var(--stone);
+  margin-top: 0.15em;
+}
+
+.projects-hero__intro {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: rgba(245, 240, 232, 0.55);
+  max-width: 520px;
+}
+
+/* ── Grid ── */
+.projects-grid-section {
+  padding: 5rem var(--gutter) 7rem;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+@media (max-width: 900px) {
+  .projects-hero {
+    padding: 8rem var(--gutter) 4rem;
+  }
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-hero {
+    padding: 7rem var(--gutter) 3rem;
+  }
+  .projects-hero__title {
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+  .projects-grid-section {
+    padding: 3rem var(--gutter) 5rem;
+  }
+}
