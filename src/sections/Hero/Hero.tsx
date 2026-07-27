@@ -9,13 +9,40 @@ const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
 
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const els = titleRef.current?.querySelectorAll('.hero__word');
     els?.forEach((el, i) => {
-      (el as HTMLElement).style.animationDelay = `${0.1 + i * 0.12}s`;
+      // the reveal is a transition, so the stagger has to be a transitionDelay
+      (el as HTMLElement).style.transitionDelay = `${0.1 + i * 0.11}s`;
       el.classList.add('animate');
     });
+  }, []);
+
+  /* Scroll drives one variable; the grid and the vignette both read off it, so
+     the backdrop tightens and darkens as the hero leaves the viewport. */
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
+      section.style.setProperty('--hero-scroll', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   const scrollTo = useCallback((id: string) => {
@@ -27,10 +54,14 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="hero" id="hero">
-      <Suspense fallback={null}>
-        <HeroCanvas />
-      </Suspense>
+    <section className="hero" id="hero" ref={sectionRef}>
+      <div className="hero__bg" aria-hidden="true">
+        <Suspense fallback={null}>
+          <HeroCanvas />
+        </Suspense>
+      </div>
+      <div className="hero__grid" aria-hidden="true" />
+      <div className="hero__vignette" aria-hidden="true" />
 
       <div className="hero__content">
         <p className="hero__eyebrow">

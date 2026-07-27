@@ -30,37 +30,39 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
     <Link
       to={`/project/${project.slug}`}
       ref={ref}
-      className={`project-card ${inView ? 'in-view' : ''}`}
-      style={{ '--delay': `${index * 0.12}s`, '--accent': project.color } as React.CSSProperties}
+      className={`folder-card ${inView ? 'in-view' : ''}`}
+      style={
+        {
+          '--delay': `${index * 0.12}s`,
+          '--accent': project.color,
+          '--logo-bg': project.logoBg,
+        } as React.CSSProperties
+      }
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       data-cursor
     >
-      <div className="project-card__inner" ref={innerRef}>
-        <div className="project-card__top">
-          <div className="project-card__meta">
-            <span className="project-card__id">{project.id}</span>
-            <span className="project-card__year">{project.year}</span>
-          </div>
-          <div className={`project-card__thumb project-card__thumb--${project.imageType}`}>
-            <img src={project.image} alt={`${project.title} logo`} loading="lazy" />
-          </div>
-        </div>
+      <div className="folder-card__inner" ref={innerRef}>
+        <span className="folder-card__tab">
+          {project.id} · {project.year}
+        </span>
+        <span className="folder-card__back" aria-hidden="true" />
 
-        <div className="project-card__body">
-          <p className="project-card__cat">{project.category}</p>
-          <h3 className="project-card__title">{project.title}</h3>
-          <p className="project-card__desc">{project.desc}</p>
-          <div className="project-card__tags">
-            {project.tags.map((t) => (
-              <span key={t} className="tag">
-                {t}
-              </span>
-            ))}
-          </div>
-          <div className="project-card__footer">
-            <span className="project-card__role">{project.role}</span>
-            <span className="project-card__arrow" aria-label={`View ${project.title}`}>
+        <span className={`folder-card__logo folder-card__logo--${project.imageType}`}>
+          <img src={project.image} alt={`${project.title} logo`} loading="lazy" />
+        </span>
+
+        {/* The front is the glass. It sits over the logo tile, so the tile's colour
+            shows through it — that translucency is what makes the folder read as
+            holding something rather than being a flat coloured panel. */}
+        <span className="folder-card__front">
+          <span className="folder-card__cat">{project.category}</span>
+          <h3 className="folder-card__title">{project.title}</h3>
+          <p className="folder-card__desc">{project.desc}</p>
+
+          <span className="folder-card__footer">
+            <span className="folder-card__role">{project.role}</span>
+            <span className="folder-card__arrow" aria-label={`View ${project.title}`}>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
                   d="M4 10H16M12 6l4 4-4 4"
@@ -71,8 +73,8 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
                 />
               </svg>
             </span>
-          </div>
-        </div>
+          </span>
+        </span>
       </div>
     </Link>
   );

@@ -115,7 +115,7 @@
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 2px;
+  gap: clamp(1.5rem, 3vw, 3rem);
 }
 
 @media (max-width: 900px) {

@@ -1,10 +1,67 @@
 .hero {
+  --hero-scroll: 0;
   position: relative;
   min-height: 100svh;
   display: flex;
   align-items: flex-start;
   overflow: hidden;
   background: var(--cream);
+}
+
+/* Both halves of the topology are drawn in one canvas; the mask is what makes
+   them read as a mirrored pair, holding the middle of the viewport clear so the
+   headline never competes with the wireframe. */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 22%,
+    transparent 48%,
+    transparent 52%,
+    black 78%,
+    black 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 22%,
+    transparent 48%,
+    transparent 52%,
+    black 78%,
+    black 100%
+  );
+}
+
+/* Dot lattice that tightens and strengthens on scroll — the CSS answer to the
+   reference's intensity / gap uniforms. */
+.hero__grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  --hero-gap: calc(46px - 14px * var(--hero-scroll));
+  background-image: radial-gradient(circle, rgba(140, 130, 114, 0.5) 1px, transparent 1px);
+  background-size: var(--hero-gap) var(--hero-gap);
+  opacity: calc(0.06 + 0.24 * var(--hero-scroll));
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 45%, transparent 0%, black 85%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 45%, transparent 0%, black 85%);
+}
+
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 55% at 30% 45%,
+    transparent 0%,
+    rgba(13, 13, 13, 0.32) 100%
+  );
+  opacity: var(--hero-scroll);
 }
 
 .hero__content {
@@ -54,17 +111,21 @@
   overflow: visible;
 }
 
+/* Word-by-word focus pull: each line resolves out of a blur as it settles. */
 .hero__word {
   display: block;
   opacity: 0;
-  transform: translateY(60px);
+  filter: blur(10px);
+  transform: translateY(28px);
   transition:
-    opacity 0.8s var(--ease-expo),
-    transform 0.8s var(--ease-expo);
+    opacity 0.9s var(--ease-expo),
+    filter 0.9s var(--ease-expo),
+    transform 0.9s var(--ease-expo);
 }
 
 .hero__word.animate {
   opacity: 1;
+  filter: blur(0);
   transform: translateY(0);
 }
 
@@ -219,10 +280,12 @@
 @keyframes fadeUp {
   from {
     opacity: 0;
+    filter: blur(6px);
     transform: translateY(30px);
   }
   to {
     opacity: 1;
+    filter: blur(0);
     transform: translateY(0);
   }
 }
@@ -233,6 +296,20 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__word,
+  .hero__word.animate {
+    filter: none;
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  .hero__grid,
+  .hero__vignette {
+    display: none;
   }
 }
 

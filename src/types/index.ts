@@ -11,6 +11,8 @@ export interface Project {
   image: string;
   /** 'app' = square store icon (cover), 'web' = logo (contain) */
   imageType: 'app' | 'web';
+  /** Overrides the folder card's logo tile ground when a mark needs its own. */
+  logoBg?: string;
   link?: string;
 }
 

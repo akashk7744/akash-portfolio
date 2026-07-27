@@ -83,25 +83,25 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   );
 
   return (
-    <nav
-      className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''} ${
-        hidden && !menuOpen ? 'nav--hidden' : ''
-      }`}
-    >
-      <div className="nav__logo" onClick={goHome} data-cursor>
-        <span className="nav__logo-portrait">
-          <img
-            className="nav__logo-avatar"
-            src="/avatar.png"
-            alt="Akash Khangare — home"
-            loading="eager"
-          />
-          <span className="nav__logo-status" aria-hidden="true" />
-          <span className="nav__sr-only">Available for freelance projects</span>
-        </span>
-      </div>
+    <>
+      <nav
+        className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''} ${
+          hidden && !menuOpen ? 'nav--hidden' : ''
+        } ${menuOpen ? 'nav--menu-open' : ''}`}
+      >
+        <div className="nav__logo" onClick={goHome} data-cursor>
+          <span className="nav__logo-portrait">
+            <img
+              className="nav__logo-avatar"
+              src="/avatar.png"
+              alt="Akash Khangare — home"
+              loading="eager"
+            />
+            <span className="nav__logo-status" aria-hidden="true" />
+            <span className="nav__sr-only">Available for freelance projects</span>
+          </span>
+        </div>
 
-      <div className="nav__actions">
         <ul className="nav__links">
           {NAV_LINKS.map((link) => (
             <li key={link.label}>
@@ -131,20 +131,23 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             </a>
           ))}
         </div>
-      </div>
 
-      <button
-        className={`nav__burger ${menuOpen ? 'open' : ''}`}
-        onClick={toggleMenu}
-        aria-label="Toggle menu"
-        aria-expanded={menuOpen}
-        data-cursor
-      >
-        <span />
-        <span />
-        <span />
-      </button>
+        <button
+          className={`nav__burger ${menuOpen ? 'open' : ''}`}
+          onClick={toggleMenu}
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          data-cursor
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </nav>
 
+      {/* Kept outside <nav>: the bar's backdrop-filter makes it the containing
+          block for fixed children, which would size this panel to the pill
+          instead of the viewport and leave a strip of it showing past the edge. */}
       <div className={`nav__mobile ${menuOpen ? 'open' : ''}`} role="dialog" aria-modal={menuOpen}>
         {NAV_LINKS.map((link) => (
           <button
@@ -174,7 +177,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           ))}
         </div>
       </div>
-    </nav>
+    </>
   );
 });
 

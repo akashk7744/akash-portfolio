@@ -1,205 +1,297 @@
-.project-card {
+/* Folder card.
+
+   Four stacked layers inside a fixed-ratio box, back to front: the tab, the
+   folder's back panel, the screenshots fanned out of its mouth, and the glass
+   front. The front is deliberately translucent — the papers behind it stay
+   visible through the glass, which is what makes the folder read as full rather
+   than as a coloured rectangle with photos balanced on top.
+
+   Everything is positioned in percentages of the card, so the whole assembly
+   scales with the grid column instead of needing breakpoints of its own. */
+.folder-card {
+  position: relative;
   display: block;
+  aspect-ratio: 3 / 2;
   text-decoration: none;
   color: inherit;
-  background: var(--mist);
-  padding: 2.5rem;
+  cursor: none;
   opacity: 0;
   transform: translateY(40px);
   transition:
     opacity 0.7s var(--ease-expo) var(--delay),
-    transform 0.7s var(--ease-expo) var(--delay),
-    background 0.3s;
-  cursor: none;
-  position: relative;
-  overflow: hidden;
-  perspective: 1000px;
+    transform 0.7s var(--ease-expo) var(--delay);
+  perspective: 1200px;
 }
 
-.project-card__inner {
+.folder-card.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.folder-card__inner {
+  position: absolute;
+  inset: 0;
   transform-style: preserve-3d;
   transition: transform 0.5s var(--ease-expo);
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-card__inner {
+  .folder-card__inner {
     transform: none !important;
   }
 }
 
-.project-card::before {
-  content: '';
+/* ---- tab ------------------------------------------------------------- */
+
+/* Sits behind the back panel and overlaps it, so the two read as one cut shape
+   rather than a label stuck on top. */
+.folder-card__tab {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.4s var(--ease-expo);
-}
-
-.project-card:hover::before {
-  transform: scaleX(1);
-}
-.project-card:hover {
-  background: var(--cream);
-}
-.project-card.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.project-card__top {
+  left: 7%;
+  top: 4%;
+  height: 12%;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
-}
-
-.project-card__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.project-card__id {
-  font-family: var(--font-display);
-  font-size: 3.5rem;
-  color: rgba(13, 13, 13, 0.08);
-  line-height: 1;
-}
-
-.project-card__year {
+  align-items: center;
+  padding: 0 1.1rem 0.6rem;
+  border-radius: 12px 12px 0 0;
+  background: color-mix(in srgb, var(--accent) 80%, #000 20%);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--stone);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
 }
 
-.project-card__thumb {
-  width: 88px;
-  height: 88px;
-  flex-shrink: 0;
-  margin-left: 2rem;
-  border-radius: 20px;
-  overflow: hidden;
+/* ---- back panel ------------------------------------------------------ */
+
+.folder-card__back {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 14%;
+  bottom: 5%;
+  border-radius: 16px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent) 88%, #fff 12%) 0%,
+    color-mix(in srgb, var(--accent) 70%, #000 30%) 100%
+  );
+  box-shadow: 0 22px 50px -24px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+/* ---- papers ---------------------------------------------------------- */
+
+/* ---- logo tile ------------------------------------------------------- */
+
+/* One landscape tile standing in the folder's mouth. The set of marks runs from
+   1:1 app icons to a 5.95:1 wordmark, so nothing fits every one of them — a wide
+   tile gives the wordmarks the room they actually need and leaves the square
+   icons sitting centred inside it. Tilted a little so it reads as an object
+   placed in the folder rather than a panel welded to it. */
+.folder-card__logo {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  height: 38%;
+  aspect-ratio: 3 / 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  overflow: hidden;
+  border-radius: 16px;
+  /* The project's own colour rather than a white mount, kept to a light tint so
+     the darker wordmarks in the set still have something to sit against. A mark
+     that needs its own ground sets logoBg in the project data and wins here. */
+  background: var(
+    --logo-bg,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--accent) 22%, #fff) 0%,
+      color-mix(in srgb, var(--accent) 48%, #fff) 100%
+    )
+  );
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(-3deg);
+  /* A white halo around the tile plus a hairline rim. The tile sits on the
+     folder's coloured panel, so a dark drop shadow alone had nothing to separate
+     it from — white is what actually lifts it off that ground. The dark layer
+     stays underneath to keep it weighted rather than floating. */
   box-shadow:
-    0 8px 24px -12px color-mix(in srgb, var(--accent) 70%, transparent),
-    inset 0 0 0 1px rgba(13, 13, 13, 0.06);
-  transition: transform 0.4s var(--ease-expo);
+    0 0 0 1px rgba(255, 255, 255, 0.65),
+    0 0 30px 6px rgba(255, 255, 255, 0.5),
+    0 18px 34px -16px rgba(13, 13, 13, 0.4);
+  transition: transform 0.55s var(--ease-expo);
 }
 
-.project-card:hover .project-card__thumb {
-  transform: translateY(-4px) scale(1.03);
+.folder-card:hover .folder-card__logo {
+  transform: translate(-50%, -9%) rotate(0deg);
 }
 
-/* Square app icons fill the tile */
-.project-card__thumb--app img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* An app icon is opaque and brings its own ground, so nothing behind it needs to
+   stay light — this tile takes the project colour at full strength. Wordmarks
+   keep the tint above, where the tile is the only thing they have to read against. */
+.folder-card__logo--app {
+  background: var(--logo-bg, var(--accent));
 }
 
-/* Web logos sit contained with breathing room */
-.project-card__thumb--web {
-  background: #fff;
+/* Height-driven and contained: a square icon in a landscape tile has to be sized
+   off the short axis, or bleeding it edge-to-edge would crop a third of it away.
+   It keeps its own rounding so it still reads as an app icon. */
+.folder-card__logo--app img {
+  height: 82%;
+  width: auto;
+  object-fit: contain;
+  border-radius: 14px;
 }
 
-.project-card__thumb--web img {
-  width: 74%;
-  height: 74%;
+/* Wordmarks get the tile's width, which is the point of the rectangle — the
+   widest of them lands inside at its own ratio, neither cropped nor squashed. */
+.folder-card__logo--web img {
+  width: 80%;
+  height: 70%;
   object-fit: contain;
 }
 
-.project-card__cat {
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
-}
+/* ---- glass front ----------------------------------------------------- */
 
-.project-card__title {
-  font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  color: var(--ink);
-  margin-bottom: 1rem;
-  line-height: 1.1;
-}
-
-.project-card__desc {
-  font-size: 0.9rem;
-  color: var(--charcoal);
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
-}
-
-.project-card__tags {
+/* Same recipe as the header pill, tinted with the project's own accent: a thin
+   gradient of the colour, a backdrop blur so the papers behind go soft instead
+   of legible, a bright rim, and inset highlights for the pane's thickness. */
+.folder-card__front {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 0;
+  height: 64%;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.5rem;
+  flex-direction: column;
+  padding: clamp(1.25rem, 3%, 2rem);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--accent) 62%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 55%,
+    color-mix(in srgb, var(--accent) 48%, transparent) 100%
+  );
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 20px 45px -20px rgba(13, 13, 13, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 30px rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.55s var(--ease-expo),
+    box-shadow 0.4s var(--ease-expo);
 }
 
-.tag {
+/* The mouth of the folder tips forward as the papers come out. */
+.folder-card:hover .folder-card__front {
+  transform: translateY(2%);
+  box-shadow:
+    0 26px 55px -20px rgba(13, 13, 13, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 0 30px rgba(255, 255, 255, 0.12);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .folder-card__front {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--accent) 92%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 80%, transparent) 100%
+    );
+  }
+}
+
+/* ---- front copy ------------------------------------------------------ */
+
+/* White throughout — the front sits on a saturated accent, so the ink palette
+   used elsewhere would not hold contrast here. */
+.folder-card__cat {
   font-family: var(--font-ui);
-  font-size: 0.65rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--stone);
-  border: 1px solid rgba(140, 130, 114, 0.4);
-  padding: 0.25rem 0.7rem;
-  border-radius: 1px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.4rem;
 }
 
-.project-card__footer {
+.folder-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(13, 13, 13, 0.18);
+  margin-bottom: 0.7rem;
+}
+
+/* Two lines, not three: the shorter card leaves the front panel about 60px less
+   to work with, and a third line put the footer within a few pixels of spilling
+   past the glass at the widest title size. */
+.folder-card__desc {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.folder-card__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(140, 130, 114, 0.25);
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
 }
 
-.project-card__role {
+.folder-card__role {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  color: var(--stone);
   letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-.project-card__arrow {
-  width: 40px;
-  height: 40px;
+.folder-card__arrow {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  border: 1.5px solid var(--ink) !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink);
-  transition: all 0.3s var(--ease-expo);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  transition: all 0.35s var(--ease-expo);
   cursor: none;
 }
 
-.project-card:hover .project-card__arrow {
-  background: var(--ink);
-  color: var(--cream);
-  transform: rotate(45deg);
+.folder-card:hover .folder-card__arrow {
+  background: #fff;
+  border-color: #fff;
+  color: var(--accent);
+  transform: translateX(4px);
 }
 
-@media (max-width: 768px) {
-  .project-card {
-    padding: 1.75rem;
+@media (max-width: 600px) {
+  .folder-card__desc {
+    -webkit-line-clamp: 2;
+  }
+  .folder-card__arrow {
+    width: 36px;
+    height: 36px;
   }
 }
