@@ -16,6 +16,8 @@ export const EXPERIENCES: Experience[] = [
     ],
     tags: ['UI/UX Design', 'Figma', 'Web Apps', 'Mobile Apps'],
     color: '#2D81E0',
+    logo: '/logos/ec-infosolutions.png',
+    url: 'https://www.ecinfosolutions.com',
   },
   {
     id: '02',
@@ -32,5 +34,7 @@ export const EXPERIENCES: Experience[] = [
     ],
     tags: ['UX Research', 'Visual Design', 'Wireframing', 'Prototyping'],
     color: '#7A9E7E',
+    logo: '/logos/felix-it.png',
+    url: 'https://www.felix-its.com/',
   },
 ];

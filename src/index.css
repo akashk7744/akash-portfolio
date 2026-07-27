@@ -18,6 +18,22 @@
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout grid. Every content section resolves to the same content edge:
+     capped sections use calc(--container + --gutter * 2) on the padded element,
+     sections with their own background cap an inner wrapper instead so the
+     background still runs edge to edge. */
+  --container: 1200px;
+  --container-wide: 1400px;
+  --gutter: 3rem;
+  --section-y: 8rem;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+    --section-y: 5rem;
+  }
 }
 
 *,

@@ -1,29 +1,17 @@
 import type { SkillGroup } from '@/types';
 
 export const SKILLS: SkillGroup[] = [
-  { cat: 'Design', items: ['Figma', 'FigJam', 'Protopie', 'Lottie', 'After Effects', 'Principle'] },
+  { cat: 'Design', items: ['Figma', 'Lottie', 'Principle'] },
   {
     cat: 'Research',
-    items: [
-      'User Interviews',
-      'Usability Testing',
-      'Journey Mapping',
-      'Heuristics',
-      'Card Sorting',
-    ],
+    items: ['User Interviews', 'Usability Testing', 'Journey Mapping', 'Card Sorting'],
   },
   {
     cat: 'Delivery',
-    items: ['Design Systems', 'Handoff', 'Component Libraries', 'Documentation', 'Storybook'],
+    items: ['Design Systems', 'Handoff', 'Documentation'],
   },
   {
     cat: 'Strategy',
-    items: [
-      'Product Thinking',
-      'OKR Alignment',
-      'Stakeholder Mgmt',
-      'Data Analysis',
-      'A/B Testing',
-    ],
+    items: ['Product Thinking', 'A/B Testing'],
   },
 ];

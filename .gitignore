@@ -43,3 +43,6 @@ Thumbs.db
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Large source assets (favicons/avatar are generated from these)
+assets-source/

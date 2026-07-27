@@ -1,7 +1,7 @@
 import { useState, useCallback, type ChangeEvent, type FormEvent } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Check } from 'lucide-react';
-import { CONTACT_LINKS, PROJECT_TYPES } from '@/data/contact';
+import { PROJECT_TYPES } from '@/data/contact';
 import type { ContactFormData } from '@/types';
 import './Contact.css';
 
@@ -45,30 +45,6 @@ export default function Contact() {
             <br />
             together.
           </h2>
-          <div className={`contact__links ${inView ? 'in-view' : ''}`}>
-            {CONTACT_LINKS.map(({ label, href }) => {
-              const external = href.startsWith('http');
-              return (
-              <a
-                key={label}
-                href={href}
-                className="contact__link"
-                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                data-cursor
-              >
-                <span className="contact__link-label">{label}</span>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path
-                    d="M2 7H12M8.5 3.5l3.5 3.5-3.5 3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </a>
-              );
-            })}
-          </div>
         </div>
 
         <div className={`contact__form-wrap ${inView ? 'in-view' : ''}`}>

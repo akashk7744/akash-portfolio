@@ -408,6 +408,63 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/culture-max/shot-6.jpg',
       '/projects/culture-max/shot-7.jpg',
     ],
+    nextProject: 'clinical-compass-md',
+  },
+
+  'clinical-compass-md': {
+    slug: 'clinical-compass-md',
+    title: 'Clinical Compass MD',
+    category: 'HealthTech · Mobile App',
+    year: '2026',
+    role: 'UI/UX Designer',
+    client: 'EC Infosolutions Pvt. Ltd.',
+    duration: 'Mobile · iOS',
+    color: '#3A5E86',
+    image: '/projects/clinical-compass-md.jpg',
+    imageType: 'app',
+    link: 'https://apps.apple.com/in/app/clinical-compass-md/id6780408417',
+    linkLabel: 'View on App Store',
+    heroDesc:
+      'Navigate medicine with confidence — a clinical decision-support tool that puts evidence-based, physician-verified guidance across medical specialties into one secure, fast interface built for busy clinical environments.',
+    challenge:
+      'Physicians make high-stakes decisions under time pressure, often juggling scattered guidelines across specialties. The app had to surface trustworthy, evidence-based guidance quickly and securely — usable in seconds at the point of care while protecting patient privacy and restricting access to verified clinicians.',
+    approach:
+      'I designed the experience around speed, trust and clarity — a secure physician authentication gate, a structured multi-specialty library, and fast, scannable guidance aligned with current clinical guidelines. Screens were kept calm and uncluttered so a clinician can find the right answer without friction, with room for the platform to expand into new specialties over time.',
+    outcome:
+      'Clinical Compass MD shipped to the App Store as a physician-only decision-support tool — delivering structured, evidence-based guidance across specialties in an interface designed for the pace of real clinical work.',
+    metrics: [
+      { label: 'Platform', value: 'iOS' },
+      { label: 'Category', value: 'Health' },
+      { label: 'Access', value: 'Physicians' },
+    ],
+    process: [
+      {
+        title: 'Discovery',
+        desc: 'Mapped the clinician workflow at the point of care to understand where fast, trustworthy guidance matters most across specialties.',
+      },
+      {
+        title: 'Access & Trust',
+        desc: 'Designed a secure physician authentication flow and privacy-first patterns so only verified clinicians reach the guidance.',
+      },
+      {
+        title: 'Information Architecture',
+        desc: 'Structured multi-specialty content into a clear, scannable hierarchy built to expand as new specialties are added.',
+      },
+      {
+        title: 'UI Design',
+        desc: 'Built a calm, credible interface optimised for speed and legibility in busy clinical environments.',
+      },
+    ],
+    tools: ['Figma', 'Prototyping', 'Design System', 'iOS'],
+    screenshots: [
+      '/projects/clinical-compass-md/shot-1.jpg',
+      '/projects/clinical-compass-md/shot-2.jpg',
+      '/projects/clinical-compass-md/shot-3.jpg',
+      '/projects/clinical-compass-md/shot-4.jpg',
+      '/projects/clinical-compass-md/shot-5.jpg',
+      '/projects/clinical-compass-md/shot-6.jpg',
+      '/projects/clinical-compass-md/shot-7.jpg',
+    ],
     nextProject: 'sailorshub',
   },
 };

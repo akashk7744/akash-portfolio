@@ -87,6 +87,8 @@ export interface Experience {
   highlights: string[];
   tags: string[];
   color: string;
+  logo?: string;
+  url?: string;
 }
 
 export interface NavLink {

@@ -2,9 +2,11 @@ import { Helmet } from 'react-helmet-async';
 import Nav from '@/components/Nav';
 import Marquee from '@/components/Marquee';
 import Footer from '@/components/Footer';
+import ScrollDrawnPath from '@/components/ScrollDrawnPath';
 import Hero from '@/sections/Hero';
 import Work from '@/sections/Work';
 import About from '@/sections/About';
+import Experience from '@/sections/Experience';
 import Process from '@/sections/Process';
 import Testimonials from '@/sections/Testimonials';
 import Contact from '@/sections/Contact';
@@ -20,11 +22,13 @@ export default function Home() {
         />
       </Helmet>
       <Nav />
+      <ScrollDrawnPath />
       <main>
         <Hero />
         <Marquee />
-        <Work />
         <About />
+        <Work />
+        <Experience />
         <Marquee />
         <Process />
         <Testimonials />

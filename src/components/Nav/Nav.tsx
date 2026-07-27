@@ -1,14 +1,37 @@
-import { useState, useCallback, memo } from 'react';
+import { useState, useCallback, memo, type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { Mail } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
+import { useScrollDirection } from '@/hooks/useScrollDirection';
+import { useActiveSection } from '@/hooks/useActiveSection';
 import { NAV_LINKS } from '@/data/navigation';
+import { SOCIAL_LINKS } from '@/data/social';
+import { CONTACT_LINKS } from '@/data/contact';
 import './Nav.css';
+
+// sections in the order they appear on the home page (scroll order)
+const SECTION_IDS = ['hero', 'about', 'work', 'experience', 'process', 'contact'];
+
+/* Header socials are derived from the existing social/contact data rather than a new
+   list, so there's one place to edit a handle. Anything without a glyph is skipped.
+   LinkedIn is set as a monogram in the UI font — lucide carries no brand marks. */
+const SOCIAL_GLYPHS: Record<string, ReactNode> = {
+  LinkedIn: <span className="nav__social-monogram">in</span>,
+  Email: <Mail size={15} strokeWidth={2} />,
+};
+
+const HEADER_SOCIALS = [...SOCIAL_LINKS, ...CONTACT_LINKS.filter((l) => l.label === 'Email')]
+  .map(({ label, href }) => ({ label, href, glyph: SOCIAL_GLYPHS[label] }))
+  .filter((link) => link.glyph);
 
 const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   const scrolled = useScrollPosition(60);
+  const hidden = useScrollDirection(80);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const onHome = location.pathname === '/';
+  const activeSection = useActiveSection(SECTION_IDS, onHome);
 
   const handleNavClick = useCallback(
     (link: (typeof NAV_LINKS)[number]) => {
@@ -47,26 +70,64 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
     setMenuOpen((prev) => !prev);
   }, []);
 
+  const isActive = useCallback(
+    (link: (typeof NAV_LINKS)[number]) => {
+      // section tab highlights while its section is in view (home only)
+      if (link.sectionId) return onHome && activeSection === link.sectionId;
+      // Home tab is active at the top of the home page (hero / before any section)
+      if (link.path === '/') return onHome && (activeSection === 'hero' || activeSection === '');
+      // other routed tabs (e.g. Experience)
+      return location.pathname === link.path;
+    },
+    [onHome, activeSection, location.pathname],
+  );
+
   return (
-    <nav className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''}`}>
+    <nav
+      className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''} ${
+        hidden && !menuOpen ? 'nav--hidden' : ''
+      }`}
+    >
       <div className="nav__logo" onClick={goHome} data-cursor>
-        <span className="nav__logo-mark">AK</span>
+        <span className="nav__logo-portrait">
+          <img className="nav__logo-avatar" src="/avatar.png" alt="" loading="eager" />
+          <span className="nav__logo-status" aria-hidden="true" />
+          <span className="nav__sr-only">Available for freelance projects</span>
+        </span>
         <span className="nav__logo-name">Akash Khangare</span>
       </div>
 
-      <ul className="nav__links">
-        {NAV_LINKS.map((link) => (
-          <li key={link.label}>
-            <button
-              className={`nav__link ${link.path && location.pathname === link.path ? 'nav__link--active' : ''}`}
-              onClick={() => handleNavClick(link)}
+      <div className="nav__actions">
+        <ul className="nav__links">
+          {NAV_LINKS.map((link) => (
+            <li key={link.label}>
+              <button
+                className={`nav__link ${isActive(link) ? 'nav__link--active' : ''}`}
+                onClick={() => handleNavClick(link)}
+                data-cursor
+              >
+                {link.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="nav__socials">
+          {HEADER_SOCIALS.map(({ label, href, glyph }) => (
+            <a
+              key={label}
+              className="nav__social"
+              href={href}
+              target={href.startsWith('http') ? '_blank' : undefined}
+              rel={href.startsWith('http') ? 'noreferrer' : undefined}
+              aria-label={label}
               data-cursor
             >
-              {link.label}
-            </button>
-          </li>
-        ))}
-      </ul>
+              {glyph}
+            </a>
+          ))}
+        </div>
+      </div>
 
       <button
         className={`nav__burger ${menuOpen ? 'open' : ''}`}
@@ -84,13 +145,30 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
         {NAV_LINKS.map((link) => (
           <button
             key={link.label}
-            className="nav__mobile-link"
+            className={`nav__mobile-link ${isActive(link) ? 'nav__mobile-link--active' : ''}`}
             onClick={() => handleNavClick(link)}
             data-cursor
           >
             {link.label}
           </button>
         ))}
+
+        <div className="nav__mobile-socials">
+          {HEADER_SOCIALS.map(({ label, href, glyph }) => (
+            <a
+              key={label}
+              className="nav__social nav__social--mobile"
+              href={href}
+              target={href.startsWith('http') ? '_blank' : undefined}
+              rel={href.startsWith('http') ? 'noreferrer' : undefined}
+              aria-label={label}
+              onClick={() => setMenuOpen(false)}
+              data-cursor
+            >
+              {glyph}
+            </a>
+          ))}
+        </div>
       </div>
     </nav>
   );

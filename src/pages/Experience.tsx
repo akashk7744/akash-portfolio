@@ -9,7 +9,7 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import './Experience.css';
 
-const ExperienceCard = memo(function ExperienceCard({
+export const ExperienceCard = memo(function ExperienceCard({
   exp,
   index,
 }: {
@@ -32,9 +32,28 @@ const ExperienceCard = memo(function ExperienceCard({
 
       <div className="exp-card__content">
         <div className="exp-card__top">
-          <div>
-            <h3 className="exp-card__company">{exp.company}</h3>
-            <p className="exp-card__role">{exp.role}</p>
+          <div className="exp-card__heading">
+            {exp.logo && (
+              <img src={exp.logo} alt={`${exp.company} logo`} className="exp-card__logo" />
+            )}
+            <div>
+              <h3 className="exp-card__company">
+                {exp.url ? (
+                  <a
+                    href={exp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="exp-card__company-link"
+                    data-cursor
+                  >
+                    {exp.company}
+                  </a>
+                ) : (
+                  exp.company
+                )}
+              </h3>
+              <p className="exp-card__role">{exp.role}</p>
+            </div>
           </div>
           <span className="exp-card__period">{exp.period}</span>
         </div>
@@ -103,7 +122,7 @@ export default function Experience() {
         <div className="exp-stats-bar" ref={statsRef}>
           <div className={`exp-stats-bar__inner ${statsInView ? 'in-view' : ''}`}>
             <div className="exp-stat-item">
-              <span className="exp-stat-item__value">2+</span>
+              <span className="exp-stat-item__value">3</span>
               <span className="exp-stat-item__label">Years Experience</span>
             </div>
             <div className="exp-stat-item">
@@ -111,7 +130,7 @@ export default function Experience() {
               <span className="exp-stat-item__label">Company</span>
             </div>
             <div className="exp-stat-item">
-              <span className="exp-stat-item__value">10+</span>
+              <span className="exp-stat-item__value">20+</span>
               <span className="exp-stat-item__label">Projects Delivered</span>
             </div>
           </div>

@@ -1,0 +1,47 @@
+.scroll-drawn-path {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 60px;
+  height: 100vh;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.scroll-drawn-path svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scroll-drawn-path__track,
+.scroll-drawn-path__line {
+  fill: none;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.scroll-drawn-path__track {
+  stroke: var(--stone);
+  opacity: 0.18;
+}
+
+.scroll-drawn-path__line {
+  stroke: var(--rust);
+  opacity: 0.7;
+}
+
+.scroll-drawn-path__head {
+  fill: var(--rust);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-expo);
+}
+
+/* Content is centred at --container, so its left edge is (100vw - 1200px) / 2.
+   Below ~1320px that edge crosses into this 60px strip — hide rather than overlap.
+   1400 gives a margin of safety. */
+@media (max-width: 1400px) {
+  .scroll-drawn-path {
+    display: none;
+  }
+}

@@ -19,6 +19,10 @@ export default function Hero() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  const scrollToFooter = useCallback(() => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }, []);
+
   return (
     <section className="hero" id="hero">
       <Suspense fallback={null}>
@@ -84,9 +88,24 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="hero__scroll" aria-hidden="true">
-        <span>Scroll</span>
-        <div className="hero__scroll-line" />
+      <div className="hero__scroll-nav">
+        <button
+          className="hero__scroll-btn"
+          onClick={scrollToFooter}
+          aria-label="Scroll down to footer"
+          data-cursor
+          data-magnetic
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M9 3v12M4 10l5 5 5-5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </section>
   );

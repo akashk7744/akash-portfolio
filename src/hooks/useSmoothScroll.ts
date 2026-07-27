@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import ScrollTrigger from 'gsap/ScrollTrigger';
 
 /**
  * Buttery inertial scrolling via Lenis. Disabled when the user prefers reduced
@@ -14,6 +15,8 @@ export function useSmoothScroll() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       touchMultiplier: 1.5,
     });
+
+    lenis.on('scroll', ScrollTrigger.update);
 
     let raf = 0;
     const loop = (time: number) => {

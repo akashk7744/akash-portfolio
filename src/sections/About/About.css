@@ -1,5 +1,5 @@
 .about {
-  padding: 8rem 3rem;
+  padding: var(--section-y) var(--gutter);
   background: var(--ink);
   color: var(--cream);
 }
@@ -18,19 +18,34 @@
 }
 
 .about__inner {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 6rem;
-  align-items: start;
-  max-width: 1200px;
+  max-width: var(--container);
   margin: 0 auto;
 }
 
-.about__title {
-  margin-bottom: 3rem;
+/* Full-width section header */
+.about__header {
+  margin-bottom: 4rem;
 }
 
+.about__title {
+  margin-top: 1.25rem;
+  max-width: 16ch;
+}
+
+/* Two-column body: portrait | text */
+.about__grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 5rem;
+  align-items: start;
+}
+
+/* ── Portrait (photo-ready) ── */
 .about__portrait {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin: 0.5rem auto 0 0;
   opacity: 0;
   transform: translateX(-30px);
   transition:
@@ -45,38 +60,109 @@
 
 .about__portrait-inner {
   position: relative;
-  width: 260px;
-  height: 320px;
-  background: rgba(245, 240, 232, 0.06);
-  border: 1px solid rgba(245, 240, 232, 0.12);
-  border-radius: 4px;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(200, 75, 47, 0.14), transparent 62%),
+    rgba(245, 240, 232, 0.05);
+  border: 1px solid rgba(245, 240, 232, 0.14);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
+/* photo fills the frame */
+.about__photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.03);
+  filter: brightness(0.94) contrast(1.05);
+  transition:
+    transform 0.7s var(--ease-expo),
+    filter 0.7s var(--ease-expo);
+}
+
+.about__portrait:hover .about__photo {
+  transform: scale(1.06);
+  filter: brightness(1.03) contrast(1.02);
+}
+
+/* rust duotone wash that resolves away on hover */
+.about__portrait-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(150deg, rgba(200, 75, 47, 0.4), transparent 58%);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.7s var(--ease-expo);
+}
+
+.about__portrait:hover .about__portrait-tint {
+  opacity: 0.15;
+}
+
+/* fallback initials sit behind the photo (visible only if the image fails) */
 .about__initials {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-display);
-  font-size: 6rem;
-  color: rgba(200, 75, 47, 0.3);
+  font-size: clamp(6rem, 12vw, 9rem);
+  color: rgba(200, 75, 47, 0.32);
   letter-spacing: 0.05em;
   user-select: none;
 }
 
-.about__portrait-deco {
+/* offset accent frame peeking behind the photo */
+.about__portrait-frame {
   position: absolute;
-  bottom: -20px;
-  right: -20px;
-  width: 100px;
-  height: 100px;
-  border: 2px solid var(--rust);
+  inset: 22px -22px -22px 22px;
+  z-index: 0;
+  border: 1.5px solid var(--rust);
+  border-radius: 10px;
+  opacity: 0.45;
+}
+
+/* name/role badge overlapping the bottom-left corner */
+.about__portrait-badge {
+  position: absolute;
+  left: -10px;
+  bottom: 26px;
+  z-index: 2;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--rust);
+  padding: 0.55rem 1.1rem;
   border-radius: 2px;
-  opacity: 0.4;
+  box-shadow: 0 8px 24px rgba(13, 13, 13, 0.35);
+  white-space: nowrap;
 }
 
 .about__right {
-  padding-top: 5.5rem;
+  padding-top: 0.5rem;
+}
+
+/* lead paragraph — larger opening line */
+.about__bio .about__lead {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--cream);
 }
 
 .about__bio {
@@ -152,6 +238,85 @@
   border-color: var(--rust);
 }
 
+/* ── Certifications ── */
+.about__certs {
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 0.8s var(--ease-expo) 0.42s,
+    transform 0.8s var(--ease-expo) 0.42s;
+}
+
+.about__certs.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.about__certs-heading {
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 1rem;
+}
+
+.about__certs-list {
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+}
+
+.about__cert {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.12);
+}
+
+.about__cert:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.about__cert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--cream);
+  transition: color 0.25s var(--ease-expo);
+  cursor: none;
+}
+
+.about__cert-link:hover {
+  color: var(--rust);
+}
+
+.about__cert-icon {
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition:
+    transform 0.25s var(--ease-expo),
+    opacity 0.25s var(--ease-expo);
+}
+
+.about__cert-link:hover .about__cert-icon {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+.about__cert-meta {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: rgba(245, 240, 232, 0.5);
+}
+
 .about__resume {
   display: inline-flex;
   align-items: center;
@@ -181,25 +346,40 @@
   color: var(--rust);
 }
 
+/* honour reduced-motion: hold the photo still, keep the tonal grade */
+@media (prefers-reduced-motion: reduce) {
+  .about__photo,
+  .about__portrait:hover .about__photo {
+    filter: brightness(0.95) contrast(1.05);
+    transform: scale(1);
+  }
+}
+
 @media (max-width: 900px) {
-  .about__inner {
+  .about__grid {
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 3.5rem;
   }
   .about__right {
     padding-top: 0;
   }
-  .about__portrait-inner {
-    width: 200px;
-    height: 240px;
+  .about__portrait {
+    max-width: 360px;
+    margin: 0.5rem auto 0.5rem 0;
+  }
+  .about__header {
+    margin-bottom: 2.5rem;
   }
 }
 
 @media (max-width: 768px) {
-  .about {
-    padding: 5rem 1.5rem;
-  }
   .about__skills {
     grid-template-columns: 1fr;
+  }
+  .about__portrait {
+    max-width: 300px;
+  }
+  .about__portrait-frame {
+    inset: 16px -16px -16px 16px;
   }
 }

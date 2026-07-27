@@ -1,10 +1,13 @@
+/* Section stays full-bleed so the mist band spans the viewport; the header and the
+   steps grid are capped individually so both land on the shared content edge. */
 .process {
-  padding: 8rem 3rem;
+  padding: var(--section-y) var(--gutter);
   background: var(--mist);
 }
 
 .process__header {
-  margin-bottom: 5rem;
+  max-width: var(--container);
+  margin: 0 auto 5rem;
 }
 
 .process__steps {
@@ -12,7 +15,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
   position: relative;
-  max-width: 1200px;
+  max-width: var(--container);
   margin: 0 auto;
 }
 
@@ -111,9 +114,6 @@
 }
 
 @media (max-width: 600px) {
-  .process {
-    padding: 5rem 1.5rem;
-  }
   .process__steps {
     grid-template-columns: 1fr;
   }

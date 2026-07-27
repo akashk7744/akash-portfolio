@@ -3,7 +3,7 @@
 /* Hero */
 .exp-hero {
   min-height: 70vh;
-  padding: 10rem 3rem 6rem;
+  padding: 10rem var(--gutter) 6rem;
   background: var(--ink);
   color: var(--cream);
   display: flex;
@@ -28,7 +28,7 @@
 }
 
 .exp-hero__content {
-  max-width: 1200px;
+  max-width: var(--container);
   margin: 0 auto;
   width: 100%;
   opacity: 0;
@@ -110,11 +110,11 @@
 /* Stats Bar */
 .exp-stats-bar {
   background: var(--charcoal);
-  padding: 2.5rem 3rem;
+  padding: 2.5rem var(--gutter);
 }
 
 .exp-stats-bar__inner {
-  max-width: 1200px;
+  max-width: var(--container);
   margin: 0 auto;
   display: flex;
   gap: 3rem;
@@ -159,9 +159,9 @@
 
 /* ── Timeline Section ── */
 .exp-timeline-section {
-  padding: 6rem 3rem 8rem;
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 6rem var(--gutter) 8rem;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
 }
 
 .exp-timeline-section__heading {
@@ -279,11 +279,38 @@
   margin-bottom: 1.25rem;
 }
 
+.exp-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.exp-card__logo {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: var(--cream);
+  border: 1px solid rgba(140, 130, 114, 0.2);
+  border-radius: 8px;
+  padding: 6px;
+}
+
 .exp-card__company {
   font-family: var(--font-serif);
   font-size: clamp(1.4rem, 2.5vw, 1.8rem);
   color: var(--ink);
   line-height: 1.15;
+}
+
+.exp-card__company-link {
+  color: inherit;
+  cursor: none;
+  transition: color 0.25s var(--ease-expo);
+}
+
+.exp-card__company-link:hover {
+  color: var(--accent, var(--rust));
 }
 
 .exp-card__role {
@@ -387,11 +414,11 @@
 @media (max-width: 900px) {
   .exp-hero {
     min-height: auto;
-    padding: 8rem 2rem 4rem;
+    padding: 8rem var(--gutter) 4rem;
   }
 
   .exp-stats-bar {
-    padding: 2rem;
+    padding: 2rem var(--gutter);
   }
 
   .exp-stats-bar__inner {
@@ -407,7 +434,7 @@
 
 @media (max-width: 768px) {
   .exp-hero {
-    padding: 7rem 1.5rem 3rem;
+    padding: 7rem var(--gutter) 3rem;
   }
 
   .exp-hero__title {
@@ -415,7 +442,7 @@
   }
 
   .exp-stats-bar {
-    padding: 1.5rem;
+    padding: 1.5rem var(--gutter);
   }
 
   .exp-stats-bar__inner {
@@ -423,7 +450,7 @@
   }
 
   .exp-timeline-section {
-    padding: 4rem 1.5rem 5rem;
+    padding: 4rem var(--gutter) 5rem;
   }
 
   .exp-card {

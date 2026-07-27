@@ -11,7 +11,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      'Working with Akash is a pleasure. He asks the questions no one else thinks to ask, then delivers designs that feel inevitable in hindsight. His attention to detail and user-first approach is what sets him apart.',
+      'Akash blends curiosity, creativity, and precision, asking thoughtful questions that lead to intuitive, user-centered design. His attention to detail and commitment to quality make him an invaluable UI/UX designer.',
     name: 'Shreyasee Bhalerao',
     role: 'Co-Founder, EC Infosolutions',
     company: 'EC',

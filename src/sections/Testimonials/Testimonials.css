@@ -1,12 +1,12 @@
 .testimonials {
-  padding: 8rem 3rem;
+  padding: var(--section-y) var(--gutter);
   background: var(--cream);
   display: grid;
   grid-template-columns: 1fr 1.6fr;
   gap: 6rem;
   align-items: start;
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
 }
 
 .testimonials__header {
@@ -43,24 +43,21 @@
   pointer-events: none;
 }
 
+/* Inactive quotes stay in flow-less overlay; their content is hidden by the line masks
+   rather than by fading the whole block, so the reveal can be staggered per line. */
 .testimonials__quote {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transform: translateX(20px);
-  transition:
-    opacity 0.5s var(--ease-expo),
-    transform 0.5s var(--ease-expo);
   pointer-events: none;
 }
 
 .testimonials__quote.active {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
   position: relative;
+  pointer-events: auto;
 }
 
+/* Both paragraphs — the visible one and the hidden measuring copy — must share every
+   property that affects line wrapping, or the measured breaks won't match what renders. */
 .testimonials__quote p {
   font-family: var(--font-serif);
   font-size: clamp(1.1rem, 1.8vw, 1.35rem);
@@ -68,14 +65,83 @@
   color: var(--charcoal);
   font-style: italic;
   margin-bottom: 2.5rem;
-  border-left: 3px solid var(--accent);
   padding-left: 1.5rem;
+}
+
+.testimonials__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.testimonials__text {
+  position: relative;
+}
+
+/* Accent rule, drawn top-to-bottom as the lines come in. */
+.testimonials__text::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.testimonials__quote.active .testimonials__text::before {
+  transform: scaleY(1);
+  transition: transform 0.7s var(--ease-expo) 0.3s;
+}
+
+.testimonials__line {
+  display: block;
+  overflow: hidden;
+}
+
+/* Out: the line drops back behind the mask, fast and without stagger. */
+.testimonials__line-inner {
+  display: block;
+  transform: translateY(110%);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.25s linear;
+  will-change: transform;
+}
+
+/* In: each line rises from behind the mask, 60ms after the one above it. */
+.testimonials__quote.active .testimonials__line-inner {
+  transform: translateY(0);
+  opacity: 1;
+  transition:
+    transform 0.8s var(--ease-expo) calc(0.3s + var(--i) * 0.06s),
+    opacity 0.5s ease calc(0.3s + var(--i) * 0.06s);
 }
 
 .testimonials__quote footer {
   display: flex;
   align-items: center;
   gap: 1rem;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.25s linear,
+    transform 0.35s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.testimonials__quote.active footer {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.5s ease 0.65s,
+    transform 0.7s var(--ease-expo) 0.65s;
 }
 
 .testimonials__avatar {
@@ -98,7 +164,7 @@
   font-family: var(--font-ui);
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--rust);
 }
 
 .testimonials__quote footer span {
@@ -133,6 +199,34 @@
   .testimonials {
     grid-template-columns: 1fr;
     gap: 3rem;
-    padding: 5rem 1.5rem;
+  }
+}
+
+/* Cross-fade in place — no masking, no travel, no stagger. */
+@media (prefers-reduced-motion: reduce) {
+  .testimonials__line {
+    overflow: visible;
+  }
+
+  .testimonials__line-inner,
+  .testimonials__quote footer,
+  .testimonials__quote.active .testimonials__line-inner,
+  .testimonials__quote.active footer {
+    transform: none;
+    transition: opacity 0.3s linear;
+  }
+
+  /* Bar is full-height and simply fades with its quote, so the stacked inactive
+     copies don't leave four accent rules showing at once. */
+  .testimonials__text::before {
+    transform: scaleY(1);
+    opacity: 0;
+    transition: opacity 0.3s linear;
+  }
+
+  .testimonials__quote.active .testimonials__text::before {
+    transform: scaleY(1);
+    opacity: 1;
+    transition: opacity 0.3s linear;
   }
 }

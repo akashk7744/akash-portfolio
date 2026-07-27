@@ -6,12 +6,19 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+/* Spacing lives on the children, not as `gap`. With gap, the track is
+   content*2 + gap*(2n-1) wide, so -50% lands half a gap short of one full cycle
+   and the loop visibly hitches. Per-child margin makes every item the same
+   width, which makes -50% exactly one cycle. */
 .marquee__track {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
   width: max-content;
   animation: marqueeScroll 30s linear infinite;
+}
+
+.marquee__track > * {
+  margin-right: 1.5rem;
 }
 
 .marquee:hover .marquee__track {

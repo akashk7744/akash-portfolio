@@ -113,4 +113,18 @@ export const PROJECTS: Project[] = [
     imageType: 'app',
     link: 'https://play.google.com/store/apps/details?id=com.culturemaxapk',
   },
+  {
+    id: '09',
+    slug: 'clinical-compass-md',
+    title: 'Clinical Compass MD',
+    category: 'HealthTech · Mobile App',
+    desc: 'A clinical decision-support app for physicians — evidence-based, physician-verified guidance across medical specialties in one secure, fast interface for busy clinical settings.',
+    tags: ['Mobile App', 'UI/UX', 'iOS', 'HealthTech'],
+    color: '#3A5E86',
+    year: '2026',
+    role: 'UI/UX Designer',
+    image: '/projects/clinical-compass-md.jpg',
+    imageType: 'app',
+    link: 'https://apps.apple.com/in/app/clinical-compass-md/id6780408417',
+  },
 ];
