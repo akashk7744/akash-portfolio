@@ -8,7 +8,6 @@ import { useMagnetic } from '@/hooks/useMagnetic';
 import Home from '@/pages/Home';
 import Projects from '@/pages/Projects';
 import ProjectDetail from '@/pages/ProjectDetail';
-import Experience from '@/pages/Experience';
 import NotFound from '@/pages/NotFound';
 import './index.css';
 import './App.css';
@@ -37,7 +36,6 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/project/:slug" element={<ProjectDetail />} />
-          <Route path="/experience" element={<Experience />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

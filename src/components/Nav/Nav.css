@@ -28,7 +28,6 @@
 }
 
 /* Dark variant for pages with dark hero backgrounds */
-.nav--dark .nav__logo-name,
 .nav--dark .nav__link,
 .nav--dark .nav__social,
 .nav--dark .nav__burger span {
@@ -50,7 +49,6 @@
 .nav--dark.nav--scrolled .nav__logo-status {
   box-shadow: 0 0 0 2px var(--cream);
 }
-.nav--dark.nav--scrolled .nav__logo-name,
 .nav--dark.nav--scrolled .nav__link,
 .nav--dark.nav--scrolled .nav__social,
 .nav--dark.nav--scrolled .nav__burger span {
@@ -147,14 +145,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.nav__logo-name {
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 /* Links and socials travel together as one right-hand cluster, divided by a hairline. */

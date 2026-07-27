@@ -90,11 +90,15 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
     >
       <div className="nav__logo" onClick={goHome} data-cursor>
         <span className="nav__logo-portrait">
-          <img className="nav__logo-avatar" src="/avatar.png" alt="" loading="eager" />
+          <img
+            className="nav__logo-avatar"
+            src="/avatar.png"
+            alt="Akash Khangare — home"
+            loading="eager"
+          />
           <span className="nav__logo-status" aria-hidden="true" />
           <span className="nav__sr-only">Available for freelance projects</span>
         </span>
-        <span className="nav__logo-name">Akash Khangare</span>
       </div>
 
       <div className="nav__actions">

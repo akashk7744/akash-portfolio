@@ -31,10 +31,7 @@ export default function Projects() {
 
             <p className="projects-hero__eyebrow">Selected Work</p>
 
-            <h1 className="projects-hero__title">
-              PROJECTS
-              <span>Every case study, start to finish</span>
-            </h1>
+            <h1 className="projects-hero__title">PROJECTS</h1>
 
             <p className="projects-hero__intro">
               {PROJECTS.length} projects spanning mobile apps, web platforms and design systems —

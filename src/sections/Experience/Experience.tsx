@@ -1,7 +1,6 @@
 import { useInView } from 'react-intersection-observer';
 import { EXPERIENCES } from '@/data/experience';
-import { ExperienceCard } from '@/pages/Experience';
-import '@/pages/Experience.css';
+import { ExperienceCard } from './ExperienceCard';
 import './Experience.css';
 
 const STATS = [
