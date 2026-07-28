@@ -1,15 +1,50 @@
-import { useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  lazy,
+  Suspense,
+  type ComponentType,
+} from 'react';
 import { HERO_STATS } from '@/data/stats';
 import TextPressure from '@/components/TextPressure';
+import type { LanyardProps } from '@/components/Lanyard';
 import './Hero.css';
 
 const HeroCanvas = lazy(() => import('@/components/HeroCanvas'));
 
 const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
 
+/* The badge is a physics toy — only worth the payload where there's room beside
+   the headline, and only for people who haven't asked for less motion. */
+const LANYARD_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
+
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const [Lanyard, setLanyard] = useState<ComponentType<LanyardProps> | null>(null);
+
+  /* Resolved through a plain dynamic import rather than lazy() + Suspense: a
+     lazy chunk landing after the gate opens makes StrictMode remount the r3f
+     canvas, and the remount inherits a force-lost WebGL context. Importing
+     first, then mounting, keeps the canvas to a single clean mount. */
+  useEffect(() => {
+    const mq = window.matchMedia(LANYARD_QUERY);
+    let cancelled = false;
+    const sync = () => {
+      if (!mq.matches) return setLanyard(null);
+      import('@/components/Lanyard').then((m) => {
+        if (!cancelled) setLanyard(() => m.default);
+      });
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => {
+      cancelled = true;
+      mq.removeEventListener('change', sync);
+    };
+  }, []);
 
   useEffect(() => {
     const els = titleRef.current?.querySelectorAll('.hero__word');
@@ -62,6 +97,18 @@ export default function Hero() {
       </div>
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__vignette" aria-hidden="true" />
+
+      {Lanyard && (
+        <div className="hero__lanyard" aria-hidden="true">
+          <Lanyard
+            position={[0, 0, 20]}
+            gravity={[0, -40, 0]}
+            frontImage="/lanyard/card-front.jpg"
+            backImage="/lanyard/card-back.jpg"
+            imageFit="cover"
+          />
+        </div>
+      )}
 
       <div className="hero__content">
         <p className="hero__eyebrow">
