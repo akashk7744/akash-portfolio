@@ -123,8 +123,9 @@ export default function Hero() {
         </h1>
 
         <p className="hero__sub">
-          I design interfaces where clarity meets delight —<br />
-          turning complex problems into seamless human experiences.
+          I design interfaces where clarity meets delight, turning complex problems
+          <br />
+          into seamless human experiences.
         </p>
 
         <div className="hero__actions">
