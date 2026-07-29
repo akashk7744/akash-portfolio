@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { ArrowLeft } from 'lucide-react';
 import ProjectCard from '@/components/ProjectCard';
+import { useCardScrollRestore } from '@/hooks/useCardReturn';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { PROJECTS } from '@/data/projects';
@@ -10,6 +11,8 @@ import './Projects.css';
 
 export default function Projects() {
   const { ref: heroRef, inView: heroInView } = useInView({ threshold: 0.1, triggerOnce: true });
+
+  useCardScrollRestore();
 
   return (
     <>

@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Cursor from '@/components/Cursor';
+import Intro from '@/components/Intro';
 import ScrollProgress from '@/components/ScrollProgress';
+import type { CardReturn } from '@/hooks/useCardReturn';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { useMagnetic } from '@/hooks/useMagnetic';
 import Home from '@/pages/Home';
@@ -13,11 +15,15 @@ import './index.css';
 import './App.css';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  /* A back link returning to a project card owns the scroll position — the
+     landing page scrolls to that card itself, so don't fight it to the top. */
+  const restoringCard = Boolean((state as CardReturn | null)?.restoreCard);
 
   useEffect(() => {
+    if (restoringCard) return;
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, restoringCard]);
 
   return null;
 }
@@ -30,6 +36,7 @@ export default function App() {
     <HelmetProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <Intro />
         <ScrollProgress />
         <Cursor />
         <Routes>

@@ -4,11 +4,17 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PROJECT_DETAILS } from '@/data/projectDetails';
-import Nav from '@/components/Nav';
+import { useCardOrigin, type CardReturn } from '@/hooks/useCardReturn';
 import Footer from '@/components/Footer';
 import './ProjectDetail.css';
 
-function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
+function ProjectHero({
+  detail,
+  back,
+}: {
+  detail: (typeof PROJECT_DETAILS)[string];
+  back: BackTarget;
+}) {
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
 
   return (
@@ -18,9 +24,9 @@ function ProjectHero({ detail }: { detail: (typeof PROJECT_DETAILS)[string] }) {
       style={{ '--accent': detail.color } as React.CSSProperties}
     >
       <div className={`pd-hero__inner ${inView ? 'in-view' : ''}`}>
-        <Link to="/" className="pd-hero__back" data-cursor>
+        <Link to={back.to} state={back.state} className="pd-hero__back" data-cursor>
           <ArrowLeft size={16} strokeWidth={2} />
-          Back to Home
+          {back.label}
         </Link>
         <div className="pd-hero__meta">
           <span className="pd-hero__cat">{detail.category}</span>
@@ -145,9 +151,33 @@ function CaseStudySection({
   );
 }
 
+/* The back link retraces the step that got here: a card opened from /projects
+   goes back to /projects, one opened from the home grid goes back to that grid —
+   in both cases landing on the card itself, not the top of the page. Opening a
+   detail URL cold has no such step to retrace, so it falls back to home. */
+interface BackTarget {
+  to: string;
+  label: string;
+  state?: CardReturn;
+}
+
+function useBackTarget(): BackTarget {
+  const { from, card } = useCardOrigin();
+  const state = card ? { restoreCard: card } : undefined;
+
+  if (from === '/projects') {
+    return { to: '/projects', label: 'Back to Projects', state };
+  }
+  if (from === '/') {
+    return { to: '/', label: 'Back to Work', state };
+  }
+  return { to: '/', label: 'Back to Home' };
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const back = useBackTarget();
 
   const detail = slug ? PROJECT_DETAILS[slug] : undefined;
 
@@ -156,7 +186,6 @@ export default function ProjectDetail() {
   if (!detail) {
     return (
       <>
-        <Nav />
         <section className="pd-not-found">
           <h1>Project not found</h1>
           <button className="pd-not-found__btn" onClick={goHome} data-cursor>
@@ -168,17 +197,14 @@ export default function ProjectDetail() {
     );
   }
 
-  const nextProject = PROJECT_DETAILS[detail.nextProject];
-
   return (
     <>
       <Helmet>
         <title>{detail.title} — Akash Khangare</title>
         <meta name="description" content={detail.heroDesc} />
       </Helmet>
-      <Nav />
       <main className="pd">
-        <ProjectHero detail={detail} />
+        <ProjectHero detail={detail} back={back} />
 
         {detail.metrics.length > 0 && (
           <MetricsSection metrics={detail.metrics} color={detail.color} />
@@ -224,24 +250,6 @@ export default function ProjectDetail() {
             </div>
           </div>
         </CaseStudySection>
-
-        {nextProject && (
-          <section className="pd-next">
-            <div className="pd-next__inner">
-              <p className="pd-next__label">Next Project</p>
-              <Link
-                to={`/project/${nextProject.slug}`}
-                className="pd-next__link"
-                data-cursor
-                style={{ '--accent': nextProject.color } as React.CSSProperties}
-              >
-                <span className="pd-next__title">{nextProject.title}</span>
-                <ArrowRight size={24} strokeWidth={1.5} />
-              </Link>
-              <p className="pd-next__cat">{nextProject.category}</p>
-            </div>
-          </section>
-        )}
       </main>
       <Footer />
     </>

@@ -1,0 +1,128 @@
+/* The page behind is already laid out and scrollable — the curtain has to hold
+   it still until it lifts, or a stray wheel event scrolls a page nobody can see
+   yet. Both elements are locked because Lenis drives the scroll on <html>. */
+html.intro-open,
+html.intro-open body {
+  overflow: hidden;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  /* under the custom cursor (9999), over everything else */
+  z-index: 9990;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  will-change: transform;
+  transition: transform 0.95s var(--ease-expo);
+}
+
+.intro--out {
+  transform: translateY(-100%);
+}
+
+.intro__inner {
+  text-align: center;
+  padding: 0 var(--gutter);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s var(--ease-expo);
+}
+
+.intro--out .intro__inner {
+  opacity: 0;
+  transform: translateY(-1.5rem);
+}
+
+.intro__eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 1.8rem;
+  opacity: 0;
+  animation: intro-fade 0.7s var(--ease-expo) 0.1s forwards;
+}
+
+.intro__name {
+  font-family: var(--font-ui);
+  font-size: clamp(2.6rem, 8.5vw, 5.4rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+}
+
+/* Each line is its own window so the type rises out of nothing rather than
+   fading in place. The padding keeps descenders from being clipped by it. */
+.intro__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.intro__line > span {
+  display: block;
+  transform: translateY(110%);
+  animation: intro-rise 1.05s var(--ease-expo) forwards;
+}
+
+.intro__dot {
+  color: var(--rust);
+  font-style: normal;
+}
+
+.intro__bar {
+  width: min(330px, 60vw);
+  height: 2px;
+  margin: 2.6rem auto 0;
+  background: rgba(245, 240, 232, 0.14);
+  opacity: 0;
+  animation: intro-fade 0.6s var(--ease-expo) 0.45s forwards;
+}
+
+.intro__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left center;
+  /* Slow at both ends, quick through the middle — a flat linear sweep reads as
+     a timer, this reads as something actually loading. */
+  animation: intro-fill 1.9s cubic-bezier(0.62, 0.02, 0.2, 1) 0.35s forwards;
+}
+
+@keyframes intro-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-rise {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .intro__eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.24em;
+    margin-bottom: 1.4rem;
+  }
+  .intro__bar {
+    margin-top: 2rem;
+  }
+}

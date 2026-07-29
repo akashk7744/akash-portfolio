@@ -1,6 +1,7 @@
 import { memo, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
+import { cardDomId } from '@/hooks/useCardReturn';
 import type { Project } from '@/types';
 import './WalletCard.css';
 
@@ -32,6 +33,7 @@ const WalletCard = memo(function WalletCard({
 }) {
   const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
   const innerRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
 
   /* Tags the category already names are dropped — SailorsHUB is "Social · Mobile
      App" with a "Mobile App" tag, so printing both put the same words on two
@@ -59,6 +61,8 @@ const WalletCard = memo(function WalletCard({
   return (
     <Link
       to={`/project/${project.slug}`}
+      state={{ from: pathname, card: project.slug }}
+      id={cardDomId(project.slug)}
       ref={ref}
       className={`wallet-card ${inView ? 'in-view' : ''}`}
       style={

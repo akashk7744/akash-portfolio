@@ -1,7 +1,8 @@
 import { memo, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import WalletCard from './WalletCard';
+import { cardDomId } from '@/hooks/useCardReturn';
 import type { Project } from '@/types';
 import './ProjectCard.css';
 
@@ -13,6 +14,7 @@ interface ProjectCardProps {
 const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardProps) {
   const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
   const innerRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
 
   // the wallet is the default; the folder is kept as an opt-out per project
   const isWallet = project.cardStyle !== 'folder';
@@ -36,6 +38,8 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
   return (
     <Link
       to={`/project/${project.slug}`}
+      state={{ from: pathname, card: project.slug }}
+      id={cardDomId(project.slug)}
       ref={ref}
       className={`folder-card ${inView ? 'in-view' : ''}`}
       style={
