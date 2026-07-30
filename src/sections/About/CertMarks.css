@@ -1,0 +1,163 @@
+/* ── Certification mark animations ──
+   Ambient loops for the geometric marks inside each certification card. Every
+   keyframe touches only `transform` / `opacity` / `stroke-dashoffset`, so the
+   whole set stays off the layout path. Durations are deliberately slow - these
+   read as breathing, not as motion graphics.
+
+   SVG children need `transform-box: fill-box` for `transform-origin: center` to
+   mean the shape's own centre rather than the SVG viewport origin. */
+.cert-card__mark * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* dashes marching along a stroke, normalised by pathLength="100" */
+@keyframes mark-trace {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  45%,
+  55% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* seamless marching dashes - offset travels exactly one dash+gap cycle */
+@keyframes mark-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes mark-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes mark-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mark-spread-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.6px);
+  }
+}
+
+@keyframes mark-spread-down {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.6px);
+  }
+}
+
+@keyframes mark-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mark-spin-45 {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes mark-spin-reverse {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* 1 · pyramid - the inner fan traces itself */
+.m1__fan {
+  stroke-dasharray: 100 100;
+  animation: mark-trace 4.4s var(--ease-expo) infinite;
+}
+
+/* 2 · circles - staggered breathing */
+.m2__ring {
+  animation: mark-breathe 3.6s ease-in-out infinite;
+}
+
+/* 3 · cubes - staggered float */
+.m3__cube {
+  animation: mark-float 3.2s ease-in-out infinite;
+}
+
+/* 4 · layers - the stack opens and closes */
+.m4__top {
+  animation: mark-spread-up 3.4s ease-in-out infinite;
+}
+.m4__base {
+  animation: mark-spread-down 3.4s ease-in-out infinite;
+}
+
+/* 5 · cylinder - slow bob with a pulsing bore */
+.m5__body {
+  animation: mark-float 4s ease-in-out infinite;
+}
+.m5__bore {
+  animation: mark-breathe 3s ease-in-out infinite;
+}
+
+/* 6 · node graph - signal runs the edges, hub answers */
+.m6__edges {
+  stroke-dasharray: 14 14;
+  animation: mark-flow 2.8s linear infinite;
+}
+.m6__hub {
+  animation: mark-breathe 2.4s ease-in-out infinite;
+}
+.m6__node {
+  animation: mark-breathe 3.2s ease-in-out infinite;
+}
+
+/* 7 · nested squares - the outer frame stays put so the rotation reads as
+   nesting rather than a general tilt; the two inner shapes counter-rotate */
+.m7__diamond {
+  animation: mark-spin-45 14s linear infinite;
+}
+.m7__inner {
+  animation: mark-spin-reverse 9s linear infinite;
+}
+
+/* stillness for anyone who asked for it */
+@media (prefers-reduced-motion: reduce) {
+  .cert-card__mark * {
+    animation: none !important;
+  }
+}
