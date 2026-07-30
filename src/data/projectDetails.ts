@@ -53,7 +53,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/sailorshub/shot-2.jpg',
       '/projects/sailorshub/shot-3.jpg',
     ],
-    nextProject: 'soul33',
+    nextProject: 'landrecords',
   },
 
   soul33: {
@@ -109,7 +109,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/soul33/shot-5.jpg',
       '/projects/soul33/shot-6.jpg',
     ],
-    nextProject: 'yoke-yoga',
+    nextProject: 'culture-max',
   },
 
   'yoke-yoga': {
@@ -163,12 +163,12 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/yoke-yoga/shot-7.jpg',
       '/projects/yoke-yoga/shot-8.jpg',
     ],
-    nextProject: 'rewater',
+    nextProject: 'soul33',
   },
 
   rewater: {
     slug: 'rewater',
-    title: 'RE Water',
+    title: 'Plataforma RE Water',
     category: 'Water Tech · Mobile App',
     year: '2024',
     role: 'UI/UX Designer',
@@ -215,7 +215,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/rewater/shot-5.jpg',
       '/projects/rewater/shot-6.jpg',
     ],
-    nextProject: 'landrecords',
+    nextProject: 'pinion',
   },
 
   landrecords: {
@@ -259,7 +259,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       },
     ],
     tools: ['Figma', 'Web App', 'Design System', 'Data Viz'],
-    nextProject: 'intrinsicvalue',
+    nextProject: 'clinical-compass-md',
   },
 
   intrinsicvalue: {
@@ -311,7 +311,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/intrinsicvalue/techstrgnew.png',
       '/projects/intrinsicvalue/newleaderbord1.png',
     ],
-    nextProject: 'pinion',
+    nextProject: 'rewater',
   },
 
   pinion: {
@@ -355,7 +355,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       },
     ],
     tools: ['Figma', 'Web App', 'Design System'],
-    nextProject: 'culture-max',
+    nextProject: 'yoke-yoga',
   },
 
   'culture-max': {
@@ -408,7 +408,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/culture-max/shot-6.jpg',
       '/projects/culture-max/shot-7.jpg',
     ],
-    nextProject: 'clinical-compass-md',
+    nextProject: 'sailorshub',
   },
 
   'clinical-compass-md': {
@@ -465,6 +465,6 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       '/projects/clinical-compass-md/shot-6.jpg',
       '/projects/clinical-compass-md/shot-7.jpg',
     ],
-    nextProject: 'sailorshub',
+    nextProject: 'intrinsicvalue',
   },
 };
