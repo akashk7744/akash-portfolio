@@ -4,7 +4,7 @@ import ProjectCard from '@/components/ProjectCard';
 import { PROJECTS } from '@/data/projects';
 import './Work.css';
 
-/* The home grid is a teaser — the full set lives on /projects. */
+/* The home grid is a teaser - the full set lives on /projects. */
 const HOME_PROJECT_COUNT = 6;
 
 export default function Work() {

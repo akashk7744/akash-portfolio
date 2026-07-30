@@ -7,8 +7,8 @@ import './WalletCard.css';
 
 /* Wallet treatment: a card sitting in a leather pocket.
 
-   The pocket's silhouette — rounded rect whose top edge dips in the middle where
-   the card comes out — is not something border-radius can express, so it is cut
+   The pocket's silhouette - rounded rect whose top edge dips in the middle where
+   the card comes out - is not something border-radius can express, so it is cut
    with an SVG mask instead. STITCH traces the same silhouette a few units inside
    it. The two are authored from one geometry and have to be edited together, or
    the thread drifts off the leather. */
@@ -19,7 +19,7 @@ const POCKET =
 const STITCH =
   'M13 45C13 37 19 31 27 31L112 31C196 31 212 100 300 100C388 100 404 31 488 31L573 31C581 31 587 37 587 45L587 253C587 261 581 267 573 267L27 267C19 267 13 261 13 253Z';
 
-/* Handed to CSS as a variable so the silhouette lives in exactly one place —
+/* Handed to CSS as a variable so the silhouette lives in exactly one place -
    duplicating the path into the stylesheet would let the mask and the shape
    drift apart on the next edit. */
 const POCKET_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 280' preserveAspectRatio='none'%3E%3Cpath d='${POCKET}' fill='%23000'/%3E%3C/svg%3E")`;
@@ -35,7 +35,7 @@ const WalletCard = memo(function WalletCard({
   const innerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
-  /* Tags the category already names are dropped — SailorsHUB is "Social · Mobile
+  /* Tags the category already names are dropped - SailorsHUB is "Social · Mobile
      App" with a "Mobile App" tag, so printing both put the same words on two
      consecutive lines. Filtering rather than slicing a fixed index keeps that
      true for projects whose tags are ordered differently. */
@@ -77,7 +77,7 @@ const WalletCard = memo(function WalletCard({
       data-cursor
     >
       <div className="wallet-card__inner" ref={innerRef}>
-        {/* Everything readable lives in the top row — that is the only part of
+        {/* Everything readable lives in the top row - that is the only part of
             the slip standing above the leather. The rest of its height is just
             the body of the card disappearing into the pocket. */}
         <span className="wallet-card__slip">
@@ -93,7 +93,7 @@ const WalletCard = memo(function WalletCard({
           </span>
         </span>
 
-        {/* The wrapper exists purely to carry the drop shadow — see the note in
+        {/* The wrapper exists purely to carry the drop shadow - see the note in
             the stylesheet on why it cannot live on the pocket itself. */}
         <span className="wallet-card__pocket-wrap">
           <span className="wallet-card__pocket">

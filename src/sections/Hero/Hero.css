@@ -36,7 +36,7 @@
   );
 }
 
-/* Dot lattice that tightens and strengthens on scroll — the CSS answer to the
+/* Dot lattice that tightens and strengthens on scroll - the CSS answer to the
    reference's intensity / gap uniforms. */
 .hero__grid {
   position: absolute;
@@ -67,7 +67,7 @@
 /* The badge hangs in the empty column to the right of the headline, but the
    canvas is full-bleed so it can be flung across the whole hero without being
    clipped at a column edge. Shares the content's stacking level so the copy and
-   the scroll nav — which paint later — keep their clicks. */
+   the scroll nav - which paint later - keep their clicks. */
 .hero__lanyard {
   position: absolute;
   inset: 0;

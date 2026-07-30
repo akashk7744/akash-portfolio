@@ -17,10 +17,10 @@ export default function Projects() {
   return (
     <>
       <Helmet>
-        <title>Projects — Akash Khangare</title>
+        <title>Projects - Akash Khangare</title>
         <meta
           name="description"
-          content="Every project by Akash Khangare — UI/UX case studies across mobile apps, web platforms and design systems."
+          content="Every project by Akash Khangare - UI/UX case studies across mobile apps, web platforms and design systems."
         />
       </Helmet>
       <Nav dark />
@@ -37,7 +37,7 @@ export default function Projects() {
             <h1 className="projects-hero__title">PROJECTS</h1>
 
             <p className="projects-hero__intro">
-              {PROJECTS.length} projects spanning mobile apps, web platforms and design systems —
+              {PROJECTS.length} projects spanning mobile apps, web platforms and design systems -
               each one a problem worth solving.
             </p>
           </div>

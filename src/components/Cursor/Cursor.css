@@ -1,6 +1,6 @@
 .cursor-pen {
   position: fixed;
-  /* arrow tip sits at the top-left of the artwork — that's the hotspot.
+  /* arrow tip sits at the top-left of the artwork - that's the hotspot.
      Tip is at x≈18.7 in a 605-wide viewBox, so at 16px it lands 0.5px in. */
   top: 0;
   left: -0.5px;

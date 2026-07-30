@@ -16,7 +16,7 @@ export default defineConfig({
           // Rapier inlines a ~2MB wasm blob. Left unassigned it rides along with
           // the lazy Lanyard chunk; grouped with three it would become a static
           // dependency of HeroCanvas, which every visitor loads. Must precede the
-          // three rule — '@react-three/rapier' matches that test too.
+          // three rule - '@react-three/rapier' matches that test too.
           if (
             id.includes('@dimforge') ||
             id.includes('@react-three/rapier') ||

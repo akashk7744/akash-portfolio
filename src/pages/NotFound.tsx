@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <>
       <Helmet>
-        <title>404 — Akash Khangare</title>
+        <title>404 - Akash Khangare</title>
       </Helmet>
       <section className="not-found">
         <div className="not-found__content">

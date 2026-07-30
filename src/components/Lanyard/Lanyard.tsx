@@ -14,7 +14,7 @@ import { MeshLineGeometry, MeshLineMaterial, type MeshLineMaterialParameters } f
 import * as THREE from 'three';
 import './Lanyard.css';
 
-/* A physically simulated ID badge on a lanyard — the band hangs from a fixed
+/* A physically simulated ID badge on a lanyard - the band hangs from a fixed
    point above the frame and the card can be grabbed and thrown around.
    Adapted from React Bits' <Lanyard />; the model and textures live in
    /public/lanyard so no bundler config is needed for the .glb. */
@@ -57,7 +57,7 @@ export interface LanyardProps {
   imageFit?: 'cover' | 'contain';
   /** Repeating texture for the band. */
   lanyardImage?: string | null;
-  /** Band width (meshline lineWidth) — widen it to give a band image more room. */
+  /** Band width (meshline lineWidth) - widen it to give a band image more room. */
   lanyardWidth?: number;
 }
 
@@ -139,7 +139,7 @@ export default function Lanyard({
 /** Rapier bodies carry a lerped position so the band trails the joints smoothly. */
 type SmoothedBody = RapierRigidBody & { lerped?: THREE.Vector3 };
 
-/** Anything the canvas draws into, sized — what drawImage actually needs. */
+/** Anything the canvas draws into, sized - what drawImage actually needs. */
 type SizedImage = CanvasImageSource & { width: number; height: number };
 
 interface BandProps {
@@ -164,7 +164,7 @@ function Band({
   lanyardWidth = 1,
 }: BandProps) {
   // The joint hooks want non-nullable refs, but the bodies only exist after the
-  // first commit — hence `null!` plus the guard inside useFrame.
+  // first commit - hence `null!` plus the guard inside useFrame.
   const band = useRef<THREE.Mesh<MeshLineGeometry>>(null);
   const fixed = useRef<RapierRigidBody>(null!);
   const j1 = useRef<SmoothedBody>(null!);
@@ -210,8 +210,8 @@ function Band({
   const frontTex = useTexture(frontImage || BLANK_PIXEL);
   const backTex = useTexture(backImage || BLANK_PIXEL);
 
-  /* Paint the custom faces into the model's texture atlas — front on the left
-     half, back on the right — each drawn aspect-preserving so nothing stretches. */
+  /* Paint the custom faces into the model's texture atlas - front on the left
+     half, back on the right - each drawn aspect-preserving so nothing stretches. */
   const cardMap = useMemo(() => {
     const baseMap = materials.base.map;
     if ((!frontImage && !backImage) || !baseMap) return baseMap;
@@ -305,7 +305,7 @@ function Band({
         );
         /* Exponential falloff rather than `delta * speed` as the lerp alpha.
            That alpha crosses 1 below ~50fps and 2 below ~25fps, and past 2 the
-           trailing point overshoots further every frame — within a second or so
+           trailing point overshoots further every frame - within a second or so
            it reaches 1e154, the curve feeding the band goes NaN, and the whole
            badge disappears. A single dropped frame mid-drag was enough. */
         const speed = minSpeed + clampedDistance * (maxSpeed - minSpeed);

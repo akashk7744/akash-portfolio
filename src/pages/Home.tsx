@@ -21,7 +21,7 @@ export default function Home() {
         <title>Akash Khangare · UI/UX Designer</title>
         <meta
           name="description"
-          content="Akash Khangare — UI/UX Designer crafting digital experiences that matter. Portfolio showcasing user-centered design, interaction design, and product thinking."
+          content="Akash Khangare - UI/UX Designer crafting digital experiences that matter. Portfolio showcasing user-centered design, interaction design, and product thinking."
         />
       </Helmet>
       <Nav />

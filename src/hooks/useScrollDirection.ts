@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 /**
- * Returns true when the header should be hidden — i.e. the user is scrolling
+ * Returns true when the header should be hidden - i.e. the user is scrolling
  * down and is past `revealAbove`. Scrolling up (or being near the top) reveals it.
  */
 export function useScrollDirection(revealAbove = 80): boolean {

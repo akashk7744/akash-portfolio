@@ -3,7 +3,7 @@ import './Intro.css';
 
 /* Opening curtain: the name sets, a rule fills, and the whole panel lifts away.
 
-   The timing lives in the stylesheet, not here — the fill animation ending is
+   The timing lives in the stylesheet, not here - the fill animation ending is
    what starts the exit, and the panel finishing its slide is what unmounts it.
    Reading the clock off the animations themselves keeps the two from drifting
    apart the next time the easing is retuned. */
@@ -43,7 +43,7 @@ export default function Intro() {
     if (e.animationName.includes('intro-fill')) setPhase('exit');
   }, []);
 
-  /* Only the panel's own slide ends the intro — the inner content transitions
+  /* Only the panel's own slide ends the intro - the inner content transitions
      bubble up to this same handler. */
   const onLifted = useCallback((e: React.TransitionEvent) => {
     if (e.target === e.currentTarget && e.propertyName === 'transform') setPhase('done');

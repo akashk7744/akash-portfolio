@@ -240,7 +240,7 @@
   transform: translateY(0);
 }
 
-/* Natural aspect ratio — height fixed like a store carousel, never stretched */
+/* Natural aspect ratio - height fixed like a store carousel, never stretched */
 .pd-shot img {
   height: 100%;
   width: auto;
@@ -348,7 +348,7 @@
 }
 
 /* ── Process ── */
-/* Full-bleed so the mist band reaches both edges — capping the section itself left it
+/* Full-bleed so the mist band reaches both edges - capping the section itself left it
    floating as an island on viewports wider than the cap. The inner wrapper carries the
    content edge instead, matching .pd-section. */
 .pd-process {

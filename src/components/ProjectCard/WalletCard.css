@@ -57,7 +57,7 @@
      raises one corner by ~3%, and the hover lift takes another ~4%. Ending at
      48% left the page showing through the dip; 64% clears all three at once.
 
-     Costs nothing — everything below the seam is behind the leather. */
+     Costs nothing - everything below the seam is behind the leather. */
   height: 62%;
   display: flex;
   flex-direction: column;
@@ -66,7 +66,7 @@
   border-radius: 16px;
   /* Gloss, in three layers over the dye.
 
-     The band is what actually says "credit card" — a hard-edged diagonal swipe
+     The band is what actually says "credit card" - a hard-edged diagonal swipe
      of light, narrow and off-centre, the way a specular highlight crosses a
      laminated surface. A soft gradient alone reads as matte plastic.
 
@@ -138,7 +138,7 @@
 }
 
 /* Sized against the slip's width, capped so it stays inside the band that shows
-   above the seam — the leather's top edge sits around 28% of the card at the
+   above the seam - the leather's top edge sits around 28% of the card at the
    sides, and the mark has to clear it. */
 .wallet-card__mark {
   width: clamp(56px, 27%, 96px);
@@ -154,7 +154,7 @@
 }
 
 /* Wordmarks need a landscape tile. The set runs to 5.95:1, and contained inside
-   a square that would leave a strip a dozen pixels tall — the height still has
+   a square that would leave a strip a dozen pixels tall - the height still has
    to clear the seam, so the extra room has to come from the width. The text
    column beside it has min-width:0, so it yields rather than overflowing. */
 .wallet-card__mark--web {
@@ -201,7 +201,7 @@
 /* Carries the wallet's drop shadow, which cannot live on the pocket.
 
    A mask clips its element's box-shadow away entirely, and filters are applied
-   before masking — so a drop-shadow on the pocket would be generated and then
+   before masking - so a drop-shadow on the pocket would be generated and then
    cut off by the same mask. Casting from a parent means the shadow is built from
    the already-masked result, which is also why it traces the curved seam rather
    than a rectangle.
@@ -211,7 +211,7 @@
   position: absolute;
   inset: auto 0 0 0;
   /* Two points shorter than it was, to open up the band the mark stands in. The
-     copy below still clears it — the pocket only needed ~85% of its height. */
+     copy below still clears it - the pocket only needed ~85% of its height. */
   height: 72%;
   filter: drop-shadow(0 4px 6px rgba(13, 13, 13, 0.2))
     drop-shadow(0 22px 26px color-mix(in srgb, var(--accent) 40%, transparent));
@@ -264,21 +264,21 @@
 /* Grain and edge lighting.
 
    These live on a child rather than the pocket itself because a mask clips its
-   element's box-shadow along with everything else — an inset shadow on the
+   element's box-shadow along with everything else - an inset shadow on the
    masked element would be cut away exactly where the lip is meant to be. */
 .wallet-card__grain {
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  /* Two turbulences rather than one. Leather is not uniform speckle — it has a
+  /* Two turbulences rather than one. Leather is not uniform speckle - it has a
      coarse pebbled cell structure with fine grain sitting on top of it, and a
      single frequency reads as digital noise however hard it is pushed.
 
      `turbulence` gives the coarse layer its veined, cell-like character;
      `fractalNoise` gives the fine layer an even speckle. background-blend-mode
      combines the two into one texture, which mix-blend-mode then works into the
-     dye — overlay so it darkens the shadows and lifts the highlights instead of
+     dye - overlay so it darkens the shadows and lifts the highlights instead of
      greying the whole panel down.
 
      Both tiles are given explicit dimensions with stitchTiles, so they repeat
@@ -325,7 +325,7 @@
 
 /* The copy is bottom-anchored, so its top edge sits at pocket height minus the
    bottom padding minus the stack's own height. The stitch dips to roughly 36% of
-   the pocket in the centre, which is where a long title reaches — so every
+   the pocket in the centre, which is where a long title reaches - so every
    pixel this stack grows pushes the title closer to that seam.
 
    That budget is why the margins below are as tight as they are, and why the
@@ -333,7 +333,7 @@
    to come out of somewhere else. */
 /* Capped at 2.6rem rather than 3rem, and held to two lines. Bebas is condensed
    enough that even "Clinical Compass MD" stays on one line at every grid width,
-   but the clamp is the guarantee — a title that did wrap to three lines would
+   but the clamp is the guarantee - a title that did wrap to three lines would
    push the arrow through the stitching at the bottom of the pocket.
 
    break-word covers the other direction: a long unbroken token cannot shove the
@@ -353,7 +353,7 @@
   overflow: hidden;
 }
 
-/* Two lines only — the pocket is a fixed share of the card, so a third would
+/* Two lines only - the pocket is a fixed share of the card, so a third would
    push the arrow past the leather's bottom edge at the widest title size. */
 .wallet-card__desc {
   font-size: 0.84rem;
@@ -395,7 +395,7 @@
 }
 
 /* The tightest case in the whole layout. The grid holds two columns down to
-   900px, so the card is at its smallest just above that — but the label, the
+   900px, so the card is at its smallest just above that - but the label, the
    description and the arrow are all fixed sizes, while the pocket is a share of
    the card. The stack stops shrinking with its container and grows through the
    bottom stitching. Dropping the description to a line and shrinking the arrow

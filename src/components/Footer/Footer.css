@@ -7,7 +7,7 @@
 /* ---- pen-tool motif -------------------------------------------------- */
 
 /* Spans the footer edge to edge, height derived from the viewBox, centred on the
-   vertical and sitting behind everything. Low alpha — enough to read as line art
+   vertical and sitting behind everything. Low alpha - enough to read as line art
    against the ink ground without competing with the copy. */
 .footer__tool {
   position: absolute;
@@ -24,7 +24,7 @@
 }
 
 /* pathLength="1" on the element normalises the geometry, so a dasharray of 1
-   covers the whole curve regardless of its real length — the draw reads the same
+   covers the whole curve regardless of its real length - the draw reads the same
    even if the path is later reshaped. */
 .footer__tool-path {
   stroke-dasharray: 1;
@@ -115,7 +115,7 @@
   }
 }
 
-/* Frozen mid-draw rather than hidden — it still reads as the motif, just still. */
+/* Frozen mid-draw rather than hidden - it still reads as the motif, just still. */
 @media (prefers-reduced-motion: reduce) {
   .footer__tool-path,
   .footer__tool-nib,
@@ -221,7 +221,7 @@
 }
 
 /* Same sage signal as the header, but the ring is drawn in ink rather than
-   cream — it has to match the surface behind it to read as a cut-out instead of
+   cream - it has to match the surface behind it to read as a cut-out instead of
    a halo, and down here that surface is the dark footer. */
 .footer__logo-status {
   position: absolute;
@@ -278,7 +278,7 @@
 /* Contact links (moved from the Contact section) */
 
 /* The block shrink-wraps and sits at the right end of the footer's top row, but
-   its children keep the default stretch — so every row takes the block's width
+   its children keep the default stretch - so every row takes the block's width
    and the three rules come out the same length, with the glyphs and labels
    falling into one vertical line. min-width keeps it from collapsing to the
    width of the longest label alone. */

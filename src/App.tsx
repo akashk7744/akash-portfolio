@@ -16,7 +16,7 @@ import './App.css';
 
 function ScrollToTop() {
   const { pathname, state } = useLocation();
-  /* A back link returning to a project card owns the scroll position — the
+  /* A back link returning to a project card owns the scroll position - the
      landing page scrolls to that card itself, so don't fight it to the top. */
   const restoringCard = Boolean((state as CardReturn | null)?.restoreCard);
 

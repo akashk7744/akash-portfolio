@@ -61,7 +61,7 @@
 }
 
 /* The folders are separate objects rather than flush tiles, so they need real
-   space between them — the old 2px hairline read as one continuous surface. */
+   space between them - the old 2px hairline read as one continuous surface. */
 .work__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -72,7 +72,7 @@
 /* Zigzag: the right column rides lower than the left, so the eye steps down the
    page instead of scanning two flat rows.
 
-   Done with margin rather than transform — a transform would move the card
+   Done with margin rather than transform - a transform would move the card
    without moving the space it occupies, so the grid would still reserve a
    square block and leave the offset looking like a mistake at the bottom.
    align-items: start keeps the shorter card from stretching to match its row. */
@@ -125,7 +125,7 @@
   .work__grid {
     grid-template-columns: 1fr;
   }
-  /* One column has no second column to zigzag against — the offset would just
+  /* One column has no second column to zigzag against - the offset would just
      read as an inconsistent gap between cards. */
   .work__grid > :nth-child(even) {
     margin-top: 0;

@@ -21,18 +21,18 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://apps.apple.com/in/app/sailorshub/id6670463822',
     linkLabel: 'View on App Store',
     heroDesc:
-      'A dedicated social media platform for seafarers across the seven seas — focused on business, networking and job-seeking for the merchant navy community.',
+      'A dedicated social media platform for seafarers across the seven seas - focused on business, networking and job-seeking for the merchant navy community.',
     challenge:
-      'Seafarers lacked a single professional space built around their world — finding jobs, staying connected while at sea, and tracking the documents their careers depend on. The experience had to feel social and effortless while handling profile, job and compliance data in one place.',
+      'Seafarers lacked a single professional space built around their world - finding jobs, staying connected while at sea, and tracking the documents their careers depend on. The experience had to feel social and effortless while handling profile, job and compliance data in one place.',
     approach:
-      'I designed the app around a few clear pillars — a professional profile and resume, real-time job and vacancy listings, networking groups, a “Day Room” for arranging offline events, and document-validity tracking. Flows were kept simple and familiar so a global, non-uniform audience could adopt them without a learning curve.',
+      'I designed the app around a few clear pillars - a professional profile and resume, real-time job and vacancy listings, networking groups, a “Day Room” for arranging offline events, and document-validity tracking. Flows were kept simple and familiar so a global, non-uniform audience could adopt them without a learning curve.',
     outcome:
       'SailorsHUB shipped to both the App Store and Google Play as a social hub for the seafaring community, giving job seekers and companies a real-time place to connect around opportunities, news and events.',
     metrics: [],
     process: [
       {
         title: 'Discovery',
-        desc: 'Mapped the seafarer journey — job hunting, networking and document management — to understand the core jobs-to-be-done for both crew and hiring companies.',
+        desc: 'Mapped the seafarer journey - job hunting, networking and document management - to understand the core jobs-to-be-done for both crew and hiring companies.',
       },
       {
         title: 'Information Architecture',
@@ -70,11 +70,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://apps.apple.com/us/app/soul33/id1496751333',
     linkLabel: 'View on App Store',
     heroDesc:
-      'The Beacon by Soul33 — a spiritual wellness app by international healer Gaia Chinniah, offering guided meditations, teachings on intuition and energy work.',
+      'The Beacon by Soul33 - a spiritual wellness app by international healer Gaia Chinniah, offering guided meditations, teachings on intuition and energy work.',
     challenge:
-      'Spiritual guidance is deeply personal — the app had to feel calm, safe and supportive while bringing together many kinds of content: meditations, teachings, a magazine, mood tracking and community, without overwhelming the user.',
+      'Spiritual guidance is deeply personal - the app had to feel calm, safe and supportive while bringing together many kinds of content: meditations, teachings, a magazine, mood tracking and community, without overwhelming the user.',
     approach:
-      'I crafted a serene, unhurried interface that lets each feature breathe — guided meditations, a Spiritual Health Magazine, lunar-aligned mood tracking, a tarot oracle and group chat. Typography, spacing and a soft palette were used to create a sense of ritual and focus.',
+      'I crafted a serene, unhurried interface that lets each feature breathe - guided meditations, a Spiritual Health Magazine, lunar-aligned mood tracking, a tarot oracle and group chat. Typography, spacing and a soft palette were used to create a sense of ritual and focus.',
     outcome:
       'Soul33 is live on the App Store with a 4.8★ average rating, offering members an ongoing space for guided meditation, reflection and spiritual growth.',
     metrics: [
@@ -85,7 +85,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     process: [
       {
         title: 'Content Mapping',
-        desc: 'Organised a broad content library — meditations, teachings, magazine, oracle and community — into a coherent, calm navigation.',
+        desc: 'Organised a broad content library - meditations, teachings, magazine, oracle and community - into a coherent, calm navigation.',
       },
       {
         title: 'Mood & Ritual',
@@ -126,11 +126,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://play.google.com/store/apps/details?id=com.yoke.yoga',
     linkLabel: 'View on Google Play',
     heroDesc:
-      'A new social platform that connects you with authentic yoga through fun, creative, bite-sized short videos — accessible practice that can become a way of life.',
+      'A new social platform that connects you with authentic yoga through fun, creative, bite-sized short videos - accessible practice that can become a way of life.',
     challenge:
-      'Traditional yoga apps can feel long-form and intimidating. Yoke needed to make authentic practice approachable for everyone by meeting people where they already are — short, scrollable video.',
+      'Traditional yoga apps can feel long-form and intimidating. Yoke needed to make authentic practice approachable for everyone by meeting people where they already are - short, scrollable video.',
     approach:
-      'I designed a short-form, scroll-first experience — a familiar video feed reimagined for wellbeing — paired with a subscription-based “Yoga Solution Center” for deeper courses and downloads. The interface keeps the free scroll effortless while making the upgrade path clear.',
+      'I designed a short-form, scroll-first experience - a familiar video feed reimagined for wellbeing - paired with a subscription-based “Yoga Solution Center” for deeper courses and downloads. The interface keeps the free scroll effortless while making the upgrade path clear.',
     outcome:
       'Yoke Yoga launched on Google Play and the App Store, turning yoga into a bite-sized daily habit with a free scroll and optional membership for longer practices.',
     metrics: [],
@@ -182,11 +182,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     heroDesc:
       'Plataforma RE Water ensures access to pure, safe and sustainable drinking water using AirOWater’s Atmospheric Water Generator (AWG) technology that creates water directly from air humidity.',
     challenge:
-      'Delivering water made from air is only half the story — customers also need to trust and manage it. The platform had to turn a novel hardware utility into an everyday consumer experience: monitoring consumption, paying bills and managing accounts, all with confidence in the water’s purity.',
+      'Delivering water made from air is only half the story - customers also need to trust and manage it. The platform had to turn a novel hardware utility into an everyday consumer experience: monitoring consumption, paying bills and managing accounts, all with confidence in the water’s purity.',
     approach:
-      'I designed a clear, reassuring platform around the essentials — real-time water consumption metering, a payment gateway, invoice generation and profile management. Technical AWG concepts were translated into calm, water-inspired screens that feel simple and trustworthy for a general audience.',
+      'I designed a clear, reassuring platform around the essentials - real-time water consumption metering, a payment gateway, invoice generation and profile management. Technical AWG concepts were translated into calm, water-inspired screens that feel simple and trustworthy for a general audience.',
     outcome:
-      'RE Water gives AirOWater customers a seamless, transparent way to access clean water made from air — combining device metering with payments and billing in one approachable Android app.',
+      'RE Water gives AirOWater customers a seamless, transparent way to access clean water made from air - combining device metering with payments and billing in one approachable Android app.',
     metrics: [],
     process: [
       {
@@ -232,13 +232,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://landrecords.ai/',
     linkLabel: 'Visit Website',
     heroDesc:
-      'Map your world, your way — powerful GIS made simple. An intuitive platform that turns complex geospatial data into actionable insight without deep technical expertise.',
+      'Map your world, your way - powerful GIS made simple. An intuitive platform that turns complex geospatial data into actionable insight without deep technical expertise.',
     challenge:
-      'GIS tools are powerful but notoriously complex. LandRecords.ai needed to make map-making, data organisation and collaboration approachable for professionals who aren’t GIS specialists — across property, natural resources and infrastructure.',
+      'GIS tools are powerful but notoriously complex. LandRecords.ai needed to make map-making, data organisation and collaboration approachable for professionals who aren’t GIS specialists - across property, natural resources and infrastructure.',
     approach:
       'I designed intuitive drawing tools for points, lines and polygons, hierarchical organisation with nested categories and tags, property-driven map styling, and real-time sharing. The interface hides GIS complexity behind clear, direct interactions.',
     outcome:
-      'LandRecords.ai delivers a simple, collaborative mapping experience — letting teams create custom maps, attach unlimited attributes, generate reports and export data without specialist training.',
+      'LandRecords.ai delivers a simple, collaborative mapping experience - letting teams create custom maps, attach unlimited attributes, generate reports and export data without specialist training.',
     metrics: [],
     process: [
       {
@@ -276,13 +276,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://intrinsicvalue.ai/',
     linkLabel: 'Visit Website',
     heroDesc:
-      'Value investing meets artificial intelligence — calculate a stock’s intrinsic value instantly and access data-driven tools built on “facts over advice.”',
+      'Value investing meets artificial intelligence - calculate a stock’s intrinsic value instantly and access data-driven tools built on “facts over advice.”',
     challenge:
-      'Investment analysis is dense and intimidating. The platform had to serve both value and momentum investors — from DCF-based intrinsic value to technical charting and AI sentiment — without becoming an overwhelming wall of data.',
+      'Investment analysis is dense and intimidating. The platform had to serve both value and momentum investors - from DCF-based intrinsic value to technical charting and AI sentiment - without becoming an overwhelming wall of data.',
     approach:
       'I organised a broad toolkit into clear investor journeys: an intrinsic value calculator and financial analysis for value investors, technical charting and trend signals for momentum investors, plus portfolio tracking, rankings and a dashboard. Data visualisation was designed to make complex numbers legible at a glance.',
     outcome:
-      'IntrinsicValue.ai gives investors a single, data-driven workspace — combining fundamental analysis, technical indicators and AI sentiment to support informed decisions.',
+      'IntrinsicValue.ai gives investors a single, data-driven workspace - combining fundamental analysis, technical indicators and AI sentiment to support informed decisions.',
     metrics: [],
     process: [
       {
@@ -328,11 +328,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://pinionfe.soildx.com/',
     linkLabel: 'Visit Website',
     heroDesc:
-      'A soil-data web platform by SoilDX — a clean, structured interface for exploring and managing soil and land intelligence.',
+      'A soil-data web platform by SoilDX - a clean, structured interface for exploring and managing soil and land intelligence.',
     challenge:
       'Soil and land data is technical and detail-heavy. Pinion needed a clear, secure interface that lets professionals sign in and work with that intelligence without friction.',
     approach:
-      'I designed a focused, credible interface — starting from a secure authentication experience with SSO — built to present structured soil and land data in an organised, easy-to-navigate way.',
+      'I designed a focused, credible interface - starting from a secure authentication experience with SSO - built to present structured soil and land data in an organised, easy-to-navigate way.',
     outcome:
       'Pinion provides SoilDX users with a streamlined web platform for working with soil and land data.',
     metrics: [],
@@ -372,9 +372,9 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://play.google.com/store/apps/details?id=com.culturemaxapk',
     linkLabel: 'View on Google Play',
     heroDesc:
-      'A playful Marathi language and brain-teaser game — unique card puzzles and daily challenges that blend entertainment with multilingual learning for all ages.',
+      'A playful Marathi language and brain-teaser game - unique card puzzles and daily challenges that blend entertainment with multilingual learning for all ages.',
     challenge:
-      'Learning games have to be genuinely fun first. Culture Max needed to make Marathi and Indian-script learning feel like play — engaging for an 8-year-old and an 80-year-old alike — while keeping people coming back.',
+      'Learning games have to be genuinely fun first. Culture Max needed to make Marathi and Indian-script learning feel like play - engaging for an 8-year-old and an 80-year-old alike - while keeping people coming back.',
     approach:
       'I designed brain-boosting card games, multilingual script identification, daily challenges and leaderboards into a bright, energetic experience. The playful visual language and clear game flows keep the learning light and the competition motivating.',
     outcome:
@@ -425,13 +425,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     link: 'https://apps.apple.com/in/app/clinical-compass-md/id6780408417',
     linkLabel: 'View on App Store',
     heroDesc:
-      'Navigate medicine with confidence — a clinical decision-support tool that puts evidence-based, physician-verified guidance across medical specialties into one secure, fast interface built for busy clinical environments.',
+      'Navigate medicine with confidence - a clinical decision-support tool that puts evidence-based, physician-verified guidance across medical specialties into one secure, fast interface built for busy clinical environments.',
     challenge:
-      'Physicians make high-stakes decisions under time pressure, often juggling scattered guidelines across specialties. The app had to surface trustworthy, evidence-based guidance quickly and securely — usable in seconds at the point of care while protecting patient privacy and restricting access to verified clinicians.',
+      'Physicians make high-stakes decisions under time pressure, often juggling scattered guidelines across specialties. The app had to surface trustworthy, evidence-based guidance quickly and securely - usable in seconds at the point of care while protecting patient privacy and restricting access to verified clinicians.',
     approach:
-      'I designed the experience around speed, trust and clarity — a secure physician authentication gate, a structured multi-specialty library, and fast, scannable guidance aligned with current clinical guidelines. Screens were kept calm and uncluttered so a clinician can find the right answer without friction, with room for the platform to expand into new specialties over time.',
+      'I designed the experience around speed, trust and clarity - a secure physician authentication gate, a structured multi-specialty library, and fast, scannable guidance aligned with current clinical guidelines. Screens were kept calm and uncluttered so a clinician can find the right answer without friction, with room for the platform to expand into new specialties over time.',
     outcome:
-      'Clinical Compass MD shipped to the App Store as a physician-only decision-support tool — delivering structured, evidence-based guidance across specialties in an interface designed for the pace of real clinical work.',
+      'Clinical Compass MD shipped to the App Store as a physician-only decision-support tool - delivering structured, evidence-based guidance across specialties in an interface designed for the pace of real clinical work.',
     metrics: [
       { label: 'Platform', value: 'iOS' },
       { label: 'Category', value: 'Health' },

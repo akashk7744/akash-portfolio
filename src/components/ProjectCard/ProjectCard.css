@@ -2,7 +2,7 @@
 
    Four stacked layers inside a fixed-ratio box, back to front: the tab, the
    folder's back panel, the screenshots fanned out of its mouth, and the glass
-   front. The front is deliberately translucent — the papers behind it stay
+   front. The front is deliberately translucent - the papers behind it stay
    visible through the glass, which is what makes the folder read as full rather
    than as a coloured rectangle with photos balanced on top.
 
@@ -89,7 +89,7 @@
 /* ---- logo tile ------------------------------------------------------- */
 
 /* One landscape tile standing in the folder's mouth. The set of marks runs from
-   1:1 app icons to a 5.95:1 wordmark, so nothing fits every one of them — a wide
+   1:1 app icons to a 5.95:1 wordmark, so nothing fits every one of them - a wide
    tile gives the wordmarks the room they actually need and leaves the square
    icons sitting centred inside it. Tilted a little so it reads as an object
    placed in the folder rather than a panel welded to it. */
@@ -119,7 +119,7 @@
   transform: translateX(-50%) rotate(-3deg);
   /* A white halo around the tile plus a hairline rim. The tile sits on the
      folder's coloured panel, so a dark drop shadow alone had nothing to separate
-     it from — white is what actually lifts it off that ground. The dark layer
+     it from - white is what actually lifts it off that ground. The dark layer
      stays underneath to keep it weighted rather than floating. */
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.65),
@@ -133,7 +133,7 @@
 }
 
 /* An app icon is opaque and brings its own ground, so nothing behind it needs to
-   stay light — this tile takes the project colour at full strength. Wordmarks
+   stay light - this tile takes the project colour at full strength. Wordmarks
    keep the tint above, where the tile is the only thing they have to read against. */
 .folder-card__logo--app {
   background: var(--logo-bg, var(--accent));
@@ -149,7 +149,7 @@
   border-radius: 14px;
 }
 
-/* Wordmarks get the tile's width, which is the point of the rectangle — the
+/* Wordmarks get the tile's width, which is the point of the rectangle - the
    widest of them lands inside at its own ratio, neither cropped nor squashed. */
 .folder-card__logo--web img {
   width: 80%;
@@ -225,7 +225,7 @@
 
 /* ---- front copy ------------------------------------------------------ */
 
-/* White throughout — the front sits on a saturated accent, so the ink palette
+/* White throughout - the front sits on a saturated accent, so the ink palette
    used elsewhere would not hold contrast here. */
 .folder-card__cat {
   font-family: var(--font-ui);

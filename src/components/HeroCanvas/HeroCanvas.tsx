@@ -5,8 +5,8 @@ import * as THREE from 'three';
 /* Mirrored topology field.
 
    One subdivided plane is displaced by three drifting sine waves each frame, so
-   it reads as a slow topographic landscape. The same geometry is drawn twice —
-   once below the camera, once flipped above it — which gives the symmetric
+   it reads as a slow topographic landscape. The same geometry is drawn twice -
+   once below the camera, once flipped above it - which gives the symmetric
    reflection across the horizon. The wrapper's CSS mask fades both halves out
    toward the middle of the viewport so the headline stays legible. */
 

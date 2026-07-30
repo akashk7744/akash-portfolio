@@ -64,7 +64,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
         </span>
 
         {/* The front is the glass. It sits over the logo tile, so the tile's colour
-            shows through it — that translucency is what makes the folder read as
+            shows through it - that translucency is what makes the folder read as
             holding something rather than being a flat coloured panel. */}
         <span className="folder-card__front">
           <span className="folder-card__cat">{project.category}</span>

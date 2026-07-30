@@ -20,7 +20,7 @@ export default function ScrollDrawnPath() {
     path.style.strokeDasharray = `${length}`;
 
     /* Reduced motion drops the draw and the travelling head, but keeps the
-       stop-at-contact behaviour below — moving with the page is tracking, not
+       stop-at-contact behaviour below - moving with the page is tracking, not
        animation, and skipping it would leave the line over the footer. */
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) {
@@ -35,7 +35,7 @@ export default function ScrollDrawnPath() {
        container is translated up by the overshoot, which lets it scroll away
        with the content instead of hanging over the footer.
 
-       Measured live rather than cached — the contact section's height moves with
+       Measured live rather than cached - the contact section's height moves with
        the form's validation messages and with any reflow above it. */
     const contactEnd = () => {
       const contact = document.getElementById('contact');
@@ -71,7 +71,7 @@ export default function ScrollDrawnPath() {
           const { x, y } = path.getPointAtLength(at);
 
           /* The viewBox is 1000 tall but the box is only the viewport's height,
-             and preserveAspectRatio is none — so y is squashed by this much
+             and preserveAspectRatio is none - so y is squashed by this much
              while x is left alone. The cursor is counter-scaled by the inverse
              to come out with its own proportions rather than flattened. */
           const ky = doc.clientHeight / 1000;

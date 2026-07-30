@@ -14,7 +14,7 @@ const SECTION_IDS = ['hero', 'about', 'work', 'experience', 'process', 'contact'
 
 /* Header socials are derived from the existing social/contact data rather than a new
    list, so there's one place to edit a handle. Anything without a glyph is skipped.
-   LinkedIn is set as a monogram in the UI font — lucide carries no brand marks. */
+   LinkedIn is set as a monogram in the UI font - lucide carries no brand marks. */
 const SOCIAL_GLYPHS: Record<string, ReactNode> = {
   LinkedIn: <span className="nav__social-monogram">in</span>,
   Email: <Mail size={15} strokeWidth={2} />,
@@ -94,7 +94,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             <img
               className="nav__logo-avatar"
               src="/avatar.png"
-              alt="Akash Khangare — home"
+              alt="Akash Khangare - home"
               loading="eager"
             />
             <span className="nav__logo-status" aria-hidden="true" />

@@ -56,7 +56,7 @@
   pointer-events: auto;
 }
 
-/* Both paragraphs — the visible one and the hidden measuring copy — must share every
+/* Both paragraphs - the visible one and the hidden measuring copy - must share every
    property that affects line wrapping, or the measured breaks won't match what renders. */
 .testimonials__quote p {
   font-family: var(--font-serif);
@@ -202,7 +202,7 @@
   }
 }
 
-/* Cross-fade in place — no masking, no travel, no stagger. */
+/* Cross-fade in place - no masking, no travel, no stagger. */
 @media (prefers-reduced-motion: reduce) {
   .testimonials__line {
     overflow: visible;

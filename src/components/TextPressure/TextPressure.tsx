@@ -9,7 +9,7 @@ import './TextPressure.css';
    textColor is passed, so the headline keeps whatever the cascade gives it.
 
    Scaling alone would let neighbouring glyphs overlap, so the horizontal growth
-   is paid back as inline margin — that's what makes the letters push apart. */
+   is paid back as inline margin - that's what makes the letters push apart. */
 
 interface TextPressureProps {
   /** One line per newline. */
@@ -92,7 +92,7 @@ export default function TextPressure({
       const falloff = Math.max(w, h) / 2;
       const o = opts.current;
 
-      // all reads first, then all writes — one layout flush per frame
+      // all reads first, then all writes - one layout flush per frame
       const rects = chars.map((c) => c.getBoundingClientRect());
 
       chars.forEach((c, i) => {

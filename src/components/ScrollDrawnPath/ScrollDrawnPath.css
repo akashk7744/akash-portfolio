@@ -7,7 +7,7 @@
   z-index: 90;
   pointer-events: none;
   /* Translated per frame from the scroll handler once the contact section ends,
-     so no transition here — it would lag the scroll rather than track it. */
+     so no transition here - it would lag the scroll rather than track it. */
   will-change: transform;
 }
 
@@ -43,7 +43,7 @@
 }
 
 /* Turns to face the way the page is moving. fill-box puts the origin at the
-   arrow's own centre, which sits within a unit of the point it is tracking —
+   arrow's own centre, which sits within a unit of the point it is tracking -
    near enough that it reads as the cursor pivoting in place. */
 .scroll-drawn-path__head-flip {
   transform-box: fill-box;
@@ -62,7 +62,7 @@
 }
 
 /* Content is centred at --container, so its left edge is (100vw - 1200px) / 2.
-   Below ~1320px that edge crosses into this 60px strip — hide rather than overlap.
+   Below ~1320px that edge crosses into this 60px strip - hide rather than overlap.
    1400 gives a margin of safety. */
 @media (max-width: 1400px) {
   .scroll-drawn-path {

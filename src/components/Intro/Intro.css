@@ -1,4 +1,4 @@
-/* The page behind is already laid out and scrollable — the curtain has to hold
+/* The page behind is already laid out and scrollable - the curtain has to hold
    it still until it lifts, or a stray wheel event scrolls a page nobody can see
    yet. Both elements are locked because Lenis drives the scroll on <html>. */
 html.intro-open,
@@ -90,7 +90,7 @@ html.intro-open body {
   background: var(--rust);
   transform: scaleX(0);
   transform-origin: left center;
-  /* Slow at both ends, quick through the middle — a flat linear sweep reads as
+  /* Slow at both ends, quick through the middle - a flat linear sweep reads as
      a timer, this reads as something actually loading. */
   animation: intro-fill 1.9s cubic-bezier(0.62, 0.02, 0.2, 1) 0.35s forwards;
 }

@@ -158,7 +158,7 @@
   padding-top: 0.5rem;
 }
 
-/* lead paragraph — larger opening line */
+/* lead paragraph - larger opening line */
 .about__bio .about__lead {
   font-size: 1.2rem;
   line-height: 1.7;
@@ -238,9 +238,12 @@
   border-color: var(--rust);
 }
 
-/* ── Certifications ── */
+/* ── Certifications ──
+   Full-width card grid: cream card faces on the section's ink ground, each with
+   a rust index chip, a dotted panel framed by corner brackets, and the issuer /
+   date / credential-ID footer. Hover inverts a card to a solid rust face. */
 .about__certs {
-  margin-bottom: 2.5rem;
+  margin-top: 5.5rem;
   opacity: 0;
   transform: translateY(25px);
   transition:
@@ -254,67 +257,232 @@
 }
 
 .about__certs-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   font-family: var(--font-ui);
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--rust);
-  margin-bottom: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+/* hairline that runs the heading out to the section edge */
+.about__certs-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(245, 240, 232, 0.14);
 }
 
 .about__certs-list {
   list-style: none;
   display: grid;
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.25rem;
 }
 
-.about__cert {
+.cert-card-item {
+  display: flex;
+}
+
+.cert-card {
+  /* per-card palette so hover can repaint the whole face in one place */
+  --cert-face: var(--cream);
+  --cert-fg: var(--ink);
+  --cert-accent: var(--rust);
+  --cert-dot: rgba(13, 13, 13, 0.16);
+  --cert-rule: rgba(13, 13, 13, 0.16);
+  --notch: 14px;
+
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.15rem;
+  width: 100%;
+  padding: 1.2rem 1.2rem 1.1rem;
+  background: var(--cert-face);
+  color: var(--cert-fg);
+  /* clipped corners, echoing the notched cards in the reference layout */
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    var(--notch) 100%,
+    0 calc(100% - var(--notch))
+  );
+  cursor: none;
+  transition:
+    background 0.4s var(--ease-expo),
+    color 0.4s var(--ease-expo),
+    transform 0.4s var(--ease-expo);
+}
+
+.cert-card:hover,
+.cert-card:focus-visible {
+  --cert-face: var(--rust);
+  --cert-fg: var(--cream);
+  --cert-accent: var(--cream);
+  --cert-dot: rgba(245, 240, 232, 0.42);
+  --cert-rule: rgba(245, 240, 232, 0.4);
+  transform: translateY(-5px);
+}
+
+/* clip-path would crop a normal outline, so ring the focus state inside */
+.cert-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--cream);
+}
+
+/* ── card header: index chip + title ── */
+.cert-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.cert-card__index {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--cert-accent);
+  color: var(--cert-face);
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    background 0.4s var(--ease-expo),
+    color 0.4s var(--ease-expo);
+}
+
+.cert-card__title {
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: 0.005em;
+  /* reserves the longest title's three lines so every dotted panel in a row
+     starts at the same height */
+  min-height: 3.96em;
+}
+
+/* ── dotted panel with corner brackets ── */
+.cert-card__panel {
+  --bracket: 13px;
+  --hairline: 1.5px;
+
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  padding: 0.9rem;
+  color: var(--cert-accent);
+  /* eight bars draw the four L brackets; the dot field sits on the last layer,
+     which paints behind them */
+  background-image: linear-gradient(var(--cert-accent) 0 0),
+    linear-gradient(var(--cert-accent) 0 0), linear-gradient(var(--cert-accent) 0 0),
+    linear-gradient(var(--cert-accent) 0 0), linear-gradient(var(--cert-accent) 0 0),
+    linear-gradient(var(--cert-accent) 0 0), linear-gradient(var(--cert-accent) 0 0),
+    linear-gradient(var(--cert-accent) 0 0), radial-gradient(var(--cert-dot) 1px, transparent 1.2px);
+  background-size:
+    var(--bracket) var(--hairline),
+    var(--hairline) var(--bracket),
+    var(--bracket) var(--hairline),
+    var(--hairline) var(--bracket),
+    var(--bracket) var(--hairline),
+    var(--hairline) var(--bracket),
+    var(--bracket) var(--hairline),
+    var(--hairline) var(--bracket),
+    7px 7px;
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+    no-repeat, repeat;
+}
+
+.cert-card__mark {
+  width: 3.4rem;
+  height: 3.4rem;
+  transition: transform 0.5s var(--ease-expo);
+}
+
+.cert-card:hover .cert-card__mark {
+  transform: scale(1.07);
+}
+
+/* ── card footer: issuer / date, then credential ID ── */
+.cert-card__foot {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(245, 240, 232, 0.12);
+  gap: 0.55rem;
 }
 
-.about__cert:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.about__cert-link {
-  display: inline-flex;
-  align-items: center;
+.cert-card__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  color: var(--cream);
-  transition: color 0.25s var(--ease-expo);
-  cursor: none;
-}
-
-.about__cert-link:hover {
-  color: var(--rust);
-}
-
-.about__cert-icon {
-  flex-shrink: 0;
-  opacity: 0.6;
-  transition:
-    transform 0.25s var(--ease-expo),
-    opacity 0.25s var(--ease-expo);
-}
-
-.about__cert-link:hover .about__cert-icon {
-  opacity: 1;
-  transform: translate(2px, -2px);
-}
-
-.about__cert-meta {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
-  color: rgba(245, 240, 232, 0.5);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cert-card__issuer {
+  color: var(--cert-accent);
+  transition: color 0.4s var(--ease-expo);
+}
+
+.cert-card__date {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.cert-card__id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--cert-rule);
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  opacity: 0.62;
+  transition: border-color 0.4s var(--ease-expo);
+}
+
+/* cream-on-rust needs more weight than ink-on-cream to stay legible */
+.cert-card:hover .cert-card__id,
+.cert-card:focus-visible .cert-card__id {
+  opacity: 0.82;
+}
+
+.cert-card:hover .cert-card__date,
+.cert-card:focus-visible .cert-card__date {
+  opacity: 0.75;
+}
+
+.cert-card__arrow {
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease-expo);
+}
+
+.cert-card:hover .cert-card__arrow {
+  transform: translate(2px, -2px);
 }
 
 .about__resume {
@@ -346,8 +514,17 @@
   color: var(--rust);
 }
 
-/* honour reduced-motion: hold the photo still, keep the tonal grade */
+/* honour reduced-motion: hold the photo and cards still, keep the tonal grade */
 @media (prefers-reduced-motion: reduce) {
+  .cert-card,
+  .cert-card:hover,
+  .cert-card:focus-visible {
+    transform: none;
+  }
+  .cert-card:hover .cert-card__mark,
+  .cert-card:hover .cert-card__arrow {
+    transform: none;
+  }
   .about__photo,
   .about__portrait:hover .about__photo {
     filter: brightness(0.95) contrast(1.05);
@@ -372,9 +549,19 @@
   }
 }
 
+@media (max-width: 900px) {
+  .about__certs {
+    margin-top: 3.5rem;
+  }
+}
+
 @media (max-width: 768px) {
   .about__skills {
     grid-template-columns: 1fr;
+  }
+  .about__certs-list {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 1rem;
   }
   .about__portrait {
     max-width: 300px;

@@ -152,7 +152,7 @@ function CaseStudySection({
 }
 
 /* The back link retraces the step that got here: a card opened from /projects
-   goes back to /projects, one opened from the home grid goes back to that grid —
+   goes back to /projects, one opened from the home grid goes back to that grid -
    in both cases landing on the card itself, not the top of the page. Opening a
    detail URL cold has no such step to retrace, so it falls back to home. */
 interface BackTarget {
@@ -200,7 +200,7 @@ export default function ProjectDetail() {
   return (
     <>
       <Helmet>
-        <title>{detail.title} — Akash Khangare</title>
+        <title>{detail.title} - Akash Khangare</title>
         <meta name="description" content={detail.heroDesc} />
       </Helmet>
       <main className="pd">

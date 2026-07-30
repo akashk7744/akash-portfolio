@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { SKILLS } from '@/data/skills';
 import { CERTIFICATIONS } from '@/data/certifications';
+import CertMark from './CertMarks';
 import './About.css';
 
 const SkillGroup = memo(function SkillGroup({ cat, items }: { cat: string; items: string[] }) {
@@ -59,13 +60,13 @@ export default function About() {
           <div className="about__right">
             <div className={`about__bio ${inView ? 'in-view' : ''}`}>
               <p className="about__lead">
-              Hi, I'm <strong>Akash Khangare</strong> — a UI/UX Designer based in Pune, passionate
+              Hi, I'm <strong>Akash Khangare</strong> - a UI/UX Designer based in Pune, passionate
               about creating user-centered designs that are both aesthetically pleasing and
               functional. I believe great design is invisible: it just works.
             </p>
             <p>
               I turn ambiguity into <strong>clear product design direction</strong> and ship with
-              cross-functional teams at speed — translating messy, complex problems into focused,
+              cross-functional teams at speed - translating messy, complex problems into focused,
               buildable experiences.
             </p>
             <p>
@@ -86,44 +87,6 @@ export default function About() {
             ))}
           </div>
 
-          <div className={`about__certs ${inView ? 'in-view' : ''}`}>
-            <h4 className="about__certs-heading">Certifications</h4>
-            <ul className="about__certs-list">
-              {CERTIFICATIONS.map((cert) => (
-                <li key={cert.credentialId} className="about__cert">
-                  <a
-                    href={cert.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="about__cert-link"
-                    data-cursor
-                  >
-                    <span className="about__cert-title">{cert.title}</span>
-                    <svg
-                      className="about__cert-icon"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 14 14"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M4 10L10 4M10 4H5M10 4V9"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </a>
-                  <span className="about__cert-meta">
-                    {cert.issuer} · ID {cert.credentialId} · {cert.date}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <a href="#" className={`about__resume ${inView ? 'in-view' : ''}`} data-cursor>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path
@@ -137,6 +100,61 @@ export default function About() {
             Download Résumé
           </a>
           </div>
+        </div>
+
+        <div className={`about__certs ${inView ? 'in-view' : ''}`}>
+          <h4 className="about__certs-heading">Certifications</h4>
+          <ul className="about__certs-list">
+            {CERTIFICATIONS.map((cert, i) => (
+              <li key={cert.credentialId} className="cert-card-item">
+                <a
+                  className="cert-card"
+                  href={cert.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${cert.title}, ${cert.issuer}, issued ${cert.date}, credential ID ${cert.credentialId}. Opens verification in a new tab.`}
+                  data-cursor
+                >
+                  <span className="cert-card__head">
+                    <span className="cert-card__index" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="cert-card__title">{cert.title}</span>
+                  </span>
+
+                  <span className="cert-card__panel" aria-hidden="true">
+                    <CertMark index={i} />
+                  </span>
+
+                  <span className="cert-card__foot">
+                    <span className="cert-card__meta">
+                      <span className="cert-card__issuer">{cert.issuer}</span>
+                      <span className="cert-card__date">{cert.date}</span>
+                    </span>
+                    <span className="cert-card__id">
+                      ID {cert.credentialId}
+                      <svg
+                        className="cert-card__arrow"
+                        width="13"
+                        height="13"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 10L10 4M10 4H5M10 4V9"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

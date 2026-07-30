@@ -16,7 +16,7 @@ const HeroCanvas = lazy(() => import('@/components/HeroCanvas'));
 
 const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
 
-/* The badge is a physics toy — only worth the payload where there's room beside
+/* The badge is a physics toy - only worth the payload where there's room beside
    the headline, and only for people who haven't asked for less motion. */
 const LANYARD_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
 

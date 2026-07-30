@@ -6,7 +6,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     num: '01',
     title: 'Discover',
     icon: <Search size={28} strokeWidth={1.5} />,
-    desc: 'Deep-dive into user needs through interviews, surveys, analytics, and competitive analysis. I build empathy maps and define the real problem — not just the stated one.',
+    desc: 'Deep-dive into user needs through interviews, surveys, analytics, and competitive analysis. I build empathy maps and define the real problem - not just the stated one.',
     tools: ['User Interviews', 'Analytics', 'Heuristic Review'],
   },
   {
@@ -20,7 +20,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     num: '03',
     title: 'Design',
     icon: <PenTool size={28} strokeWidth={1.5} />,
-    desc: 'Rapid ideation through sketches and wireframes, then high-fidelity prototypes. I design with systems thinking — every component is reusable and scalable.',
+    desc: 'Rapid ideation through sketches and wireframes, then high-fidelity prototypes. I design with systems thinking - every component is reusable and scalable.',
     tools: ['Figma', 'ProtoPie', 'Component Libraries'],
   },
   {

@@ -40,7 +40,7 @@ const Footer = memo(function Footer() {
 
       {/* Decorative: the pen tool drawing a bézier, on a loop. The path `d` is
           mirrored into an offset-path in the stylesheet so the nib rides the same
-          curve — the two have to be edited together. */}
+          curve - the two have to be edited together. */}
       <svg
         className="footer__tool"
         viewBox="0 0 900 200"
@@ -83,7 +83,7 @@ const Footer = memo(function Footer() {
         <div className="footer__left">
           <div className="footer__logo">
             {/* Same portrait and availability signal the header carries. The
-                "available" wording is not repeated here — the bar below already
+                "available" wording is not repeated here - the bar below already
                 states it, so this one is decorative to a screen reader. */}
             <span className="footer__logo-portrait">
               <img

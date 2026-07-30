@@ -51,7 +51,7 @@
   min-height: 40px;
 }
 
-/* Right: Content — the same glass recipe the header pill and the folder cards
+/* Right: Content - the same glass recipe the header pill and the folder cards
    use, tinted with each role's own accent rather than a flat mist fill.
 
    The section sits on flat cream, so there is little behind the panel for the
@@ -137,7 +137,7 @@
   gap: 1rem;
 }
 
-/* A white tile, the same treatment the folder cards give a wordmark — the logos
+/* A white tile, the same treatment the folder cards give a wordmark - the logos
    here are a mix of shapes, so a solid ground and a contained fit is what keeps
    them from being cropped or sitting on a tint that fights them. */
 .exp-card__logo {
