@@ -1,166 +1,873 @@
-import { useCallback } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUpRight,
+  Building2,
+  CalendarRange,
+  Globe,
+  Monitor,
+  Scan,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Star,
+  Tag,
+  UserRound,
+} from 'lucide-react';
 import { PROJECT_DETAILS } from '@/data/projectDetails';
 import { useCardOrigin, type CardReturn } from '@/hooks/useCardReturn';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { getLenis } from '@/hooks/useSmoothScroll';
 import Footer from '@/components/Footer';
+import Lightbox from '@/components/Lightbox';
 import './ProjectDetail.css';
 
-function ProjectHero({
-  detail,
-  back,
+/* The page speaks one motion language: expo-out for everything that enters,
+   a soft spring for anything that tracks the pointer or the scrollbar. */
+const EASE = [0.16, 1, 0.3, 1] as const;
+const SOFT_SPRING = { stiffness: 110, damping: 22, mass: 0.6 } as const;
+const SCRUB_SPRING = { stiffness: 140, damping: 30, mass: 0.4 } as const;
+
+const DESKTOP = '(min-width: 1024px)';
+const WIDE = '(min-width: 1280px)';
+
+type Detail = (typeof PROJECT_DETAILS)[string];
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Text primitives
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Words rise out of a clipped line box - the page's signature entrance, used
+ * only on the two headlines that deserve it. The rendered words are hidden from
+ * assistive tech and the intact string is restored via aria-label, so splitting
+ * never reaches the accessibility tree.
+ */
+function MaskWords({
+  text,
+  className,
+  delay = 0,
+  stagger = 0.055,
 }: {
-  detail: (typeof PROJECT_DETAILS)[string];
-  back: BackTarget;
+  text: string;
+  className?: string;
+  delay?: number;
+  stagger?: number;
 }) {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const reduce = useReducedMotion();
+  if (reduce) return <span className={className}>{text}</span>;
 
   return (
-    <section
-      className="pd-hero"
-      ref={ref}
-      style={{ '--accent': detail.color } as React.CSSProperties}
-    >
-      <div className={`pd-hero__inner ${inView ? 'in-view' : ''}`}>
-        <Link to={back.to} state={back.state} className="pd-hero__back" data-cursor>
-          <ArrowLeft size={16} strokeWidth={2} />
-          {back.label}
-        </Link>
-        <div className="pd-hero__meta">
-          <span className="pd-hero__cat">{detail.category}</span>
-          <span className="pd-hero__divider" />
-          <span className="pd-hero__year">{detail.year}</span>
-        </div>
-        <h1 className="pd-hero__title">{detail.title}</h1>
-        <p className="pd-hero__desc">{detail.heroDesc}</p>
-        {detail.link && (
-          <a
-            className="pd-hero__link"
-            href={detail.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor
+    <span className={className} aria-label={text}>
+      {text.split(' ').map((word, i) => (
+        <span className="pd-word" key={`${word}-${i}`} aria-hidden="true">
+          <motion.span
+            className="pd-word__inner"
+            initial={{ y: '115%' }}
+            whileInView={{ y: '0%' }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
           >
-            {detail.linkLabel ?? 'View Live'}
-            <ArrowRight size={16} strokeWidth={2} />
-          </a>
-        )}
-        <div className="pd-hero__info">
-          <div className="pd-hero__info-item">
-            <span className="pd-hero__info-label">Role</span>
-            <span className="pd-hero__info-value">{detail.role}</span>
-          </div>
-          <div className="pd-hero__info-item">
-            <span className="pd-hero__info-label">Client</span>
-            <span className="pd-hero__info-value">{detail.client}</span>
-          </div>
-          <div className="pd-hero__info-item">
-            <span className="pd-hero__info-label">Duration</span>
-            <span className="pd-hero__info-value">{detail.duration}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className={`pd-hero__visual ${inView ? 'in-view' : ''}`}>
-        <div className={`pd-hero__thumb pd-hero__thumb--${detail.imageType}`}>
-          <img src={detail.image} alt={`${detail.title} logo`} />
-        </div>
-      </div>
-    </section>
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </span>
   );
 }
 
-function MetricsSection({
-  metrics,
-  color,
-}: {
-  metrics: { label: string; value: string }[];
-  color: string;
-}) {
-  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
+/**
+ * Long-form reveal: words brighten in sequence as the block enters. Opacity only
+ * - a per-word blur or transform on a 60-word paragraph is what turns a reveal
+ * into a stutter.
+ */
+function FadeWords({ text, className }: { text: string; className?: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <p className={className}>{text}</p>;
 
   return (
-    <section className="pd-metrics" ref={ref}>
-      <div className="pd-metrics__grid">
-        {metrics.map((m, i) => (
-          <div
-            key={m.label}
-            className={`pd-metric ${inView ? 'in-view' : ''}`}
-            style={{ '--delay': `${i * 0.1}s`, '--accent': color } as React.CSSProperties}
-          >
-            <span className="pd-metric__value">{m.value}</span>
-            <span className="pd-metric__label">{m.label}</span>
-          </div>
-        ))}
-      </div>
-    </section>
+    <p className={className} aria-label={text}>
+      {text.split(' ').map((word, i) => (
+        <motion.span
+          className="pd-fadeword"
+          key={`${word}-${i}`}
+          aria-hidden="true"
+          initial={{ opacity: 0.12 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: 'linear', delay: i * 0.016 }}
+        >
+          {word}{' '}
+        </motion.span>
+      ))}
+    </p>
   );
 }
 
-function GallerySection({ screenshots, title }: { screenshots: string[]; title: string }) {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
-
-  return (
-    <section className="pd-gallery" ref={ref}>
-      <div className={`pd-gallery__inner ${inView ? 'in-view' : ''}`}>
-        <p className="section-eyebrow">
-          <span className="eyebrow-line" />
-          Screens
-        </p>
-        <h2 className="pd-section__title">A look inside</h2>
-      </div>
-      <div className="pd-gallery__scroll">
-        {screenshots.map((src, i) => (
-          <figure
-            key={src}
-            className={`pd-shot ${inView ? 'in-view' : ''}`}
-            style={{ '--delay': `${i * 0.08}s` } as React.CSSProperties}
-          >
-            <img src={src} alt={`${title} screen ${i + 1}`} loading="lazy" />
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CaseStudySection({
-  title,
-  eyebrow,
+/** Blur-and-lift entrance for whole blocks. */
+function Reveal({
   children,
+  className,
+  delay = 0,
+  y = 28,
 }: {
-  title: string;
-  eyebrow: string;
-  children: React.ReactNode;
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
 }) {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+  const reduce = useReducedMotion();
 
   return (
-    <section className="pd-section" ref={ref}>
-      <div className={`pd-section__inner ${inView ? 'in-view' : ''}`}>
-        <p className="section-eyebrow">
-          <span className="eyebrow-line" />
-          {eyebrow}
-        </p>
-        <h2 className="pd-section__title">{title}</h2>
-        {children}
-      </div>
-    </section>
+    <motion.div
+      className={className}
+      initial={reduce ? undefined : { opacity: 0, y, filter: 'blur(6px)' }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.9, ease: EASE, delay }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
-/* The back link retraces the step that got here: a card opened from /projects
-   goes back to /projects, one opened from the home grid goes back to that grid -
-   in both cases landing on the card itself, not the top of the page. Opening a
-   detail URL cold has no such step to retrace, so it falls back to home. */
+function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="pd-eyebrow">
+      <span className="pd-eyebrow__line" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Chapter rail - reading progress + anchor navigation
+   ──────────────────────────────────────────────────────────────────────────── */
+
+interface Chapter {
+  id: string;
+  label: string;
+}
+
+function ChapterRail({ chapters }: { chapters: Chapter[] }) {
+  const [active, setActive] = useState(chapters[0]?.id ?? '');
+  const [atFooter, setAtFooter] = useState(false);
+  const wide = useMediaQuery(WIDE);
+
+  /* The footer is dark; a rail of ink-coloured dots would vanish into it. */
+  useEffect(() => {
+    if (!wide) return;
+    const footer = document.getElementById('footer');
+    if (!footer) return;
+    const io = new IntersectionObserver((entries) => setAtFooter(entries[0].isIntersecting), {
+      rootMargin: '-30% 0px 0px 0px',
+    });
+    io.observe(footer);
+    return () => io.disconnect();
+  }, [wide]);
+
+  useEffect(() => {
+    if (!wide) return;
+    const els = chapters
+      .map((c) => document.getElementById(c.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (els.length === 0) return;
+
+    /* A band across the middle of the viewport decides which chapter is being
+       read, so the marker changes at the point the eye is actually looking. */
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (hit) setActive(hit.target.id);
+      },
+      { rootMargin: '-42% 0px -42% 0px', threshold: [0, 0.2, 0.6, 1] },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [chapters, wide]);
+
+  const jump = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(el, { offset: -80, duration: 1.2 });
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  if (!wide) return null;
+
+  return (
+    <nav className={`pd-rail ${atFooter ? 'is-hidden' : ''}`} aria-label="Case study sections">
+      <ul>
+        {chapters.map((c) => (
+          <li key={c.id}>
+            <button
+              type="button"
+              className={`pd-rail__item ${active === c.id ? 'is-active' : ''}`}
+              onClick={() => jump(c.id)}
+              aria-current={active === c.id ? 'true' : undefined}
+              data-cursor
+            >
+              <span className="pd-rail__dot" aria-hidden="true" />
+              <span className="pd-rail__label">{c.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Hero
+   ──────────────────────────────────────────────────────────────────────────── */
+
 interface BackTarget {
   to: string;
   label: string;
   state?: CardReturn;
 }
 
+function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget; index: string }) {
+  const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const glowFrame = useRef(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '32%']);
+  const visualY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const cueFade = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
+
+  /* Card tilt. Pointer position lives in motion values rather than state so the
+     tilt never costs a React render. */
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [9, -9]), SOFT_SPRING);
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-12, 12]), SOFT_SPRING);
+
+  /* Pointer events fire faster than frames, and framer is writing transforms
+     every frame - so measuring here would force a synchronous layout on each
+     event. The handler only records coordinates; the single rect read happens
+     inside the rAF, at most once per frame. */
+  const pointer = useRef({ x: 0, y: 0 });
+
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (reduce) return;
+      pointer.current.x = e.clientX;
+      pointer.current.y = e.clientY;
+      if (glowFrame.current) return;
+      glowFrame.current = requestAnimationFrame(() => {
+        glowFrame.current = 0;
+        const el = sectionRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const lx = pointer.current.x - r.left;
+        const ly = pointer.current.y - r.top;
+        px.set(lx / r.width - 0.5);
+        py.set(ly / r.height - 0.5);
+        /* The ambient light rides a translate3d fed by two custom properties -
+           written straight to the node, so no state and no re-render. */
+        el.style.setProperty('--mx', `${lx}px`);
+        el.style.setProperty('--my', `${ly}px`);
+      });
+    },
+    [px, py, reduce],
+  );
+
+  const onPointerLeave = useCallback(() => {
+    px.set(0);
+    py.set(0);
+  }, [px, py]);
+
+  useEffect(() => () => cancelAnimationFrame(glowFrame.current), []);
+
+  return (
+    <section
+      className="pd-hero"
+      ref={sectionRef}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    >
+      <div className="pd-hero__light" aria-hidden="true" />
+      <div className="pd-hero__grid" aria-hidden="true" />
+
+      <motion.div
+        className="pd-hero__copy"
+        style={reduce ? undefined : { y: copyY, opacity: fade }}
+      >
+        <motion.div
+          initial={reduce ? undefined : { opacity: 0, x: -14 }}
+          animate={reduce ? undefined : { opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, ease: EASE }}
+        >
+          <Link to={back.to} state={back.state} className="pd-back" data-cursor data-magnetic>
+            <span className="pd-back__icon" aria-hidden="true">
+              <ArrowLeft size={14} strokeWidth={2} />
+            </span>
+            {back.label}
+          </Link>
+        </motion.div>
+
+        <motion.div
+          className="pd-hero__meta"
+          initial={reduce ? undefined : { opacity: 0, y: 12 }}
+          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
+        >
+          <span className="pd-hero__index">{index}</span>
+          <span className="pd-hero__cat">{detail.category}</span>
+          <span className="pd-hero__rule" aria-hidden="true" />
+          <span className="pd-hero__year">{detail.year}</span>
+        </motion.div>
+
+        <h1 className="pd-hero__title">
+          <MaskWords text={detail.title} delay={0.12} />
+        </h1>
+
+        <motion.p
+          className="pd-hero__desc"
+          initial={reduce ? undefined : { opacity: 0, y: 20 }}
+          animate={reduce ? undefined : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.34 }}
+        >
+          {detail.heroDesc}
+        </motion.p>
+
+        {/* The magnetic pull writes to element.style.transform, so it gets its
+            own node - framer owns the transform on the wrapper. */}
+        {detail.link && (
+          <motion.div
+            initial={reduce ? undefined : { opacity: 0, y: 20 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.44 }}
+          >
+            <a
+              className="pd-cta"
+              href={detail.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor
+              data-magnetic
+            >
+              <span className="pd-cta__fill" aria-hidden="true" />
+              <span className="pd-cta__label">{detail.linkLabel ?? 'View Live'}</span>
+              <span className="pd-cta__arrow" aria-hidden="true">
+                <ArrowUpRight size={16} strokeWidth={2} />
+              </span>
+            </a>
+          </motion.div>
+        )}
+      </motion.div>
+
+      <motion.div
+        className="pd-hero__visual"
+        style={reduce ? undefined : { y: visualY, opacity: fade }}
+      >
+        <motion.div
+          className="pd-hero__tilt"
+          style={reduce ? undefined : { rotateX, rotateY }}
+          initial={reduce ? undefined : { opacity: 0, scale: 0.92, y: 40 }}
+          animate={reduce ? undefined : { opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 1.1, ease: EASE, delay: 0.2 }}
+        >
+          <span className="pd-hero__halo" aria-hidden="true" />
+          <div className={`pd-hero__tile pd-hero__tile--${detail.imageType}`}>
+            <img src={detail.image} alt={`${detail.title} logo`} />
+          </div>
+          <span className="pd-hero__plinth" aria-hidden="true" />
+        </motion.div>
+      </motion.div>
+
+      <motion.p className="pd-hero__cue" style={reduce ? undefined : { opacity: cueFade }}>
+        <span>Scroll</span>
+        <ArrowDown size={13} strokeWidth={2} aria-hidden="true" />
+      </motion.p>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Fact sheet - role, client, duration and every published statistic
+   ──────────────────────────────────────────────────────────────────────────── */
+
+const FACT_GLYPHS: { test: RegExp; icon: ReactNode }[] = [
+  { test: /rating|star|score/i, icon: <Star size={15} strokeWidth={1.7} /> },
+  {
+    test: /ios|android|mobile|app store|google play/i,
+    icon: <Smartphone size={15} strokeWidth={1.7} />,
+  },
+  { test: /web|site|saas|platform/i, icon: <Monitor size={15} strokeWidth={1.7} /> },
+  { test: /category|genre/i, icon: <Tag size={15} strokeWidth={1.7} /> },
+  { test: /access|physician|security|privacy/i, icon: <ShieldCheck size={15} strokeWidth={1.7} /> },
+  { test: /role|designer/i, icon: <UserRound size={15} strokeWidth={1.7} /> },
+  { test: /client|company/i, icon: <Building2 size={15} strokeWidth={1.7} /> },
+  { test: /duration|timeline|year|scope/i, icon: <CalendarRange size={15} strokeWidth={1.7} /> },
+  { test: /market|region|global/i, icon: <Globe size={15} strokeWidth={1.7} /> },
+];
+
+function glyphFor(label: string, value: string): ReactNode {
+  const haystack = `${label} ${value}`;
+  const hit = FACT_GLYPHS.find((g) => g.test.test(haystack));
+  return hit ? hit.icon : <Sparkles size={15} strokeWidth={1.7} />;
+}
+
+/** Splits "4.8★" into the number to count and the glyph to keep. */
+function splitNumeric(value: string) {
+  const match = /^(\d+(?:\.\d+)?)(.*)$/.exec(value.trim());
+  if (!match) return null;
+  const [, num, suffix] = match;
+  return {
+    target: Number(num),
+    decimals: num.includes('.') ? num.split('.')[1].length : 0,
+    suffix,
+  };
+}
+
+function CountUp({ target, decimals }: { target: number; decimals: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const controls = animate(0, target, {
+      duration: 1.4,
+      ease: EASE,
+      onUpdate: (v) => {
+        const node = ref.current?.firstChild;
+        /* Writing nodeValue rather than textContent matters: textContent
+           replaces the text node, and the app-wide magnetic hook watches
+           document.body for childList mutations - it would re-bind every
+           magnetic element on every frame of the count. */
+        if (node) node.nodeValue = v.toFixed(decimals);
+      },
+    });
+    return () => controls.stop();
+  }, [inView, reduce, target, decimals]);
+
+  return <span ref={ref}>{reduce ? target.toFixed(decimals) : (0).toFixed(decimals)}</span>;
+}
+
+function FactCard({ label, value, index }: { label: string; value: string; index: number }) {
+  const numeric = splitNumeric(value);
+  const cardRef = useRef<HTMLLIElement>(null);
+  const reduce = useReducedMotion();
+
+  /* Glow chases the pointer across the card. Same deal as the hero: coordinates
+     on the event, the one rect read on the frame. */
+  const pointer = useRef({ x: 0, y: 0 });
+  const frame = useRef(0);
+
+  const onMove = useCallback(
+    (e: React.PointerEvent<HTMLLIElement>) => {
+      if (reduce) return;
+      pointer.current.x = e.clientX;
+      pointer.current.y = e.clientY;
+      if (frame.current) return;
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        const el = cardRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--gx', `${((pointer.current.x - r.left) / r.width) * 100}%`);
+        el.style.setProperty('--gy', `${((pointer.current.y - r.top) / r.height) * 100}%`);
+      });
+    },
+    [reduce],
+  );
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  return (
+    <motion.li
+      ref={cardRef}
+      className={`pd-fact ${numeric ? 'pd-fact--stat' : ''}`}
+      onPointerMove={onMove}
+      initial={reduce ? undefined : { opacity: 0, y: 26 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.8, ease: EASE, delay: index * 0.07 }}
+    >
+      <span className="pd-fact__glow" aria-hidden="true" />
+      <span className="pd-fact__head">
+        <span className="pd-fact__icon" aria-hidden="true">
+          {glyphFor(label, value)}
+        </span>
+        <span className="pd-fact__label">{label}</span>
+      </span>
+
+      {numeric ? (
+        <>
+          <span className="pd-fact__value pd-fact__value--num" aria-hidden="true">
+            <CountUp target={numeric.target} decimals={numeric.decimals} />
+            {numeric.suffix}
+          </span>
+          <span className="pd-sr">{value}</span>
+        </>
+      ) : (
+        <span className="pd-fact__value">{value}</span>
+      )}
+    </motion.li>
+  );
+}
+
+function FactSheet({ facts }: { facts: { label: string; value: string }[] }) {
+  return (
+    <section className="pd-facts" id="facts">
+      <div className="pd-facts__inner">
+        <Reveal>
+          <Eyebrow>Project Info</Eyebrow>
+        </Reveal>
+        <ul className="pd-facts__grid">
+          {facts.map((f, i) => (
+            <FactCard key={f.label} label={f.label} value={f.value} index={i} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Narrative - challenge and approach
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Two-column editorial block. The label column sticks while the prose scrolls
+ * past it, and a hairline beside the text draws itself down as you read.
+ */
+function NarrativeSection({
+  id,
+  eyebrow,
+  title,
+  body,
+  variant,
+  ordinal,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  variant: 'challenge' | 'approach';
+  ordinal: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 78%', 'end 62%'],
+  });
+  const draw = useSpring(scrollYProgress, SCRUB_SPRING);
+
+  return (
+    <section className={`pd-narrative pd-narrative--${variant}`} id={id} ref={ref}>
+      <div className="pd-narrative__inner">
+        <div className="pd-narrative__aside">
+          <div className="pd-narrative__sticky">
+            <Reveal>
+              <Eyebrow>{eyebrow}</Eyebrow>
+              <h2 className="pd-narrative__title">
+                <MaskWords text={title} />
+              </h2>
+            </Reveal>
+            <span className="pd-narrative__ordinal" aria-hidden="true">
+              {ordinal}
+            </span>
+          </div>
+        </div>
+
+        <div className="pd-narrative__body">
+          <span className="pd-narrative__track" aria-hidden="true">
+            <motion.span
+              className="pd-narrative__track-fill"
+              style={reduce ? { scaleY: 1 } : { scaleY: draw }}
+            />
+          </span>
+          <FadeWords text={body} className="pd-lead" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Screens - a gallery that scrubs sideways while the section is pinned
+   ──────────────────────────────────────────────────────────────────────────── */
+
+function GallerySection({
+  screenshots,
+  title,
+  onOpen,
+}: {
+  screenshots: string[];
+  title: string;
+  onOpen: (i: number) => void;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const [travel, setTravel] = useState(0);
+
+  const reduce = useReducedMotion();
+  const desktop = useMediaQuery(DESKTOP);
+  const pinned = desktop && !reduce;
+
+  /* Cards are sized by their natural aspect ratio, so the rail's width is only
+     known once the images decode. A ResizeObserver on the rail catches that,
+     every later decode, and any viewport change - all with one measurement. */
+  useLayoutEffect(() => {
+    if (!pinned) {
+      setTravel(0);
+      return;
+    }
+    const rail = railRef.current;
+    const viewport = viewportRef.current;
+    if (!rail || !viewport) return;
+
+    const measure = () => setTravel(Math.max(0, rail.scrollWidth - viewport.clientWidth));
+    measure();
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(rail);
+    ro.observe(viewport);
+    return () => ro.disconnect();
+  }, [pinned, screenshots.length]);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+  const xRaw = useTransform(scrollYProgress, [0, 1], [0, -travel]);
+  const x = useSpring(xRaw, SCRUB_SPRING);
+  const progress = useSpring(scrollYProgress, SCRUB_SPRING);
+
+  return (
+    <section
+      className={`pd-gallery ${pinned ? 'is-pinned' : ''}`}
+      id="screens"
+      ref={sectionRef}
+      style={pinned ? { height: `calc(100svh + ${travel}px)` } : undefined}
+    >
+      <div className="pd-gallery__stage">
+        <div className="pd-gallery__head">
+          <Reveal>
+            <Eyebrow>Project Screenshots</Eyebrow>
+            <h2 className="pd-gallery__title">A look inside</h2>
+          </Reveal>
+          {pinned && (
+            <div className="pd-gallery__progress" aria-hidden="true">
+              <motion.span className="pd-gallery__progress-fill" style={{ scaleX: progress }} />
+            </div>
+          )}
+        </div>
+
+        <div className="pd-gallery__viewport" ref={viewportRef}>
+          <motion.div className="pd-gallery__rail" ref={railRef} style={pinned ? { x } : undefined}>
+            {screenshots.map((src, i) => (
+              <Shot
+                key={src}
+                src={src}
+                index={i}
+                title={title}
+                pinned={pinned}
+                onOpen={() => onOpen(i)}
+              />
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Shot({
+  src,
+  index,
+  title,
+  pinned,
+  onOpen,
+}: {
+  src: string;
+  index: number;
+  title: string;
+  pinned: boolean;
+  onOpen: () => void;
+}) {
+  const reduce = useReducedMotion();
+  /* A repeating 0 / -1 / +1 lift gives the strip a magazine cadence instead of
+     a filmstrip's dead-flat baseline. */
+  const offset = [0, -1, 1][index % 3];
+
+  return (
+    <motion.figure
+      className="pd-shot"
+      style={{ '--lift': offset } as React.CSSProperties}
+      initial={reduce || pinned ? undefined : { opacity: 0, y: 30 }}
+      whileInView={reduce || pinned ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, ease: EASE, delay: (index % 4) * 0.08 }}
+    >
+      <button type="button" className="pd-shot__btn" onClick={onOpen} data-cursor>
+        <img src={src} alt={`${title} screen ${index + 1}`} loading="lazy" decoding="async" />
+        <span className="pd-shot__veil" aria-hidden="true">
+          <Scan size={16} strokeWidth={1.7} />
+        </span>
+        <span className="pd-sr">Open screen {index + 1} full size</span>
+      </button>
+      <figcaption className="pd-shot__num" aria-hidden="true">
+        {String(index + 1).padStart(2, '0')}
+      </figcaption>
+    </motion.figure>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Design process - timeline that draws with the scroll
+   ──────────────────────────────────────────────────────────────────────────── */
+
+function ProcessSection({ steps }: { steps: { title: string; desc: string }[] }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ['start 72%', 'end 68%'],
+  });
+  const fill = useSpring(scrollYProgress, SCRUB_SPRING);
+
+  return (
+    <section className="pd-process" id="process">
+      <div className="pd-process__inner">
+        <Reveal className="pd-process__head">
+          <Eyebrow>Design Process</Eyebrow>
+          <h2 className="pd-section-title">
+            <MaskWords text="How we got there" />
+          </h2>
+        </Reveal>
+
+        <ol className="pd-timeline" ref={listRef}>
+          <span className="pd-timeline__line" aria-hidden="true">
+            <motion.span
+              className="pd-timeline__line-fill"
+              style={reduce ? { scaleY: 1 } : { scaleY: fill }}
+            />
+          </span>
+
+          {steps.map((step, i) => (
+            <motion.li
+              className="pd-step"
+              key={step.title}
+              initial={reduce ? undefined : { opacity: 0, y: 34 }}
+              whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.8, ease: EASE }}
+            >
+              <span className="pd-step__node" aria-hidden="true">
+                <span className="pd-step__node-core" />
+              </span>
+              <article className="pd-step__card">
+                <span className="pd-step__num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="pd-step__title">{step.title}</h3>
+                <p className="pd-step__desc">{step.desc}</p>
+              </article>
+            </motion.li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Outcome + tools
+   ──────────────────────────────────────────────────────────────────────────── */
+
+function OutcomeSection({ outcome, tools }: { outcome: string; tools: string[] }) {
+  const reduce = useReducedMotion();
+
+  return (
+    <section className="pd-outcome" id="outcome">
+      <span className="pd-outcome__aura" aria-hidden="true" />
+      <div className="pd-outcome__inner">
+        <Reveal className="pd-outcome__head">
+          <Eyebrow>The Impact</Eyebrow>
+          <h2 className="pd-outcome__title">
+            <MaskWords text="Outcome" />
+          </h2>
+        </Reveal>
+
+        <FadeWords text={outcome} className="pd-outcome__text" />
+
+        <motion.span
+          className="pd-outcome__divider"
+          aria-hidden="true"
+          initial={reduce ? undefined : { scaleX: 0 }}
+          whileInView={reduce ? undefined : { scaleX: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 1.1, ease: EASE }}
+        />
+
+        <div className="pd-tools">
+          <span className="pd-tools__label">Tools Used</span>
+          <ul className="pd-tools__list">
+            {tools.map((tool, i) => (
+              <motion.li
+                className="pd-chip"
+                key={tool}
+                initial={reduce ? undefined : { opacity: 0, y: 14, scale: 0.94 }}
+                whileInView={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.6 }}
+                transition={{ duration: 0.6, ease: EASE, delay: i * 0.06 }}
+                data-cursor
+              >
+                <span className="pd-chip__ring" aria-hidden="true" />
+                {tool}
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Page
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* The back link retraces the step that got here: a card opened from /projects
+   goes back to /projects, one opened from the home grid goes back to that grid -
+   in both cases landing on the card itself, not the top of the page. Opening a
+   detail URL cold has no such step to retrace, so it falls back to home. */
 function useBackTarget(): BackTarget {
   const { from, card } = useCardOrigin();
   const state = card ? { restoreCard: card } : undefined;
@@ -174,21 +881,57 @@ function useBackTarget(): BackTarget {
   return { to: '/', label: 'Back to Home' };
 }
 
+/** Editorial issue number - the project's position in the catalogue. */
+const SLUG_ORDER = Object.keys(PROJECT_DETAILS);
+
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const back = useBackTarget();
+  const [shotIndex, setShotIndex] = useState<number | null>(null);
 
   const detail = slug ? PROJECT_DETAILS[slug] : undefined;
+  const screenshots = useMemo(() => detail?.screenshots ?? [], [detail]);
 
   const goHome = useCallback(() => navigate('/'), [navigate]);
+  const closeShot = useCallback(() => setShotIndex(null), []);
+  const shotAlt = useCallback(
+    (i: number) => `${detail?.title ?? 'Project'} screen ${i + 1}`,
+    [detail],
+  );
+
+  /* Role, client and duration are the same kind of fact as a published metric,
+     so they share one card set rather than living in two different treatments. */
+  const facts = useMemo(() => {
+    if (!detail) return [];
+    return [
+      { label: 'Role', value: detail.role },
+      { label: 'Client', value: detail.client },
+      { label: 'Duration', value: detail.duration },
+      ...detail.metrics,
+    ];
+  }, [detail]);
+
+  const chapters = useMemo<Chapter[]>(() => {
+    const list: Chapter[] = [
+      { id: 'facts', label: 'Info' },
+      { id: 'challenge', label: 'Challenge' },
+      { id: 'approach', label: 'Approach' },
+    ];
+    if (screenshots.length > 0) list.push({ id: 'screens', label: 'Screens' });
+    list.push({ id: 'process', label: 'Process' }, { id: 'outcome', label: 'Outcome' });
+    return list;
+  }, [screenshots.length]);
+
+  /* Reset the viewer when navigating between projects. */
+  useEffect(() => setShotIndex(null), [slug]);
 
   if (!detail) {
     return (
       <>
         <section className="pd-not-found">
           <h1>Project not found</h1>
-          <button className="pd-not-found__btn" onClick={goHome} data-cursor>
+          <button className="pd-not-found__btn" onClick={goHome} data-cursor data-magnetic>
             Back to Home
           </button>
         </section>
@@ -197,77 +940,60 @@ export default function ProjectDetail() {
     );
   }
 
+  const position = SLUG_ORDER.indexOf(detail.slug);
+  const issue = String((position < 0 ? 0 : position) + 1).padStart(2, '0');
+
   return (
     <>
       <Helmet>
         <title>{detail.title} - Akash Khangare</title>
         <meta name="description" content={detail.heroDesc} />
       </Helmet>
-      <main className="pd">
-        <ProjectHero detail={detail} back={back} />
 
-        {detail.metrics.length > 0 && (
-          <MetricsSection metrics={detail.metrics} color={detail.color} />
+      <main className="pd" style={{ '--accent': detail.color } as React.CSSProperties}>
+        <div className="pd__grain" aria-hidden="true" />
+        <ChapterRail chapters={chapters} />
+
+        <ProjectHero detail={detail} back={back} index={issue} />
+
+        <FactSheet facts={facts} />
+
+        <NarrativeSection
+          id="challenge"
+          eyebrow="The Problem"
+          title="Challenge"
+          body={detail.challenge}
+          variant="challenge"
+          ordinal="01"
+        />
+
+        <NarrativeSection
+          id="approach"
+          eyebrow="The Solution"
+          title="Approach"
+          body={detail.approach}
+          variant="approach"
+          ordinal="02"
+        />
+
+        {screenshots.length > 0 && (
+          <GallerySection screenshots={screenshots} title={detail.title} onOpen={setShotIndex} />
         )}
 
-        <CaseStudySection eyebrow="The Problem" title="Challenge">
-          <p className="pd-section__text">{detail.challenge}</p>
-        </CaseStudySection>
+        <ProcessSection steps={detail.process} />
 
-        <CaseStudySection eyebrow="The Solution" title="Approach">
-          <p className="pd-section__text">{detail.approach}</p>
-        </CaseStudySection>
-
-        {detail.screenshots && detail.screenshots.length > 0 && (
-          <GallerySection screenshots={detail.screenshots} title={detail.title} />
-        )}
-
-        <section className="pd-process">
-          <div className="pd-process__inner">
-            <p className="section-eyebrow">
-              <span className="eyebrow-line" />
-              Design Process
-            </p>
-            <h2 className="pd-section__title">How we got there</h2>
-            <div className="pd-process__grid">
-              {detail.process.map((step, i) => (
-                <ProcessCard key={step.title} step={step} index={i} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <CaseStudySection eyebrow="The Impact" title="Outcome">
-          <p className="pd-section__text">{detail.outcome}</p>
-          <div className="pd-tools">
-            <span className="pd-tools__label">Tools Used</span>
-            <div className="pd-tools__list">
-              {detail.tools.map((t) => (
-                <span key={t} className="pd-tool">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </CaseStudySection>
+        <OutcomeSection outcome={detail.outcome} tools={detail.tools} />
       </main>
+
+      <Lightbox
+        images={screenshots}
+        index={shotIndex}
+        alt={shotAlt}
+        onClose={closeShot}
+        onNavigate={setShotIndex}
+      />
+
       <Footer />
     </>
-  );
-}
-
-function ProcessCard({ step, index }: { step: { title: string; desc: string }; index: number }) {
-  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
-
-  return (
-    <div
-      ref={ref}
-      className={`pd-process-card ${inView ? 'in-view' : ''}`}
-      style={{ '--delay': `${index * 0.12}s` } as React.CSSProperties}
-    >
-      <span className="pd-process-card__num">{String(index + 1).padStart(2, '0')}</span>
-      <h3 className="pd-process-card__title">{step.title}</h3>
-      <p className="pd-process-card__desc">{step.desc}</p>
-    </div>
   );
 }

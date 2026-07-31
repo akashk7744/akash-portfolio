@@ -2,6 +2,16 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 
+let instance: Lenis | null = null;
+
+/**
+ * The live Lenis instance, or null when smooth scrolling is off (reduced
+ * motion). Anchor navigation goes through this so a programmatic jump is
+ * animated by the same engine that drives the wheel, instead of fighting it -
+ * Lenis forces `scroll-behavior: auto`, so native smooth scrolling would snap.
+ */
+export const getLenis = () => instance;
+
 /**
  * Buttery inertial scrolling via Lenis. Disabled when the user prefers reduced
  * motion, in which case the browser's native scrolling is used instead.
@@ -17,6 +27,7 @@ export function useSmoothScroll() {
     });
 
     lenis.on('scroll', ScrollTrigger.update);
+    instance = lenis;
 
     let raf = 0;
     const loop = (time: number) => {
@@ -28,6 +39,7 @@ export function useSmoothScroll() {
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      instance = null;
     };
   }, []);
 }

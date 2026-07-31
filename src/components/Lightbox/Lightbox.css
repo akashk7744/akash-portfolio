@@ -1,0 +1,120 @@
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  cursor: none;
+}
+
+.lightbox__panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: min(1100px, 100%);
+  max-height: 100%;
+}
+
+.lightbox__img {
+  max-width: 100%;
+  max-height: calc(100vh - clamp(3rem, 10vw, 8rem));
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.85);
+}
+
+.lightbox__count {
+  position: absolute;
+  bottom: -2.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgba(245, 240, 232, 0.65);
+}
+
+.lightbox__count-rule {
+  width: 18px;
+  height: 1px;
+  background: rgba(245, 240, 232, 0.35);
+}
+
+.lightbox__btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--cream);
+  background: rgba(245, 240, 232, 0.08);
+  border: 1px solid rgba(245, 240, 232, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background 0.3s var(--ease-expo),
+    border-color 0.3s var(--ease-expo),
+    transform 0.3s var(--ease-back);
+  cursor: none;
+}
+
+.lightbox__btn:hover,
+.lightbox__btn:focus-visible {
+  background: var(--rust);
+  border-color: var(--rust);
+  transform: scale(1.08);
+}
+
+.lightbox__btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+.lightbox__btn--close {
+  top: -3.2rem;
+  right: 0;
+}
+.lightbox__btn--prev {
+  left: clamp(-3.75rem, -4vw, -1rem);
+  top: 50%;
+  margin-top: -22px;
+}
+.lightbox__btn--next {
+  right: clamp(-3.75rem, -4vw, -1rem);
+  top: 50%;
+  margin-top: -22px;
+}
+
+@media (max-width: 720px) {
+  .lightbox__btn--prev {
+    left: 0.25rem;
+  }
+  .lightbox__btn--next {
+    right: 0.25rem;
+  }
+  .lightbox__btn--close {
+    top: -3rem;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .lightbox__btn--close:hover,
+  .lightbox__btn--close:focus-visible {
+    transform: translateX(50%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__btn {
+    transition: none;
+  }
+}
