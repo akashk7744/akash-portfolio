@@ -43,6 +43,7 @@
 
 .projects-hero__back {
   display: inline-flex;
+  position: relative;
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-ui);
@@ -54,6 +55,18 @@
   margin-bottom: 3rem;
   transition: color 0.25s;
   cursor: none;
+}
+
+/* 61x18 - the smallest target on the site, and the one people reach for first
+   on a phone. Padded out to --tap in both directions without moving the label. */
+.projects-hero__back::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tap));
+  height: max(100%, var(--tap));
+  transform: translate(-50%, -50%);
 }
 
 .projects-hero__back:hover {

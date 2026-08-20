@@ -180,13 +180,40 @@
   margin-top: 2.5rem;
 }
 
+/* Wider spacing on touch so each dot's target can grow without the targets
+   of its neighbours overlapping and swallowing the wrong tap. */
+@media (pointer: coarse) {
+  .testimonials__nav {
+    gap: 1.5rem;
+  }
+}
+
 .testimonials__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: rgba(140, 130, 114, 0.4);
+  position: relative;
   transition: all 0.3s var(--ease-expo);
   cursor: none;
+}
+
+/* The visible dot stays 8px. Full --tap vertically, and horizontally only as
+   far as the gap allows, so adjacent dots never fight over a tap. */
+.testimonials__dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% + var(--dot-gap, 0.75rem));
+  height: var(--tap);
+  transform: translate(-50%, -50%);
+}
+
+@media (pointer: coarse) {
+  .testimonials__dot {
+    --dot-gap: 1.5rem;
+  }
 }
 
 .testimonials__dot.active {

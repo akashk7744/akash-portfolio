@@ -22,6 +22,12 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 
+  /* WCAG 2.5.5 target size. Controls that are deliberately small - carousel
+     dots, icon buttons, inline links - keep their exact visual size and grow an
+     invisible pseudo-element to this instead, so a finger has something to land
+     on without the design changing. */
+  --tap: 44px;
+
   /* Layout grid. Every content section resolves to the same content edge:
      capped sections use calc(--container + --gutter * 2) on the padded element,
      sections with their own background cap an inner wrapper instead so the
@@ -29,13 +35,16 @@
   --container: 1200px;
   --container-wide: 1400px;
   --gutter: 3rem;
-  --section-y: 8rem;
+  /* Fluid rather than one 5rem/8rem step at 768px, which put a 48px cliff
+     between a large phone and a small tablet and left every tablet - where the
+     step never fired - carrying full desktop spacing. Reaches the same 8rem on
+     a real desktop, so wide layouts are unchanged. */
+  --section-y: clamp(4rem, 9vw, 8rem);
 }
 
 @media (max-width: 768px) {
   :root {
     --gutter: 1.5rem;
-    --section-y: 5rem;
   }
 }
 

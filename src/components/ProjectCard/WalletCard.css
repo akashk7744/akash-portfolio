@@ -11,6 +11,13 @@
 .wallet-card {
   position: relative;
   display: block;
+  /* The copy below the seam is sized against the CARD from here. It used to be
+     sized against the viewport, which is the wrong basis whenever the two stop
+     tracking each other: at 768px the grid is one column and a 720px card got a
+     27px title, while at 1440px it is two columns and a smaller 578px card got
+     42px. Same stylesheet, opposite results. */
+  container-type: inline-size;
+  container-name: wcard;
   aspect-ratio: 3 / 2;
   text-decoration: none;
   color: inherit;
@@ -59,10 +66,20 @@
 
      Costs nothing - everything below the seam is behind the leather. */
   height: 62%;
+  /* The type inside is sized against THIS box rather than the viewport. A
+     ~400px card happens at a 920px viewport (two columns) just as much as at a
+     430px phone, and it is the card's width that decides whether the meta
+     stack clears the pocket. Safe to contain: the slip's inline size comes
+     from its own left/right offsets, never from its contents. */
+  container-type: inline-size;
+  container-name: wslip;
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(0.9rem, 3.5%, 1.6rem) clamp(1rem, 4%, 1.8rem);
+  /* The 0.9rem floor cost a whole line of band on a phone-width card. The
+     percentage takes over above ~410px of slip, so wider cards are unchanged. */
+  padding: clamp(0.5rem, 3.5%, 1.6rem) clamp(1rem, 4%, 1.8rem);
   border-radius: 16px;
   /* Gloss, in three layers over the dye.
 
@@ -129,7 +146,17 @@
 
 .wallet-card__cat {
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  /* Was a flat 0.78rem. The longest category runs to 23 characters and needs
+     ~327px on one line, but a phone-width card gives the text column ~138px -
+     so it wrapped to four lines, drove the stack past the pocket's mouth
+     (~54% of the card) and buried the tag and year lines behind the leather.
+     Scaling with the card keeps the stack inside the band; the cap means any
+     card wide enough to have been fine is untouched. Letter-spacing is in em,
+     so it tightens proportionally on its own. */
+  font-size: clamp(0.58rem, 2.9cqw, 0.78rem);
+  /* A wrapped category is two line boxes in a band measured in single-digit
+     pixels; the default "normal" leading is most of a line taller. */
+  line-height: 1.08;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -340,7 +367,12 @@
    text past the seam on the sides. */
 .wallet-card__title {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  /* Was clamp(1.7rem, 3.4vw, 2.6rem). The copy is bottom-anchored and grows
+     upward, so an oversized title walks the whole stack up through the stitch:
+     the 1.7rem floor on a 296px-wide card put the title's top at 37% of the
+     card, well above the ~54% seam, and it collided with the slip. Sized
+     against the card, the ratio holds at every card width. */
+  font-size: clamp(1.05rem, 7.2cqw, 2.6rem);
   line-height: 1.05;
   letter-spacing: 0.01em;
   color: #fff;
@@ -356,7 +388,9 @@
 /* Two lines only - the pocket is a fixed share of the card, so a third would
    push the arrow past the leather's bottom edge at the widest title size. */
 .wallet-card__desc {
-  font-size: 0.84rem;
+  /* Rides the card too - it is two of the four lines in that upward-growing
+     stack, so a fixed size undoes half of the title fix on a small card. */
+  font-size: clamp(0.72rem, 2.9cqw, 0.9rem);
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.82);
   display: -webkit-box;
@@ -394,25 +428,98 @@
   background: rgba(255, 255, 255, 0.24);
 }
 
-/* The tightest case in the whole layout. The grid holds two columns down to
-   900px, so the card is at its smallest just above that - but the label, the
-   description and the arrow are all fixed sizes, while the pocket is a share of
-   the card. The stack stops shrinking with its container and grows through the
-   bottom stitching. Dropping the description to a line and shrinking the arrow
-   buys back more than the difference. */
-@media (min-width: 901px) and (max-width: 1150px) {
+/* ── Narrow cards ─────────────────────────────────────────────────────────
+   Everything readable sits in the band above the pocket's mouth, which dips to
+   ~54% of the card. The longest category runs to 23 characters and needs about
+   327px on one line; a phone-width card gives the text column ~138px, so it
+   wrapped to four lines, pushed the tag and year lines under the leather and
+   swallowed them.
+
+   Keyed to the SLIP's width rather than the viewport's, because the same ~400px
+   card turns up at a 920px viewport (two columns) as at a 430px phone - a media
+   query would fix one and miss the other.
+
+   These live at the end of the file on purpose: each rule here has the same
+   specificity as the base rule it overrides, so it only wins by coming later.
+   Written next to their base rules, two of these silently did nothing.
+   ───────────────────────────────────────────────────────────────────────── */
+@container wslip (max-width: 380px) {
+  .wallet-card__slip-row {
+    gap: 0.75rem;
+  }
+  .wallet-card__meta {
+    gap: 0.15rem;
+  }
+  .wallet-card__tags,
+  .wallet-card__year {
+    font-size: clamp(0.54rem, 2.6cqw, 0.72rem);
+  }
+}
+
+@container wslip (max-width: 300px) {
+  .wallet-card__cat {
+    font-size: clamp(0.46rem, 3.2cqw, 0.78rem);
+  }
+  /* "UI/UX · iOS & Android" is the longest tag line and it was wrapping here
+     too, which put a fifth line in a stack the band has room for three of.
+     Most of its width is tracking, so that comes off first. */
+  .wallet-card__tags {
+    font-size: clamp(0.5rem, 2.5cqw, 0.72rem);
+    letter-spacing: 0.04em;
+  }
+  .wallet-card__meta {
+    gap: 0;
+  }
+  /* The wordmark's 96px floor took 45% of a 213px row on its own, which forced
+     "Web Platform" onto its own line however small the type got. 72px still
+     clears the seam. */
+  .wallet-card__mark {
+    width: clamp(44px, 24%, 96px);
+  }
+  .wallet-card__mark--web {
+    width: clamp(72px, 32%, 152px);
+  }
+}
+
+/* ── Small cards: the copy below the seam ─────────────────────────────────
+   The copy is bottom-anchored and grows upward, so the stack's height decides
+   how close the title gets to the stitch. The arrow, the paddings and the
+   description's leading were all fixed while the pocket is a share of the card,
+   so on a small card the stack stopped shrinking with its container and climbed
+   through the seam - the title's top reached 37% of the card against a stitch
+   at ~54%.
+
+   This replaces a @media (min-width: 901px) and (max-width: 1150px) band that
+   diagnosed the same thing but could only reach the two-column case. Keyed to
+   the card, one rule covers both that band and every phone, where the card is
+   smaller still.
+   ───────────────────────────────────────────────────────────────────────── */
+@container wcard (max-width: 560px) {
+  .wallet-card__body {
+    padding: clamp(0.8rem, 4.5%, 2.2rem);
+  }
+  .wallet-card__icon {
+    width: 32px;
+    height: 32px;
+  }
+  .wallet-card__desc {
+    line-height: 1.45;
+    margin-bottom: clamp(0.35rem, 2%, 0.9rem);
+  }
+}
+
+@container wcard (max-width: 450px) {
+  /* Down here two lines of description cost ~18px of a 197px-tall card, which
+     is the whole remaining budget. One line plus the ellipsis keeps the teaser
+     readable; the full text is on the project page either way. */
   .wallet-card__desc {
     -webkit-line-clamp: 1;
   }
   .wallet-card__icon {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
   }
-}
-
-@media (max-width: 600px) {
-  .wallet-card__icon {
-    width: 36px;
-    height: 36px;
+  .wallet-card__title {
+    margin-bottom: 0.2rem;
   }
 }

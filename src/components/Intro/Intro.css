@@ -25,6 +25,10 @@ html.intro-open body {
 .intro__inner {
   text-align: center;
   padding: 0 var(--gutter);
+  /* A grid item defaults to min-width:auto, so this box could never shrink
+     below the widest word in the name and simply overhung the screen. */
+  min-width: 0;
+  max-width: 100%;
   transition:
     opacity 0.45s ease,
     transform 0.6s var(--ease-expo);
@@ -49,7 +53,11 @@ html.intro-open body {
 
 .intro__name {
   font-family: var(--font-ui);
-  font-size: clamp(2.6rem, 8.5vw, 5.4rem);
+  /* The 2.6rem floor outran 8.5vw below ~490px, so on a phone the name stopped
+     scaling and "Khangare." - 329px of unbreakable word at that size - ran off
+     the right edge of a 344px screen. Dropping the floor lets the vw term keep
+     working; above ~490px it was never in play, so nothing wider changes. */
+  font-size: clamp(1.5rem, 8.5vw, 5.4rem);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.03em;

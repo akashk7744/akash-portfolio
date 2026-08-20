@@ -355,9 +355,19 @@
   gap: 0.5rem;
 }
 
+/* On touch the bar can appear above the 900px burger breakpoint (landscape
+   phones). A little more room lets each icon take a full --tap without
+   overlapping its neighbour's target. */
+@media (pointer: coarse) {
+  .nav__socials {
+    gap: 0.85rem;
+  }
+}
+
 .nav__social {
   width: 32px;
   height: 32px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -370,6 +380,27 @@
     background 0.3s var(--ease-expo),
     transform 0.3s var(--ease-expo);
   cursor: none;
+}
+
+/* 32px circle, --tap hit area - the visible ring is unchanged. Width grows
+   only into the 0.5rem gap: a full --tap on each would make neighbouring
+   targets overlap and hand taps near the seam to the wrong icon. */
+.nav__social::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% + 0.5rem);
+  height: max(100%, var(--tap));
+  transform: translate(-50%, -50%);
+}
+
+/* Must come after the rule above, not before it: same specificity, so source
+   order is what decides. Pairs with the wider .nav__socials gap on touch. */
+@media (pointer: coarse) {
+  .nav__social::after {
+    width: calc(100% + 0.85rem);
+  }
 }
 
 .nav__social:hover {
@@ -416,6 +447,19 @@
   width: 100%;
 }
 
+/* Cap text is ~16px tall, fine for a mouse but not for the landscape phones
+   that land above the 900px burger breakpoint. Vertical-only, so the row keeps
+   its spacing and neighbouring links never overlap each other's targets. */
+.nav__link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: max(100%, var(--tap));
+  transform: translateY(-50%);
+}
+
 .nav__cta {
   font-family: var(--font-ui);
   font-size: 0.75rem;
@@ -444,7 +488,20 @@
   flex-direction: column;
   gap: 5px;
   padding: 4px;
+  position: relative;
   cursor: none;
+}
+
+/* The two bars only add up to 32x23. Grow what a finger can hit to --tap
+   without moving the icon or changing the pill's height. */
+.nav__burger::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tap));
+  height: max(100%, var(--tap));
+  transform: translate(-50%, -50%);
 }
 
 .nav__burger span {
@@ -475,7 +532,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2rem;
+  /* `safe` only matters once the list outgrows the screen: plain centring
+     overflows equally in both directions, and the half above the scroll origin
+     is unreachable no matter how hard you scroll. Browsers without it keep the
+     plain `center` above. */
+  justify-content: safe center;
+  gap: clamp(0.75rem, 3vh, 2rem);
+  /* A landscape phone is ~390px tall - six display-size links plus the socials
+     do not fit, and used to be silently cut off at both ends. Scroll instead of
+     stranding them, and keep the top clear of the floating pill. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(4.5rem, 12vh, 6rem) var(--gutter) clamp(1.5rem, 5vh, 3rem);
   transform: translateX(100%);
   transition: transform 0.5s var(--ease-expo);
   z-index: 99;
@@ -487,7 +556,13 @@
 
 .nav__mobile-link {
   font-family: var(--font-display);
-  font-size: 3rem;
+  /* Scales off the viewport HEIGHT, because height is what runs out here.
+     A normal portrait phone (~667px) still resolves to ~3rem, so the menu
+     looks exactly as it did; only short and landscape screens shrink. */
+  font-size: clamp(1.5rem, 7vh, 3rem);
+  line-height: 1.1;
+  /* padding, not a bigger font, is what makes these comfortable to tap */
+  padding: 0.35rem 1rem;
   color: var(--cream);
   letter-spacing: 0.05em;
   transition: color 0.2s;
@@ -506,7 +581,9 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: clamp(0.5rem, 2vh, 1rem);
+  /* the panel scrolls now; keep this row from being squeezed by the links */
+  flex-shrink: 0;
 }
 
 .nav__social--mobile {

@@ -184,6 +184,13 @@
 .footer__bar {
   position: relative;
   z-index: 1;
+  /* The ink ground runs edge to edge, so per the layout note in index.css the
+     cap belongs on these wrappers rather than on .footer. Without it the
+     footer's copy stayed at the gutter while every capped section above it
+     walked inward - 632px apart at 2560. */
+  max-width: var(--container);
+  margin-inline: auto;
+  width: 100%;
 }
 
 .footer__inner {

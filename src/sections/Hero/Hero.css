@@ -8,6 +8,21 @@
   background: var(--cream);
 }
 
+/* The badge only mounts at 1280px and up. Below that the right-hand column it
+   would occupy is simply empty, so pinning the hero to the full viewport left a
+   band of nothing under the stats - measured 230px on an iPhone XR, 292px on a
+   16 Pro Max, 599px on a Surface Pro. Sizing to content closes it and lets the
+   next section show at the fold, which reads as an invitation to scroll rather
+   than as a page that ran out. */
+@media (max-width: 1279px) {
+  .hero {
+    min-height: auto;
+  }
+  .hero__content {
+    padding-bottom: clamp(3rem, 8vh, 5rem);
+  }
+}
+
 /* Dot lattice that tightens and strengthens on scroll - the CSS answer to the
    reference's intensity / gap uniforms. */
 .hero__grid {
@@ -44,6 +59,14 @@
   position: absolute;
   inset: 0;
   z-index: 2;
+  /* The badge anchors a fixed inset from the canvas's right edge, so on a
+     full-bleed canvas it drifts into the far corner as the screen grows -
+     700px of dead space from the copy at 2560. Capping the canvas keeps it
+     beside the content. Wider than the text container so there is still room
+     to fling it around, and wider than most desktops, so nothing below
+     ~1496px changes at all. */
+  max-width: calc(var(--container-wide) + var(--gutter) * 2);
+  margin-inline: auto;
 }
 
 .hero__content {
@@ -51,11 +74,24 @@
   z-index: 2;
   padding: clamp(6rem, 12vh, 10rem) clamp(1.5rem, 4vw, 3rem) 3rem;
   max-width: 900px;
+  /* Every other section centres a --container column, so past 1296px their
+     content edge walks inward while the hero's stayed pinned to the gutter -
+     120 vs 48 at 1440, 680 vs 48 at 2560. Offsetting by the same amount they
+     centre by puts the headline back on the shared edge. max() means this is
+     exactly 0 below the cap, so narrower screens are untouched. */
+  margin-inline-start: max(0px, calc((100% - var(--container) - var(--gutter) * 2) / 2));
 }
 
 .hero__eyebrow {
   display: flex;
   align-items: center;
+  /* The two phrases are bare text nodes, so each becomes an anonymous flex
+     item - and below 540px they were breaking mid-phrase ("UI / UX" above
+     "DESIGNER"). nowrap is inherited by those anonymous items so each phrase
+     stays whole, and wrap lets them fall to a second line intact instead.
+     Above 540px it already fit on one line, so nothing there changes. */
+  flex-wrap: wrap;
+  white-space: nowrap;
   gap: 1rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
@@ -81,6 +117,19 @@
   height: 5px;
   background: var(--rust);
   border-radius: 50%;
+}
+
+/* The rule and the three 1rem gaps cost ~88px - more than the margin by which
+   the row missed fitting. Trimming both puts the whole eyebrow back on one line
+   down to ~400px, and on the narrowest phones it wraps as two whole phrases
+   rather than four fragments. */
+@media (max-width: 539px) {
+  .hero__eyebrow {
+    gap: 0.55rem;
+  }
+  .hero__eyebrow-line {
+    width: 24px;
+  }
 }
 
 .hero__title {

@@ -1156,7 +1156,8 @@
 
 .pd-rail ul {
   display: grid;
-  gap: 0.85rem;
+  /* the gap now lives inside .pd-rail__item's padding, as hit area */
+  gap: 0;
   list-style: none;
 }
 
@@ -1165,7 +1166,10 @@
   flex-direction: row-reverse;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.15rem;
+  /* Absorbs the 0.85rem gap this replaces PLUS the 0.15rem it already had, so
+     the pitch between dots stays exactly 30.8px while each target grows from
+     17px to the full pitch - contiguous, with no dead zone between items. */
+  padding: 0.575rem 0.15rem;
   cursor: none;
 }
 

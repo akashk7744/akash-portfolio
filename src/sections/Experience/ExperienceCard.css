@@ -161,6 +161,10 @@
 
 .exp-card__company-link {
   color: inherit;
+  /* Inline link inside a heading, ~31px tall. Padding (not a pseudo-element,
+     which misbehaves against a fragmented inline box) grows the hit box; it
+     does not affect line-height, so the heading wraps exactly as before. */
+  padding-block: 0.4rem;
   cursor: none;
   transition: color 0.25s var(--ease-expo);
 }
