@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+/* Typography is requested from index.html with a preconnect ahead of it.
+   An @import here would only be discovered after this stylesheet had already
+   downloaded and parsed, putting three serial round trips in front of the
+   first paint. */
 
 :root {
   --cream: #f5f0e8;
@@ -62,16 +65,6 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
-}
-
-/* Magnetic elements ease as they follow / release the cursor */
-[data-magnetic] {
-  transition: transform 0.3s var(--ease-expo);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-magnetic] {
-    transform: none !important;
-  }
 }
 
 body {

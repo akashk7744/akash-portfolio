@@ -8,34 +8,6 @@
   background: var(--cream);
 }
 
-/* Both halves of the topology are drawn in one canvas; the mask is what makes
-   them read as a mirrored pair, holding the middle of the viewport clear so the
-   headline never competes with the wireframe. */
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  mask-image: linear-gradient(
-    to bottom,
-    black 0%,
-    black 22%,
-    transparent 48%,
-    transparent 52%,
-    black 78%,
-    black 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    black 0%,
-    black 22%,
-    transparent 48%,
-    transparent 52%,
-    black 78%,
-    black 100%
-  );
-}
-
 /* Dot lattice that tightens and strengthens on scroll - the CSS answer to the
    reference's intensity / gap uniforms. */
 .hero__grid {

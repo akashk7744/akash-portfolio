@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import ScrollTrigger from 'gsap/ScrollTrigger';
 
 let instance: Lenis | null = null;
 
@@ -15,6 +14,13 @@ export const getLenis = () => instance;
 /**
  * Buttery inertial scrolling via Lenis. Disabled when the user prefers reduced
  * motion, in which case the browser's native scrolling is used instead.
+ *
+ * Note: this used to pump `ScrollTrigger.update` on every Lenis tick, which
+ * pulled all of GSAP into the entry bundle. Nothing in the app registers a
+ * ScrollTrigger - every scroll effect here is IntersectionObserver, Framer or a
+ * hand-rolled rAF - so the sync was driving nothing. If a GSAP ScrollTrigger is
+ * ever added, re-add `lenis.on('scroll', ScrollTrigger.update)` or it will read
+ * stale positions while Lenis is smoothing.
  */
 export function useSmoothScroll() {
   useEffect(() => {
@@ -26,7 +32,6 @@ export function useSmoothScroll() {
       touchMultiplier: 1.5,
     });
 
-    lenis.on('scroll', ScrollTrigger.update);
     instance = lenis;
 
     let raf = 0;

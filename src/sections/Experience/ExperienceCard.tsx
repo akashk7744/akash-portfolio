@@ -30,7 +30,13 @@ export const ExperienceCard = memo(function ExperienceCard({
         <div className="exp-card__top">
           <div className="exp-card__heading">
             {exp.logo && (
-              <img src={exp.logo} alt={`${exp.company} logo`} className="exp-card__logo" />
+              <img
+                src={exp.logo}
+                alt={`${exp.company} logo`}
+                className="exp-card__logo"
+                loading="lazy"
+                decoding="async"
+              />
             )}
             <div>
               <h3 className="exp-card__company">

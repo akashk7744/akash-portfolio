@@ -39,6 +39,10 @@ const BLANK_PIXEL =
 /* The model's front face is UV-mapped to the left half of the texture atlas and
    the back face to the right half (measured from card.glb), so each custom
    image is composited into its own half. */
+/* Idle drift, as accelerations in world units - kept a small fraction of the
+   simulation's gravity so the badge sways rather than flails. */
+const DRIFT = { x: 3.2, y: 1.4, z: 2.4, twist: 0.35 };
+
 const FRONT_UV_RECT = { x: 0, y: 0, w: 0.5, h: 0.755 };
 const BACK_UV_RECT = { x: 0.5, y: 0, w: 0.5, h: 0.757 };
 
@@ -59,6 +63,45 @@ export interface LanyardProps {
   lanyardImage?: string | null;
   /** Band width (meshline lineWidth) - widen it to give a band image more room. */
   lanyardWidth?: number;
+}
+
+/* The intro curtain covers the hero for the first seconds of every visit, and it
+   locks `overflow` on <html> while it does. Simulating behind it means the badge
+   has already settled by the time the curtain lifts - and the scrollbar coming
+   back at that exact moment resizes the canvas, which used to teleport every
+   body back to its spawn row and drop the card a second time. So hold the
+   simulation until the curtain is gone and the tab is actually being looked at:
+   the drop then plays once, on screen, whenever the URL is opened or reloaded. */
+function useSimulationStart() {
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    if (started) return;
+    /* The class and the panel are dropped in the same commit, so checking both
+       costs nothing and rules out the brief re-add the curtain does between its
+       own phases. */
+    const ready = () =>
+      !document.documentElement.classList.contains('intro-open') &&
+      !document.querySelector('.intro') &&
+      document.visibilityState === 'visible';
+    if (ready()) {
+      setStarted(true);
+      return;
+    }
+    const check = () => {
+      if (ready()) setStarted(true);
+    };
+    // the curtain announces itself by dropping the class off <html>
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [started]);
+
+  return started;
 }
 
 export default function Lanyard({
@@ -82,6 +125,8 @@ export default function Lanyard({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const started = useSimulationStart();
+
   return (
     <div className="lanyard-wrapper">
       <Canvas
@@ -91,7 +136,7 @@ export default function Lanyard({
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
       >
         <ambientLight intensity={Math.PI} />
-        <Physics gravity={gravity} timeStep={isMobile ? 1 / 30 : 1 / 60}>
+        <Physics gravity={gravity} timeStep={isMobile ? 1 / 30 : 1 / 60} paused={!started}>
           <Band
             isMobile={isMobile}
             frontImage={frontImage}
@@ -99,6 +144,7 @@ export default function Lanyard({
             imageFit={imageFit}
             lanyardImage={lanyardImage}
             lanyardWidth={lanyardWidth}
+            paused={!started}
           />
         </Physics>
         <Environment blur={0.75}>
@@ -151,6 +197,8 @@ interface BandProps {
   imageFit?: 'cover' | 'contain';
   lanyardImage?: string | null;
   lanyardWidth?: number;
+  /** Physics is held until the page is visible; the drift has to wait with it. */
+  paused?: boolean;
 }
 
 function Band({
@@ -162,6 +210,7 @@ function Band({
   imageFit = 'cover',
   lanyardImage = null,
   lanyardWidth = 1,
+  paused = false,
 }: BandProps) {
   // The joint hooks want non-nullable refs, but the bodies only exist after the
   // first commit - hence `null!` plus the guard inside useFrame.
@@ -172,12 +221,14 @@ function Band({
   const j3 = useRef<RapierRigidBody>(null!);
   const card = useRef<RapierRigidBody>(null!);
 
-  const { vec, ang, rot, dir } = useMemo(
+  const { vec, ang, rot, dir, drift, torque } = useMemo(
     () => ({
       vec: new THREE.Vector3(),
       ang: new THREE.Vector3(),
       rot: new THREE.Vector3(),
       dir: new THREE.Vector3(),
+      drift: new THREE.Vector3(),
+      torque: new THREE.Vector3(),
     }),
     [],
   );
@@ -199,6 +250,14 @@ function Band({
   const anchorX =
     viewport.width / 2 -
     Math.min(280, Math.max(200, size.width * 0.18)) * (viewport.width / size.width);
+  /* anchorX moves on every canvas resize - including the one the returning
+     scrollbar fires the instant the intro curtain lifts - and rapier re-reads a
+     body's transform whenever its position prop changes, which teleports the
+     whole chain back to the spawn row and drops the card all over again. So the
+     props are pinned to the first measurement, and the live value is chased in
+     useFrame by nudging the fixed anchor alone: the joints drag the card across
+     instead of snapping it back to the top. */
+  const [spawnX] = useState(anchorX);
 
   const { nodes, materials } = useGLTF(CARD_GLB) as unknown as {
     nodes: Record<string, THREE.Mesh>;
@@ -295,6 +354,38 @@ function Band({
       });
     }
     if (fixed.current && j1.current && j2.current && j3.current && card.current && band.current) {
+      const anchor = fixed.current.translation();
+      if (Math.abs(anchor.x - anchorX) > 0.001) {
+        fixed.current.setTranslation({ x: anchorX, y: anchor.y, z: anchor.z }, true);
+      }
+
+      /* Left alone the badge damps out within a few seconds and hangs dead
+         still, which reads as a frozen image rather than a card on a lanyard.
+         Two slow sines per axis keep it moving; their periods are deliberately
+         non-harmonic, so they never line back up and the float never repeats a
+         cycle you can catch. All six sit well under the pendulum's own ~3 rad/s,
+         so raising them speeds the drift up without winding it toward resonance. Impulses are scaled by the body's own mass, so
+         they read as an acceleration and retuning the collider can't change the
+         feel, and by dt, so the motion is the same at 30fps as at 144.
+         A drag is the visitor's motion rather than ours, and paused physics
+         would bank every impulse and fire them the moment it resumes - both
+         sit this out. */
+      if (!dragged && !paused) {
+        const t = state.clock.elapsedTime;
+        // a backgrounded tab hands back one enormous delta; don't launch the card
+        const step = Math.min(delta, 0.1) * card.current.mass();
+        drift
+          .set(
+            DRIFT.x * (Math.sin(t * 0.74) * 0.7 + Math.sin(t * 0.31 + 1.7) * 0.3),
+            DRIFT.y * Math.sin(t * 0.98 + 0.2),
+            DRIFT.z * (Math.sin(t * 0.55 + 0.6) * 0.7 + Math.sin(t * 0.23 + 2.4) * 0.3),
+          )
+          .multiplyScalar(step);
+        card.current.applyImpulse(drift, true);
+        // a lazy twist on top, so the card turns in the light instead of only swinging
+        torque.set(0, DRIFT.twist * step * Math.sin(t * 0.39 + 1.1), 0);
+        card.current.applyTorqueImpulse(torque, true);
+      }
       [j1, j2].forEach((ref) => {
         const body = ref.current;
         if (!body) return;
@@ -332,18 +423,18 @@ function Band({
           rapier only re-reads a body's transform when its own position prop
           changes, so a moving parent would leave the colliders behind. */}
       <group>
-        <RigidBody position={[anchorX, 4, 0]} ref={fixed} {...segmentProps} type="fixed" />
-        <RigidBody position={[anchorX + 0.5, 4, 0]} ref={j1} {...segmentProps}>
+        <RigidBody position={[spawnX, 4, 0]} ref={fixed} {...segmentProps} type="fixed" />
+        <RigidBody position={[spawnX + 0.5, 4, 0]} ref={j1} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[anchorX + 1, 4, 0]} ref={j2} {...segmentProps}>
+        <RigidBody position={[spawnX + 1, 4, 0]} ref={j2} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[anchorX + 1.5, 4, 0]} ref={j3} {...segmentProps}>
+        <RigidBody position={[spawnX + 1.5, 4, 0]} ref={j3} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
         <RigidBody
-          position={[anchorX + 2, 4, 0]}
+          position={[spawnX + 2, 4, 0]}
           ref={card}
           {...segmentProps}
           type={dragged ? 'kinematicPosition' : 'dynamic'}

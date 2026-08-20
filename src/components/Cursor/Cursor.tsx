@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './Cursor.css';
 
 interface Ping {
@@ -7,76 +7,74 @@ interface Ping {
   y: number;
 }
 
+const HOVERABLE = 'a, button, [data-cursor]';
+
 export default function Cursor() {
   const penRef = useRef<HTMLDivElement>(null);
   const pingId = useRef(0);
   const [pings, setPings] = useState<Ping[]>([]);
 
-  const attachHoverListeners = useCallback(() => {
-    const pen = penRef.current;
-    if (!pen) return;
-
-    const enter = () => pen.classList.add('hovering');
-    const leave = () => pen.classList.remove('hovering');
-
-    const interactiveEls = document.querySelectorAll('a, button, [data-cursor]');
-    interactiveEls.forEach((el) => {
-      el.addEventListener('mouseenter', enter);
-      el.addEventListener('mouseleave', leave);
-    });
-
-    return () => {
-      interactiveEls.forEach((el) => {
-        el.removeEventListener('mouseenter', enter);
-        el.removeEventListener('mouseleave', leave);
-      });
-    };
-  }, []);
-
   useEffect(() => {
     const pen = penRef.current;
     if (!pen) return;
 
+    /* Pointer events arrive far more often than the screen refreshes - a
+       125Hz+ mouse meant a style write per event. Coordinates are recorded on
+       the event and flushed once per frame instead, so the nib still tracks
+       the pointer exactly but the compositor sees one write per frame. */
+    const at = { x: 0, y: 0 };
+    let raf = 0;
+    const flush = () => {
+      raf = 0;
+      pen.style.transform = `translate(${at.x}px, ${at.y}px)`;
+    };
+
     const move = (e: MouseEvent) => {
-      pen.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      pen.dataset.x = String(e.clientX);
-      pen.dataset.y = String(e.clientY);
+      at.x = e.clientX;
+      at.y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(flush);
     };
 
     const down = () => {
       pen.classList.add('clicking');
       // Ping ripple at the arrow tip where it presses down.
-      const x = Number(pen.dataset.x ?? 0);
-      const y = Number(pen.dataset.y ?? 0);
       const id = pingId.current++;
-      setPings((prev) => [...prev, { id, x, y }]);
+      setPings((prev) => [...prev, { id, x: at.x, y: at.y }]);
     };
     const up = () => pen.classList.remove('clicking');
 
-    window.addEventListener('mousemove', move);
+    /* One delegated pair rather than two listeners on every link and button.
+       The previous version re-queried the whole document and re-bound every
+       match through a MutationObserver on <body> - which every Framer reveal,
+       route change and ping span retriggered, hundreds of listeners at a time,
+       mid-animation. mouseover/mouseout bubble, so one handler each also covers
+       elements that mount later, without any observer. */
+    const over = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      pen.classList.toggle('hovering', Boolean(target?.closest?.(HOVERABLE)));
+    };
+    const out = (e: MouseEvent) => {
+      // relatedTarget is only null when the pointer leaves the document
+      if (!e.relatedTarget) pen.classList.remove('hovering');
+    };
+
+    window.addEventListener('mousemove', move, { passive: true });
     window.addEventListener('mousedown', down);
     window.addEventListener('mouseup', up);
-
-    const cleanupHover = attachHoverListeners();
-
-    // Re-attach hover listeners when DOM changes (e.g. route change)
-    const observer = new MutationObserver(() => {
-      cleanupHover?.();
-      attachHoverListeners();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('mouseover', over, { passive: true });
+    document.addEventListener('mouseout', out, { passive: true });
 
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', move);
       window.removeEventListener('mousedown', down);
       window.removeEventListener('mouseup', up);
-      cleanupHover?.();
-      observer.disconnect();
+      document.removeEventListener('mouseover', over);
+      document.removeEventListener('mouseout', out);
     };
-  }, [attachHoverListeners]);
+  }, []);
 
-  const removePing = (id: number) =>
-    setPings((prev) => prev.filter((p) => p.id !== id));
+  const removePing = (id: number) => setPings((prev) => prev.filter((p) => p.id !== id));
 
   return (
     <>

@@ -33,7 +33,7 @@ export default function Work() {
       </div>
 
       <div className="work__more">
-        <Link to="/projects" className="work__more-btn" data-cursor data-magnetic>
+        <Link to="/projects" className="work__more-btn" data-cursor>
           See All Projects
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path

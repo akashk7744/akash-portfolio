@@ -36,6 +36,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { PROJECT_DETAILS } from '@/data/projectDetails';
+import { PROJECTS } from '@/data/projects';
 import { useCardOrigin, type CardReturn } from '@/hooks/useCardReturn';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { getLenis } from '@/hooks/useSmoothScroll';
@@ -76,17 +77,24 @@ function MaskWords({
   stagger?: number;
 }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  /* The observer watches the unclipped wrapper, never the words themselves.
+     Each word parks a full line below its own overflow-hidden box, and an
+     IntersectionObserver clips against that ancestor - so a whileInView bound
+     to the word sees a ratio of zero, waits forever, and the headline simply
+     never arrives. */
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+
   if (reduce) return <span className={className}>{text}</span>;
 
   return (
-    <span className={className} aria-label={text}>
+    <span ref={ref} className={className} aria-label={text}>
       {text.split(' ').map((word, i) => (
         <span className="pd-word" key={`${word}-${i}`} aria-hidden="true">
           <motion.span
             className="pd-word__inner"
             initial={{ y: '115%' }}
-            whileInView={{ y: '0%' }}
-            viewport={{ once: true, amount: 0.3 }}
+            animate={inView ? { y: '0%' } : { y: '115%' }}
             transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
           >
             {word}
@@ -319,28 +327,38 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
       <div className="pd-hero__light" aria-hidden="true" />
       <div className="pd-hero__grid" aria-hidden="true" />
 
-      <motion.div
-        className="pd-hero__copy"
-        style={reduce ? undefined : { y: copyY, opacity: fade }}
-      >
+      {/* The way out is nav, not copy - it holds its own row above both columns
+          so the mark and the project name can sit one directly under the other. */}
+      <motion.div className="pd-hero__nav" style={reduce ? undefined : { y: copyY, opacity: fade }}>
         <motion.div
           initial={reduce ? undefined : { opacity: 0, x: -14 }}
           animate={reduce ? undefined : { opacity: 1, x: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
         >
-          <Link to={back.to} state={back.state} className="pd-back" data-cursor data-magnetic>
+          <Link to={back.to} state={back.state} className="pd-back" data-cursor>
             <span className="pd-back__icon" aria-hidden="true">
               <ArrowLeft size={14} strokeWidth={2} />
             </span>
             {back.label}
           </Link>
         </motion.div>
+      </motion.div>
+
+      <motion.div
+        className="pd-hero__copy"
+        style={reduce ? undefined : { y: copyY, opacity: fade }}
+      >
+        {/* The name comes first - it is what the visitor clicked through for.
+            The issue number, category and year read as a caption beneath it. */}
+        <h1 className="pd-hero__title">
+          <MaskWords text={detail.title} delay={0.12} />
+        </h1>
 
         <motion.div
           className="pd-hero__meta"
           initial={reduce ? undefined : { opacity: 0, y: 12 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.3 }}
         >
           <span className="pd-hero__index">{index}</span>
           <span className="pd-hero__cat">{detail.category}</span>
@@ -348,26 +366,20 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
           <span className="pd-hero__year">{detail.year}</span>
         </motion.div>
 
-        <h1 className="pd-hero__title">
-          <MaskWords text={detail.title} delay={0.12} />
-        </h1>
-
         <motion.p
           className="pd-hero__desc"
           initial={reduce ? undefined : { opacity: 0, y: 20 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.34 }}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.38 }}
         >
           {detail.heroDesc}
         </motion.p>
 
-        {/* The magnetic pull writes to element.style.transform, so it gets its
-            own node - framer owns the transform on the wrapper. */}
         {detail.link && (
           <motion.div
             initial={reduce ? undefined : { opacity: 0, y: 20 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.44 }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.48 }}
           >
             <a
               className="pd-cta"
@@ -375,7 +387,6 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
               target="_blank"
               rel="noopener noreferrer"
               data-cursor
-              data-magnetic
             >
               <span className="pd-cta__fill" aria-hidden="true" />
               <span className="pd-cta__label">{detail.linkLabel ?? 'View Live'}</span>
@@ -400,7 +411,15 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
         >
           <span className="pd-hero__halo" aria-hidden="true" />
           <div className={`pd-hero__tile pd-hero__tile--${detail.imageType}`}>
-            <img src={detail.image} alt={`${detail.title} logo`} />
+            {/* The mark is the detail page LCP candidate - it sits at the top of the
+                hero, so it is fetched eagerly and at high priority rather than
+                queued behind the gallery. */}
+            <img
+              src={detail.image}
+              alt={`${detail.title} logo`}
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
           <span className="pd-hero__plinth" aria-hidden="true" />
         </motion.div>
@@ -415,7 +434,7 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   Fact sheet - role, client, duration and every published statistic
+   Fact sheet - role, duration and every published statistic
    ──────────────────────────────────────────────────────────────────────────── */
 
 const FACT_GLYPHS: { test: RegExp; icon: ReactNode }[] = [
@@ -464,9 +483,9 @@ function CountUp({ target, decimals }: { target: number; decimals: number }) {
       onUpdate: (v) => {
         const node = ref.current?.firstChild;
         /* Writing nodeValue rather than textContent matters: textContent
-           replaces the text node, and the app-wide magnetic hook watches
-           document.body for childList mutations - it would re-bind every
-           magnetic element on every frame of the count. */
+           replaces the text node, and the cursor watches document.body for
+           childList mutations - it would re-scan every hoverable on every
+           frame of the count. */
         if (node) node.nodeValue = v.toFixed(decimals);
       },
     });
@@ -881,8 +900,13 @@ function useBackTarget(): BackTarget {
   return { to: '/', label: 'Back to Home' };
 }
 
-/** Editorial issue number - the project's position in the catalogue. */
-const SLUG_ORDER = Object.keys(PROJECT_DETAILS);
+/**
+ * Editorial issue number - the project's position in the catalogue. The grid
+ * owns that running order and every card already wears its id, so the hero
+ * reads the same value rather than re-deriving one from the key order of
+ * PROJECT_DETAILS, which differs.
+ */
+const ISSUE_BY_SLUG = new Map(PROJECTS.map((p) => [p.slug, p.id]));
 
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -900,13 +924,12 @@ export default function ProjectDetail() {
     [detail],
   );
 
-  /* Role, client and duration are the same kind of fact as a published metric,
-     so they share one card set rather than living in two different treatments. */
+  /* Role and duration are the same kind of fact as a published metric, so they
+     share one card set rather than living in two different treatments. */
   const facts = useMemo(() => {
     if (!detail) return [];
     return [
       { label: 'Role', value: detail.role },
-      { label: 'Client', value: detail.client },
       { label: 'Duration', value: detail.duration },
       ...detail.metrics,
     ];
@@ -931,7 +954,7 @@ export default function ProjectDetail() {
       <>
         <section className="pd-not-found">
           <h1>Project not found</h1>
-          <button className="pd-not-found__btn" onClick={goHome} data-cursor data-magnetic>
+          <button className="pd-not-found__btn" onClick={goHome} data-cursor>
             Back to Home
           </button>
         </section>
@@ -940,8 +963,7 @@ export default function ProjectDetail() {
     );
   }
 
-  const position = SLUG_ORDER.indexOf(detail.slug);
-  const issue = String((position < 0 ? 0 : position) + 1).padStart(2, '0');
+  const issue = ISSUE_BY_SLUG.get(detail.slug) ?? '01';
 
   return (
     <>

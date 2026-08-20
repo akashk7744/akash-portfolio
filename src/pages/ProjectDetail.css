@@ -222,8 +222,14 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  /* Three named slots rather than two columns: the way-out link keeps its own
+     row, which lets the stacked layout put the mark straight above the name. */
+  grid-template-areas:
+    'nav nav'
+    'copy visual';
   align-items: center;
-  gap: clamp(2rem, 5vw, 5rem);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: clamp(1.5rem, 4vh, 2.75rem);
   width: 100%;
   max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
@@ -267,7 +273,15 @@
   mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 72%, transparent);
 }
 
+.pd-hero__nav {
+  grid-area: nav;
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+}
+
 .pd-hero__copy {
+  grid-area: copy;
   position: relative;
   z-index: 1;
 }
@@ -276,7 +290,7 @@
   display: flex;
   align-items: baseline;
   gap: 0.85rem;
-  margin: clamp(2rem, 5vh, 3rem) 0 1.2rem;
+  margin: 0 0 clamp(1.5rem, 3.5vh, 2.25rem);
 }
 
 .pd-hero__index {
@@ -310,13 +324,18 @@
   color: var(--stone);
 }
 
+/* The project name is the loudest thing on the page - DM Serif Display at 700,
+   sitting directly under the mark and wearing the project's own colour. The
+   lighter marks are pulled a little toward the ink so a pale accent still holds
+   its contrast against the paper at this size. */
 .pd-hero__title {
   font-family: var(--font-serif);
+  font-weight: 700;
   font-size: clamp(3rem, 6.4vw, 5.6rem);
   line-height: 1.02;
   letter-spacing: -0.015em;
-  color: var(--ink);
-  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+  color: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  margin: 0 0 1.1rem;
 }
 
 .pd-hero__desc {
@@ -329,6 +348,7 @@
 
 /* Hero visual */
 .pd-hero__visual {
+  grid-area: visual;
   position: relative;
   display: flex;
   align-items: center;
@@ -1244,7 +1264,12 @@
 @media (max-width: 1100px) {
   .pd-hero {
     grid-template-columns: 1fr;
-    gap: clamp(2.5rem, 6vh, 4rem);
+    /* Mark, then name - the order the eye wants when there is only one column. */
+    grid-template-areas:
+      'nav'
+      'visual'
+      'copy';
+    row-gap: clamp(2rem, 5vh, 3rem);
     min-height: auto;
     padding-block: clamp(5rem, 10vh, 7rem) clamp(4rem, 8vh, 6rem);
   }

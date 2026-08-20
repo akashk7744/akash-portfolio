@@ -17,6 +17,12 @@ interface TextPressureProps {
   className?: string;
   /** Applied to every line alongside the internal class. */
   lineClassName?: string;
+  /**
+   * Set false to render the split markup without the cursor effect - same
+   * lines, same per-character spans, so line-level reveals and any CSS hung off
+   * the split still work, but no pointer tracking and no frame loop.
+   */
+  interactive?: boolean;
   width?: boolean;
   weight?: boolean;
   italic?: boolean;
@@ -38,6 +44,7 @@ export default function TextPressure({
   text,
   className = '',
   lineClassName = '',
+  interactive = true,
   width = true,
   weight = true,
   italic = false,
@@ -54,6 +61,7 @@ export default function TextPressure({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    if (!interactive) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const chars = Array.from(root.querySelectorAll<HTMLSpanElement>('.text-pressure__char'));
@@ -76,6 +84,16 @@ export default function TextPressure({
     let inView = true;
     let raf = 0;
 
+    /* The glyph pressures are a function of the eased cursor and where the
+       glyphs currently sit on screen. Neither can change without the cursor
+       moving or the page scrolling, so when both are still the frame would
+       recompute an identical result - 40 getBoundingClientRect reads and 40
+       style writes to land exactly where it already is. Tracking the last
+       scroll position lets a settled loop skip that work entirely, while any
+       movement at all resumes it on the very next frame. */
+    let lastScroll = window.scrollY;
+    let settled = false;
+
     const frame = () => {
       raf = requestAnimationFrame(frame);
       if (!inView) return;
@@ -83,10 +101,21 @@ export default function TextPressure({
       if (needsMeasure) {
         measure();
         needsMeasure = false;
+        settled = false;
       }
+
+      const scrolled = window.scrollY;
+      if (scrolled !== lastScroll) {
+        lastScroll = scrolled;
+        settled = false;
+      }
+      if (settled) return;
 
       cursor.x += (target.x - cursor.x) * EASE;
       cursor.y += (target.y - cursor.y) * EASE;
+
+      // sub-pixel is below the rounding of every value written below
+      settled = Math.abs(target.x - cursor.x) < 0.05 && Math.abs(target.y - cursor.y) < 0.05;
 
       const { width: w, height: h } = root.getBoundingClientRect();
       const falloff = Math.max(w, h) / 2;
@@ -121,10 +150,12 @@ export default function TextPressure({
     const onMove = (e: PointerEvent) => {
       target.x = e.clientX;
       target.y = e.clientY;
+      settled = false;
     };
     const onLeave = () => {
       target.x = AWAY;
       target.y = AWAY;
+      settled = false;
     };
     const onResize = () => {
       needsMeasure = true;
@@ -153,10 +184,16 @@ export default function TextPressure({
       document.removeEventListener('pointerleave', onLeave);
       chars.forEach((c) => c.removeAttribute('style'));
     };
-  }, [text]);
+  }, [text, interactive]);
 
   return (
-    <span ref={rootRef} className={`text-pressure ${className}`} style={{ color: textColor }}>
+    <span
+      ref={rootRef}
+      /* The interactive flag reaches the stylesheet too - a static headline has
+         no reason to hand the compositor a layer per glyph. */
+      className={`text-pressure ${interactive ? 'text-pressure--live' : ''} ${className}`}
+      style={{ color: textColor }}
+    >
       {text.split('\n').map((line, li) => (
         <span key={li} className={`text-pressure__line ${lineClassName}`}>
           {Array.from(line).map((ch, ci) => (

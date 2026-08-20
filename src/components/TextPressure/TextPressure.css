@@ -12,6 +12,9 @@
 .text-pressure__char {
   display: inline-block;
   transform-origin: 50% 88%;
+}
+
+.text-pressure--live .text-pressure__char {
   will-change: transform;
 }
 

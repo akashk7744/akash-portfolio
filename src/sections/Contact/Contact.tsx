@@ -113,7 +113,7 @@ export default function Contact() {
                   required
                 />
               </div>
-              <button type="submit" className="contact__submit" data-cursor data-magnetic>
+              <button type="submit" className="contact__submit" data-cursor>
                 Send Message
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path

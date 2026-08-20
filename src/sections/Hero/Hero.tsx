@@ -1,18 +1,8 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  lazy,
-  Suspense,
-  type ComponentType,
-} from 'react';
+import { useEffect, useRef, useState, useCallback, type ComponentType } from 'react';
 import { HERO_STATS } from '@/data/stats';
 import TextPressure from '@/components/TextPressure';
 import type { LanyardProps } from '@/components/Lanyard';
 import './Hero.css';
-
-const HeroCanvas = lazy(() => import('@/components/HeroCanvas'));
 
 const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
 
@@ -90,11 +80,6 @@ export default function Hero() {
 
   return (
     <section className="hero" id="hero" ref={sectionRef}>
-      <div className="hero__bg" aria-hidden="true">
-        <Suspense fallback={null}>
-          <HeroCanvas />
-        </Suspense>
-      </div>
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__vignette" aria-hidden="true" />
 
@@ -119,7 +104,10 @@ export default function Hero() {
         </p>
 
         <h1 className="hero__title" ref={titleRef}>
-          <TextPressure text={TITLE} lineClassName="hero__word" width weight />
+          {/* Split into per-line, per-glyph spans as before - the staggered
+              reveal below hangs off .hero__word - but with the cursor-pressure
+              effect off, so the headline no longer reacts to the pointer. */}
+          <TextPressure text={TITLE} lineClassName="hero__word" interactive={false} />
         </h1>
 
         <p className="hero__sub">
@@ -133,7 +121,6 @@ export default function Hero() {
             className="hero__btn hero__btn--primary"
             onClick={() => scrollTo('work')}
             data-cursor
-            data-magnetic
           >
             View My Work
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -150,7 +137,6 @@ export default function Hero() {
             className="hero__btn hero__btn--ghost"
             onClick={() => scrollTo('contact')}
             data-cursor
-            data-magnetic
           >
             Get in Touch
           </button>
@@ -172,7 +158,6 @@ export default function Hero() {
           onClick={scrollToFooter}
           aria-label="Scroll down to footer"
           data-cursor
-          data-magnetic
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path
