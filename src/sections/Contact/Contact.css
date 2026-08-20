@@ -209,6 +209,33 @@
   margin-top: 0.5rem;
 }
 
+/* Kept in the layout but pushed out of sight, so bots that fill every input
+   still trip it while nobody else can reach it. */
+.contact__botcheck {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contact__error {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #ffb4a2;
+  background: rgba(200, 75, 47, 0.12);
+  border: 1px solid rgba(200, 75, 47, 0.35);
+  border-radius: 4px;
+  padding: 0.75rem 0.9rem;
+}
+
+.contact__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .contact__submit:hover {
   background: var(--cream);
   color: var(--rust);

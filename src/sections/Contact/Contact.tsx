@@ -1,4 +1,4 @@
-import { useState, useCallback, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useCallback, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { Check } from 'lucide-react';
 import { PROJECT_TYPES } from '@/data/contact';
@@ -7,10 +7,29 @@ import './Contact.css';
 
 const INITIAL_FORM: ContactFormData = { name: '', email: '', project: '', message: '' };
 
+/** Where the enquiry lands. Also shown in CONTACT_LINKS, so keep the two in step. */
+const INBOX = 'akashkk937@gmail.com';
+
+/* The site is a static bundle with no server of its own, so the submit is
+   relayed by Web3Forms rather than posted to an endpoint we host. The access
+   key is public by design - it only authorises delivery to the one address the
+   key was issued for, so it is not a secret - but it still lives in an env var
+   rather than in the repo, so the address cannot be scraped straight off
+   GitHub and swapping it never needs a code change. */
+const ENDPOINT = 'https://api.web3forms.com/submit';
+const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
+
+type Status = 'idle' | 'sending' | 'sent' | 'error';
+
 export default function Contact() {
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
   const [form, setForm] = useState<ContactFormData>(INITIAL_FORM);
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<Status>('idle');
+  const [error, setError] = useState('');
+  /* Honeypot. Real people never see this field, so anything that fills it is a
+     bot - we drop the submission and show the same success panel, because
+     telling a scraper it failed only invites it to try again. */
+  const [botcheck, setBotcheck] = useState('');
 
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -20,13 +39,67 @@ export default function Contact() {
     [],
   );
 
-  const handleSubmit = useCallback((e: FormEvent) => {
-    e.preventDefault();
-    setSent(true);
-    setForm(INITIAL_FORM);
-    const timer = setTimeout(() => setSent(false), 4000);
+  const handleSubmit = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault();
+      if (status === 'sending') return;
+
+      if (botcheck) {
+        setForm(INITIAL_FORM);
+        setStatus('sent');
+        return;
+      }
+
+      if (!ACCESS_KEY) {
+        setStatus('error');
+        setError(`The form is not connected yet - please email ${INBOX} directly.`);
+        return;
+      }
+
+      setStatus('sending');
+      setError('');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: ACCESS_KEY,
+            subject: `Portfolio enquiry: ${form.project || 'General'} - ${form.name}`,
+            from_name: 'Portfolio contact form',
+            /* so hitting Reply in the inbox answers the sender, not the relay */
+            replyto: form.email,
+            name: form.name,
+            email: form.email,
+            project: form.project,
+            message: form.message,
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+        if (!res.ok || !data?.success) {
+          throw new Error(data?.message || `The mail service refused the request (${res.status}).`);
+        }
+        /* Clear only once it has actually gone. The old handler cleared on
+           submit, so anything that failed took the visitor's message with it. */
+        setForm(INITIAL_FORM);
+        setStatus('sent');
+      } catch (err) {
+        setStatus('error');
+        setError(
+          err instanceof Error && err.message
+            ? `${err.message} You can also email ${INBOX} directly.`
+            : `Something went wrong. You can also email ${INBOX} directly.`,
+        );
+      }
+    },
+    [form, status, botcheck],
+  );
+
+  /* Hand the form back after a beat, the way it did before. */
+  useEffect(() => {
+    if (status !== 'sent') return;
+    const timer = setTimeout(() => setStatus('idle'), 6000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [status]);
 
   return (
     <section className="contact" id="contact" ref={ref}>
@@ -48,13 +121,13 @@ export default function Contact() {
         </div>
 
         <div className={`contact__form-wrap ${inView ? 'in-view' : ''}`}>
-          {sent ? (
+          {status === 'sent' ? (
             <div className="contact__success" role="status">
               <div className="contact__success-icon">
                 <Check size={32} strokeWidth={2.5} />
               </div>
               <h3>Message sent!</h3>
-              <p>I'll get back to you within 24 hours.</p>
+              <p>I'll get back to you within few moments.</p>
             </div>
           ) : (
             <form className="contact__form" onSubmit={handleSubmit}>
@@ -113,8 +186,33 @@ export default function Contact() {
                   required
                 />
               </div>
-              <button type="submit" className="contact__submit" data-cursor>
-                Send Message
+              {/* off-canvas rather than display:none - a bot reading the DOM
+                  cannot tell this apart from a real field, and a screen reader
+                  is told to skip it */}
+              <input
+                type="text"
+                name="botcheck"
+                value={botcheck}
+                onChange={(e) => setBotcheck(e.target.value)}
+                className="contact__botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
+              {status === 'error' && (
+                <p className="contact__error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="contact__submit"
+                data-cursor
+                disabled={status === 'sending'}
+              >
+                {status === 'sending' ? 'Sending...' : 'Send Message'}
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                   <path
                     d="M3 9H15M11 5l4 4-4 4"
