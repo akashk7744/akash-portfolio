@@ -24,11 +24,11 @@ const Step = memo(function Step({ step, index, isLast }: StepProps) {
         <div className="process-step__icon">{step.icon}</div>
         <h3 className="process-step__title">{step.title}</h3>
         <p className="process-step__desc">{step.desc}</p>
-        <div className="process-step__tools">
+        <ul className="process-step__tools">
           {step.tools.map((t) => (
-            <span key={t}>{t}</span>
+            <li key={t}>{t}</li>
           ))}
-        </div>
+        </ul>
       </div>
       {!isLast && <div className="process-step__connector" />}
     </div>

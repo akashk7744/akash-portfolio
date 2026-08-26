@@ -11,9 +11,10 @@
 }
 
 .process__steps {
+  --process-gap: clamp(1.5rem, 3vw, 2.75rem);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0;
+  column-gap: var(--process-gap);
   position: relative;
   max-width: var(--container);
   margin: 0 auto;
@@ -21,12 +22,14 @@
 
 .process-step {
   position: relative;
+  display: flex;
+  flex-direction: column;
   opacity: 0;
   transform: translateY(40px);
   transition:
     opacity 0.7s var(--ease-expo) var(--delay),
     transform 0.7s var(--ease-expo) var(--delay);
-  padding: 0 2rem 3rem 0;
+  padding-bottom: 3rem;
 }
 
 .process-step.in-view {
@@ -34,14 +37,17 @@
   transform: translateY(0);
 }
 
+/* Sits in the gutter and reaches a little into both columns, so the run of
+   numbers reads as one sequence. Fading at both ends keeps it from looking
+   like a rule that was cut off. */
 .process-step__connector {
   position: absolute;
-  top: 2.2rem;
-  right: 0;
-  width: 40%;
+  top: 2.4rem;
+  right: calc(var(--process-gap) * -1);
+  width: calc(var(--process-gap) + 2.5rem);
   height: 1px;
-  background: linear-gradient(to right, var(--stone), transparent);
-  opacity: 0.3;
+  background: linear-gradient(to right, transparent, var(--stone) 40%, transparent);
+  opacity: 0.45;
 }
 
 .process-step__num {
@@ -50,17 +56,30 @@
   color: rgba(13, 13, 13, 0.06);
   line-height: 1;
   margin-bottom: 1rem;
+  transition: color 0.45s var(--ease-expo);
 }
 
+/* Column too, so the tool list below can push itself to the bottom. */
 .process-step__body {
-  padding-right: 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
+/* The medallion casts its own shadow, so the hover lifts it and deepens the
+   cast at the same time - the disc reads as rising off the section rather
+   than just sliding up it. line-height 0 stops the inline svg leaving a gap
+   under itself. */
 .process-step__icon {
-  font-size: 1.5rem;
   color: var(--rust);
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   display: block;
+  width: fit-content;
+  line-height: 0;
+  filter: drop-shadow(0 5px 10px rgba(13, 13, 13, 0.09));
+  transition:
+    transform 0.45s var(--ease-expo),
+    filter 0.45s var(--ease-expo);
 }
 
 .process-step__title {
@@ -68,6 +87,26 @@
   font-size: 1.8rem;
   color: var(--ink);
   margin-bottom: 1rem;
+  /* fit-content so the rule below matches the word, not the column. */
+  position: relative;
+  width: fit-content;
+  transition: color 0.45s var(--ease-expo);
+}
+
+/* A rule that wipes in from the left on hover. Scaling a bar beats animating
+   width or a border: it runs on the compositor and cannot reflow the copy
+   underneath it. */
+.process-step__title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.18em;
+  width: 100%;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-expo);
 }
 
 .process-step__desc {
@@ -77,13 +116,19 @@
   margin-bottom: 1.25rem;
 }
 
+/* margin-top: auto absorbs whatever height the copy above did not use, so
+   the four lists share a baseline instead of each starting wherever its own
+   paragraph happened to end. */
 .process-step__tools {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  list-style: none;
 }
 
-.process-step__tools span {
+.process-step__tools li {
   font-family: var(--font-ui);
   font-size: 0.68rem;
   font-weight: 700;
@@ -95,12 +140,54 @@
   gap: 0.5rem;
 }
 
-.process-step__tools span::before {
+/* 2px rather than 1: a hairline landing on a fractional device pixel gets
+   antialiased into grey, which is why the rust dashes looked randomly
+   coloured down the list. flex none stops it collapsing on a narrow column. */
+.process-step__tools li::before {
   content: '';
   display: block;
-  width: 16px;
-  height: 1px;
+  flex: none;
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--rust);
+}
+
+/* Hover belongs to the whole column: the ghost number warms and the icon
+   lifts, which is enough to mark the step without shifting any text. */
+.process-step:hover .process-step__num {
+  color: rgba(200, 75, 47, 0.16);
+}
+
+.process-step:hover .process-step__title {
+  color: var(--rust);
+}
+
+.process-step:hover .process-step__title::after {
+  transform: scaleX(1);
+}
+
+.process-step:hover .process-step__icon {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 12px 20px rgba(13, 13, 13, 0.15));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .process-step__num,
+  .process-step__icon,
+  .process-step__title,
+  .process-step__title::after {
+    transition: none;
+  }
+  .process-step:hover .process-step__icon {
+    transform: none;
+    filter: drop-shadow(0 5px 10px rgba(13, 13, 13, 0.09));
+  }
 }
 
 @media (max-width: 900px) {
