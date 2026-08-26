@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState, useCallback, type ComponentType } from 'react';
 import { HERO_STATS } from '@/data/stats';
-import TextPressure from '@/components/TextPressure';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { LanyardProps } from '@/components/Lanyard';
 import './Hero.css';
 
-const TITLE = 'Crafting\nDigital\nExperiences\nThat\nMatter';
+const TITLE_LINES = ['Crafting', 'Digital', 'Experiences', 'That', 'Matter'];
+
+/* Reveal timings. The cleanup below has to outlast the last line, so these are
+   named rather than inlined - REVEAL_DURATION mirrors the .hero__word
+   transition in Hero.css. */
+const STAGGER_START = 0.1;
+const STAGGER_STEP = 0.11;
+const REVEAL_DURATION = 0.9;
 
 /* The badge is a physics toy - only worth the payload where there's room beside
    the headline, and only for people who haven't asked for less motion. */
@@ -12,6 +19,7 @@ const LANYARD_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-prefe
 
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const sectionRef = useRef<HTMLElement>(null);
   const [Lanyard, setLanyard] = useState<ComponentType<LanyardProps> | null>(null);
 
@@ -38,11 +46,24 @@ export default function Hero() {
 
   useEffect(() => {
     const els = titleRef.current?.querySelectorAll('.hero__word');
-    els?.forEach((el, i) => {
+    if (!els?.length) return;
+
+    els.forEach((el, i) => {
       // the reveal is a transition, so the stagger has to be a transitionDelay
-      (el as HTMLElement).style.transitionDelay = `${0.1 + i * 0.11}s`;
+      (el as HTMLElement).style.transitionDelay = `${STAGGER_START + i * STAGGER_STEP}s`;
       el.classList.add('animate');
     });
+
+    /* That delay is inline, so it applies to every transitioned property on
+       the line - including the hover, which then sat idle for up to half a
+       second before it moved. Dropping it once the last line has landed keeps
+       the reveal staggered and gives the hover its own timing back. */
+    const settled = STAGGER_START + (els.length - 1) * STAGGER_STEP + REVEAL_DURATION;
+    const timer = window.setTimeout(() => {
+      els.forEach((el) => ((el as HTMLElement).style.transitionDelay = ''));
+    }, settled * 1000);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   /* Scroll drives one variable; the grid and the vignette both read off it, so
@@ -80,6 +101,23 @@ export default function Hero() {
 
   return (
     <section className="hero" id="hero" ref={sectionRef}>
+      {/* Backdrop for the whole section. Decorative, so it is hidden from
+          assistive tech and takes no pointer events; the grid, the vignette
+          and a cream scrim all paint over it to keep the copy legible. Under
+          reduced motion it holds on its first frame instead of looping. */}
+      <div className="hero__bg" aria-hidden="true">
+        <video
+          className="hero__bg-video"
+          src="/hero-animation.mp4"
+          autoPlay={!reducedMotion}
+          loop
+          muted
+          playsInline
+          preload="auto"
+        />
+        <div className="hero__bg-scrim" />
+      </div>
+
       <div className="hero__grid" aria-hidden="true" />
       <div className="hero__vignette" aria-hidden="true" />
 
@@ -103,11 +141,15 @@ export default function Hero() {
           Product Thinker
         </p>
 
+        {/* One .hero__word span per line: the staggered reveal hangs off them
+            and is applied once on mount, and the third line is the one CSS
+            paints rust. */}
         <h1 className="hero__title" ref={titleRef}>
-          {/* Split into per-line, per-glyph spans as before - the staggered
-              reveal below hangs off .hero__word - but with the cursor-pressure
-              effect off, so the headline no longer reacts to the pointer. */}
-          <TextPressure text={TITLE} lineClassName="hero__word" interactive={false} />
+          {TITLE_LINES.map((line) => (
+            <span className="hero__word" key={line}>
+              {line}
+            </span>
+          ))}
         </h1>
 
         <p className="hero__sub">

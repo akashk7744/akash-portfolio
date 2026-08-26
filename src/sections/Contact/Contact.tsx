@@ -110,13 +110,15 @@ export default function Contact() {
             Get In Touch
           </p>
           <h2 className={`contact__title ${inView ? 'in-view' : ''}`}>
-            Let's build
-            <br />
-            something
-            <br />
-            <em>brilliant</em>
-            <br />
-            together.
+            {/* One span per line, as in the hero: the lines are blocks, so
+                they break on their own and each becomes its own hover
+                target. em stays for the accent word. */}
+            <span className="contact__word">Let&apos;s build</span>
+            <span className="contact__word">something</span>
+            <span className="contact__word">
+              <em>brilliant</em>
+            </span>
+            <span className="contact__word">together.</span>
           </h2>
         </div>
 

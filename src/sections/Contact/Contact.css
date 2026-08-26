@@ -42,6 +42,39 @@
   font-style: normal;
 }
 
+/* Same per-line hover as the hero headline: the line steps toward the reader
+   and trades colour with the accent. Blocks, so they break where the <br>
+   tags used to; fit-content keeps the target on the glyphs rather than the
+   full column beside them. The reveal above animates the h2, not these, so
+   there is no transform to collide with - translate is used anyway to match
+   the hero. */
+.contact__word {
+  display: block;
+  width: fit-content;
+  transition:
+    translate 0.5s var(--ease-expo),
+    color 0.5s var(--ease-expo);
+}
+
+.contact__word:hover {
+  translate: clamp(0.5rem, 1.4vw, 1.25rem) 0;
+  color: var(--rust);
+}
+
+/* The accent line is already rust, so it trades the other way. */
+.contact__word:hover em {
+  color: var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__word {
+    transition: none;
+  }
+  .contact__word:hover {
+    translate: none;
+  }
+}
+
 .contact__links {
   display: flex;
   flex-direction: column;

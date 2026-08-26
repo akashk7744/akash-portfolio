@@ -23,6 +23,45 @@
   }
 }
 
+/* Backdrop stack, bottom to top: video (0), scrim (0), dot grid (1),
+   vignette (1), copy and badge (2). The video is the only opaque layer, so
+   everything above it is what keeps the ink-on-cream copy readable. */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__bg-video {
+  width: 100%;
+  height: 100%;
+  /* The source is 4:3 and the hero is not, so it has to crop rather than
+     letterbox - cover plus a centred origin keeps the middle of the frame. */
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Cream veil over the footage. Heaviest on the left, where the headline and
+   the stats sit, and thinnest on the right, where only the badge is - so the
+   animation still reads as motion without the copy having to fight it. The
+   floor lifts as the hero scrolls away, matching the vignette. */
+.hero__bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      100deg,
+      rgba(245, 240, 232, 0.87) 0%,
+      rgba(245, 240, 232, 0.8) 38%,
+      rgba(245, 240, 232, 0.6) 68%,
+      rgba(245, 240, 232, 0.46) 100%
+    ),
+    rgba(245, 240, 232, calc(0.12 * var(--hero-scroll)));
+}
+
 /* Dot lattice that tightens and strengthens on scroll - the CSS answer to the
    reference's intensity / gap uniforms. */
 .hero__grid {
@@ -145,19 +184,55 @@
 /* Word-by-word focus pull: each line resolves out of a blur as it settles. */
 .hero__word {
   display: block;
+  /* Shrinks the line box to the glyphs, so the hover answers the word rather
+     than the empty width beside it. */
+  width: fit-content;
   opacity: 0;
   filter: blur(10px);
   transform: translateY(28px);
   transition:
     opacity 0.9s var(--ease-expo),
     filter 0.9s var(--ease-expo),
-    transform 0.9s var(--ease-expo);
+    transform 0.9s var(--ease-expo),
+    translate 0.5s var(--ease-expo),
+    color 0.5s var(--ease-expo);
 }
 
 .hero__word.animate {
   opacity: 1;
   filter: blur(0);
   transform: translateY(0);
+}
+
+/* Hover: the line steps toward the reader and warms to the accent. This uses
+   the standalone translate property rather than transform, because the reveal
+   above owns transform and one would overwrite the other. Reduced motion
+   already flattens the transition below, which leaves the colour shift as a
+   still hover state. */
+.hero__word:hover {
+  translate: clamp(0.5rem, 1.2vw, 1.20rem) 0;
+  color: var(--rust);
+}
+
+/* The third line is already rust, so it trades in the other direction. */
+.hero__word:nth-child(3):hover {
+  color: var(--ink);
+}
+
+/* Every line but the rust one drops to the real drawn weight. Bebas Neue ships
+   a single 400 face, so anything heavier here is the browser thickening those
+   same glyphs rather than a bold being loaded - 600 and the h1's inherited 700
+   were both synthetic, and near enough identical on screen. 400 is the only
+   value that renders the letterforms as drawn, and it is the floor: there is no
+   lighter face to fall to, and browsers do not synthesise light. */
+.hero__word:not(:nth-child(3)) {
+  font-weight: 400;
+  /* Weight between the drawn 400 and a faux bold, which font-weight cannot
+     express on a single-face family. Stroking the outline in the text colour
+     thickens the glyphs the same way the browser synthesises bold, but at a
+     size we choose - this is roughly a third of what synthesis applies. In em
+     so it tracks the clamped font-size instead of going heavy on mobile. */
+  -webkit-text-stroke: 0.01em currentColor;
 }
 
 .hero__word:nth-child(3) {
