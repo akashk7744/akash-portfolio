@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
@@ -50,7 +42,6 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const SOFT_SPRING = { stiffness: 110, damping: 22, mass: 0.6 } as const;
 const SCRUB_SPRING = { stiffness: 140, damping: 30, mass: 0.4 } as const;
 
-const DESKTOP = '(min-width: 1024px)';
 const WIDE = '(min-width: 1280px)';
 
 type Detail = (typeof PROJECT_DETAILS)[string];
@@ -638,8 +629,91 @@ function NarrativeSection({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   Screens - a gallery that scrubs sideways while the section is pinned
+   Screens - one adaptive stagger system, not a layout per screenshot count
    ──────────────────────────────────────────────────────────────────────────── */
+
+/* How small the outermost panel gets, as a share of the centre one. Deep enough
+   to read as a step, shallow enough that the ends of the line still carry the
+   same visual weight as its middle. */
+const SHOT_FLOOR = 0.76;
+
+type Panel = {
+  src: string;
+  index: number;
+  /** Share of the gallery's full panel size, 1 at the centre of the line. */
+  scale: number;
+  /** Multiples of the nudge that keeps the line from marching in lockstep. */
+  sway: number;
+};
+
+/**
+ * The entire composition in one function. Every screenshot sits on a single
+ * line, and its size and nudge fall out of where it sits along that line - so
+ * adding or removing one recomposes the gallery instead of needing a layout of
+ * its own. Widths are the CSS's job: it divides the line by the count, which is
+ * what keeps any number of screens on one line without overflowing the page.
+ */
+function composeLine(screenshots: string[]): Panel[] {
+  const size = screenshots.length;
+
+  /* The line needs an interior before it can taper: with one or two panels
+     there is no middle to raise, so the arch term drops out and the nudge
+     carries the rhythm instead - hence the larger amplitude. */
+  const tapers = size > 2;
+  const rhythm = tapers ? 1 : size === 2 ? 2.6 : 0;
+  /* On an even count the peak falls between two panels; normalising the taper
+     against it is what stops an even line from having no full-size panel. */
+  const peak = size % 2 === 0 ? 1 - 1 / (size - 1) : 1;
+
+  return screenshots.map((src, j) => {
+    /* -1 at the left end, 0 dead centre, +1 at the right end. */
+    const t = size > 1 ? (j - (size - 1) / 2) / ((size - 1) / 2) : 0;
+    /* A linear taper rather than a curve: it steps the panels the way the
+       reference does instead of leaving the middle three near-identical. */
+    const arch = (1 - Math.abs(t)) / peak;
+
+    return {
+      src,
+      index: j,
+      scale: tapers ? SHOT_FLOOR + (1 - SHOT_FLOOR) * arch : 1,
+      /* Counted inward from whichever end is nearer, so the alternation mirrors
+         about the centre and the line stays symmetric. */
+      sway: ((tapers ? Math.min(j, size - 1 - j) : j) % 2) * rhythm,
+    };
+  });
+}
+
+/**
+ * The panel shape is taken from the artwork rather than guessed, so a project
+ * shot at 9:19.5, one shot at 9:16 and one made of 2:1 desktop captures each get
+ * a container that fits it and no screen is cropped to make the composition
+ * work. The ratio bounds are wide enough to admit a real landscape gallery and
+ * narrow enough to reject a broken measurement; the natural width is what a
+ * web capture is sized at, since shrinking a dashboard to phone-panel width
+ * renders it unreadable.
+ */
+function useShotMetrics(src: string | undefined): { ratio: number; width: number } {
+  const [metrics, setMetrics] = useState({ ratio: 0.5, width: 0 });
+
+  useEffect(() => {
+    if (!src) return;
+    let live = true;
+
+    const probe = new Image();
+    probe.onload = () => {
+      const { naturalWidth: w, naturalHeight: h } = probe;
+      if (!live || !w || !h) return;
+      setMetrics({ ratio: Math.min(2.4, Math.max(0.4, w / h)), width: w });
+    };
+    probe.src = src;
+
+    return () => {
+      live = false;
+    };
+  }, [src]);
+
+  return metrics;
+}
 
 function GallerySection({
   screenshots,
@@ -650,78 +724,43 @@ function GallerySection({
   title: string;
   onOpen: (i: number) => void;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const [travel, setTravel] = useState(0);
+  const { ratio, width } = useShotMetrics(screenshots[0]);
+  const panels = useMemo(() => composeLine(screenshots), [screenshots]);
 
-  const reduce = useReducedMotion();
-  const desktop = useMediaQuery(DESKTOP);
-  const pinned = desktop && !reduce;
-
-  /* Cards are sized by their natural aspect ratio, so the rail's width is only
-     known once the images decode. A ResizeObserver on the rail catches that,
-     every later decode, and any viewport change - all with one measurement. */
-  useLayoutEffect(() => {
-    if (!pinned) {
-      setTravel(0);
-      return;
-    }
-    const rail = railRef.current;
-    const viewport = viewportRef.current;
-    if (!rail || !viewport) return;
-
-    const measure = () => setTravel(Math.max(0, rail.scrollWidth - viewport.clientWidth));
-    measure();
-
-    const ro = new ResizeObserver(measure);
-    ro.observe(rail);
-    ro.observe(viewport);
-    return () => ro.disconnect();
-  }, [pinned, screenshots.length]);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
-  const xRaw = useTransform(scrollYProgress, [0, 1], [0, -travel]);
-  const x = useSpring(xRaw, SCRUB_SPRING);
-  const progress = useSpring(scrollYProgress, SCRUB_SPRING);
+  /* A gallery of desktop captures is sized at the artwork's own width rather
+     than at whatever share of the line it would otherwise get: a dashboard
+     shrunk to the width of a phone panel is a smudge. It costs the line more
+     room than it has, so a web project's line scrolls - the page never does. */
+  const wide = ratio >= 1 && width > 0;
 
   return (
-    <section
-      className={`pd-gallery ${pinned ? 'is-pinned' : ''}`}
-      id="screens"
-      ref={sectionRef}
-      style={pinned ? { height: `calc(100svh + ${travel}px)` } : undefined}
-    >
-      <div className="pd-gallery__stage">
-        <div className="pd-gallery__head">
-          <Reveal>
-            <Eyebrow>Project Screenshots</Eyebrow>
-            <h2 className="pd-gallery__title">A look inside</h2>
-          </Reveal>
-          {pinned && (
-            <div className="pd-gallery__progress" aria-hidden="true">
-              <motion.span className="pd-gallery__progress-fill" style={{ scaleX: progress }} />
-            </div>
-          )}
-        </div>
+    <section className="pd-gallery" id="screens">
+      <div className="pd-gallery__head">
+        <Reveal>
+          <Eyebrow>Project Screenshots</Eyebrow>
+          <h2 className="pd-gallery__title">A look inside</h2>
+        </Reveal>
+      </div>
 
-        <div className="pd-gallery__viewport" ref={viewportRef}>
-          <motion.div className="pd-gallery__rail" ref={railRef} style={pinned ? { x } : undefined}>
-            {screenshots.map((src, i) => (
-              <Shot
-                key={src}
-                src={src}
-                index={i}
-                title={title}
-                pinned={pinned}
-                onOpen={() => onOpen(i)}
-              />
-            ))}
-          </motion.div>
-        </div>
+      <div
+        className="pd-gallery__line"
+        style={
+          {
+            '--shot-ar': ratio,
+            '--cols': panels.length,
+            /* A gallery of only one or two panels would otherwise sit marooned
+               in the middle of a wide page, so it earns a taller ceiling.
+               Same system, one term. */
+            '--sparse': panels.length >= 3 ? 1 : panels.length === 2 ? 1.22 : 1.5,
+            /* Never wider than the line itself, so one capture can still fit a
+               phone even when six of them cannot. */
+            ...(wide && { '--shot-w-min': `min(${width}px, 100%)` }),
+          } as React.CSSProperties
+        }
+      >
+        {panels.map((panel) => (
+          <Shot key={panel.src} {...panel} title={title} onOpen={() => onOpen(panel.index)} />
+        ))}
       </div>
     </section>
   );
@@ -730,29 +769,21 @@ function GallerySection({
 function Shot({
   src,
   index,
+  scale,
+  sway,
   title,
-  pinned,
   onOpen,
-}: {
-  src: string;
-  index: number;
-  title: string;
-  pinned: boolean;
-  onOpen: () => void;
-}) {
+}: Panel & { title: string; onOpen: () => void }) {
   const reduce = useReducedMotion();
-  /* A repeating 0 / -1 / +1 lift gives the strip a magazine cadence instead of
-     a filmstrip's dead-flat baseline. */
-  const offset = [0, -1, 1][index % 3];
 
   return (
     <motion.figure
       className="pd-shot"
-      style={{ '--lift': offset } as React.CSSProperties}
-      initial={reduce || pinned ? undefined : { opacity: 0, y: 30 }}
-      whileInView={reduce || pinned ? undefined : { opacity: 1, y: 0 }}
+      style={{ '--scale': scale, '--sway': sway } as React.CSSProperties}
+      initial={reduce ? undefined : { opacity: 0, y: 28 }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, ease: EASE, delay: (index % 4) * 0.08 }}
+      transition={{ duration: 0.7, ease: EASE, delay: (index % 6) * 0.07 }}
     >
       <button type="button" className="pd-shot__btn" onClick={onOpen} data-cursor>
         <img src={src} alt={`${title} screen ${index + 1}`} loading="lazy" decoding="async" />

@@ -690,27 +690,17 @@
   color: var(--accent);
 }
 
-/* ═══ 4 · Screens ════════════════════════════════════════════════════════ */
+/* ═══ 4 · Screens ════════════════════════════════════════════════════════
+   One adaptive stagger, not a layout per screenshot count. Every screenshot
+   sits on a single line: the TSX hands the line a `--cols` and each panel a
+   `--scale` and a `--sway`, and everything below turns those three numbers into
+   the stepped, centre-heavy arch of the reference - at any count, on any
+   screen. Width is divided by the count, so the line absorbs more screens by
+   sizing down rather than by wrapping. */
 
 .pd-gallery {
   position: relative;
-}
-
-.pd-gallery:not(.is-pinned) {
   padding-block: var(--pd-s7);
-}
-
-/* Pinned mode: the stage holds still for exactly as many pixels as the rail
-   has to travel, so the sideways scrub maps 1:1 to the wheel. */
-.pd-gallery.is-pinned .pd-gallery__stage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(1.5rem, 4vh, 3rem);
-  overflow: hidden;
 }
 
 .pd-gallery__head {
@@ -718,10 +708,7 @@
   max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
-}
-
-.pd-gallery:not(.is-pinned) .pd-gallery__head {
-  margin-bottom: var(--pd-s4);
+  margin-bottom: var(--pd-s5);
 }
 
 .pd-gallery__title {
@@ -731,60 +718,71 @@
   color: var(--ink);
 }
 
-.pd-gallery__progress {
-  width: min(240px, 40%);
-  height: 2px;
-  margin-top: 1.4rem;
-  border-radius: 2px;
-  background: var(--pd-hair);
-  overflow: hidden;
-}
+/* --shot-w is the gallery's one full-size panel width: whichever is smaller of
+   the line's fair share of the space and the width that keeps a full-size panel
+   under --shot-h, but never below --shot-w-min. Because the share is measured
+   against the line itself, a narrower viewport just divides what it has - which
+   is what lets any number of screens stay on one line without the page ever
+   scrolling sideways.
 
-.pd-gallery__progress-fill {
-  display: block;
+   The floor is the one exception: rather than shave eight phone screens into
+   slivers on a 390px viewport, the line keeps them legible and scrolls within
+   its own box. The page still never overflows. The default below states the
+   floor as a minimum *height*, in width terms; a gallery of desktop captures
+   overrides it from the TSX with the artwork's own width instead. */
+.pd-gallery__line {
+  /* --shot-ar (image width ÷ height) is measured from the artwork in the TSX. */
+  --shot-gap: clamp(0.6rem, 1.5vw, 1.5rem);
+  --shot-h: clamp(280px, 52vh, 560px);
+  --shot-h-min: 200px;
+  --shot-sway: clamp(5px, 0.9vw, 14px);
+  --shot-w-min: max(96px, calc(var(--shot-h-min) * var(--shot-ar)));
+  --shot-w: max(
+    var(--shot-w-min),
+    min(
+      calc((100% - (var(--cols) - 1) * var(--shot-gap)) / var(--cols)),
+      calc(var(--shot-h) * var(--sparse, 1) * var(--shot-ar))
+    )
+  );
+
   width: 100%;
-  height: 100%;
-  transform-origin: left;
-  background: var(--accent);
-}
-
-.pd-gallery__viewport {
-  width: 100%;
-  overflow: hidden;
-}
-
-/* Fallback for narrow viewports and reduced motion: an ordinary snap carousel. */
-.pd-gallery:not(.is-pinned) .pd-gallery__viewport {
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
-/* The vertical padding is load-bearing: the viewport clips overflow, and the
-   cards' hover lift, drop shadow, index caption and stagger all live outside
-   the image box. */
-.pd-gallery__rail {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 1.8vw, 1.75rem);
-  width: max-content;
+  /* The imagery is allowed to breathe a little wider than the text column, so
+     a line of seven or eight still lands at a readable size on a big display. */
+  max-width: calc(1600px + var(--gutter) * 2);
+  margin-inline: auto;
   padding-inline: var(--gutter);
-  padding-block: 2.25rem;
+  display: flex;
+  justify-content: safe center;
+  align-items: center;
+  gap: var(--shot-gap);
+  /* Load-bearing: the scroll container clips both axes, and the index captions,
+     the hover lift and its shadow all live outside the panel box. */
+  padding-block: 2.25rem 3rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
+/* The arch. Tapering the panel rather than cropping taller into a fixed frame
+   is what keeps the container ratio identical across the gallery - and keeps a
+   screenshot with a caption baked into its top or bottom edge from being sliced
+   through the middle of a line at the ends of the row. */
 .pd-shot {
   position: relative;
   flex: 0 0 auto;
+  width: calc(var(--shot-w) * var(--scale, 1));
   scroll-snap-align: center;
-  /* Repeating 0 / -1 / +1 cadence - a magazine baseline, not a filmstrip. */
-  margin-top: calc(var(--lift) * 26px);
+  /* The nudge rides on `translate` rather than `transform`, which the reveal
+     animation owns. */
+  translate: 0 calc(var(--sway, 0) * var(--shot-sway));
 }
 
 .pd-shot__btn {
   position: relative;
   display: block;
-  height: clamp(360px, 54vh, 540px);
+  width: 100%;
+  aspect-ratio: var(--shot-ar);
   border-radius: var(--pd-r-lg);
   overflow: hidden;
   background: #fff;
@@ -798,9 +796,10 @@
 }
 
 .pd-shot__btn img {
+  width: 100%;
   height: 100%;
-  width: auto;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   transition: transform 0.9s var(--ease-expo);
 }
 
@@ -1356,12 +1355,6 @@
 @media (max-width: 640px) {
   .pd-facts__grid {
     grid-template-columns: 1fr 1fr;
-  }
-  .pd-shot__btn {
-    height: 58vh;
-  }
-  .pd-shot {
-    margin-top: 0;
   }
   .pd-outcome__text {
     font-size: 1.15rem;
