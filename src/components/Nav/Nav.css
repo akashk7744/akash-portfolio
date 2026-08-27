@@ -12,9 +12,23 @@
 
    Nothing here depends on the page behind it, so the same recipe works over the
    cream hero and over imagery. */
-.nav {
+/* The bar is fixed, so anything sitting at the top of a page has to be told how
+   much room it occupies - and until now each caller guessed, which is how the
+   hero eyebrow ended up under the pill on short viewports. Published here
+   instead, derived from the same ingredients the pill is actually built from:
+   its vertical padding, its 1px border on each edge, and the avatar, which is
+   the tallest thing in the row. Change any of those and the clearance follows,
+   so the two cannot drift apart. */
+:root {
   --nav-inset: clamp(0.75rem, 1.6vh, 1.25rem);
+  --nav-pad-y: 0.6rem;
+  --nav-avatar: 36px;
+  --nav-h: calc(var(--nav-pad-y) * 2 + 2px + var(--nav-avatar));
+  /* Viewport top to the underside of the bar. */
+  --nav-clearance: calc(var(--nav-inset) + var(--nav-h));
+}
 
+.nav {
   position: fixed;
   top: var(--nav-inset);
   left: var(--gutter);
@@ -28,7 +42,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1.5rem;
-  padding: 0.6rem 0.85rem 0.6rem 0.75rem;
+  padding: var(--nav-pad-y) 0.85rem var(--nav-pad-y) 0.75rem;
 
   border-radius: 999px;
   background: linear-gradient(
@@ -274,8 +288,8 @@
 }
 
 .nav__logo-avatar {
-  width: 36px;
-  height: 36px;
+  width: var(--nav-avatar);
+  height: var(--nav-avatar);
   border-radius: 50%;
   object-fit: cover;
   background: var(--mist);
@@ -606,8 +620,12 @@
 }
 
 @media (max-width: 768px) {
+  /* on :root, not .nav - --nav-h and the clearance derive from it */
+  :root {
+    --nav-pad-y: 0.5rem;
+  }
   .nav {
-    padding: 0.5rem 0.6rem;
+    padding: var(--nav-pad-y) 0.6rem;
     /* a full pill looks bloated at phone widths - soften to a rounded rect */
     border-radius: 26px;
   }

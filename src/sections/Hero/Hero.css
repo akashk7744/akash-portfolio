@@ -111,7 +111,15 @@
 .hero__content {
   position: relative;
   z-index: 2;
-  padding: clamp(6rem, 12vh, 10rem) clamp(1.5rem, 4vw, 3rem) 3rem;
+  /* Breathing room between the underside of the nav pill and the eyebrow. The
+     top padding used to be a flat clamp that knew nothing about the bar, so on
+     short viewports the two met - and at 1512x700 the eyebrow actually sat
+     behind the pill. Measuring from --nav-clearance means this is the gap you
+     see, at every size, and the bar can change height without dragging the
+     hero out of alignment. */
+  --hero-gap-under-nav: clamp(1.5rem, 4vh, 3.5rem);
+  padding: calc(var(--nav-clearance) + var(--hero-gap-under-nav))
+    clamp(1.5rem, 4vw, 3rem) 3rem;
   max-width: 900px;
   /* Every other section centres a --container column, so past 1296px their
      content edge walks inward while the hero's stayed pinned to the gutter -
@@ -431,8 +439,10 @@
 }
 
 @media (max-width: 768px) {
+  /* longhand, so the clearance-derived top padding above survives */
   .hero__content {
-    padding: 4.5rem 1.5rem 1.5rem;
+    padding-inline: 1.5rem;
+    padding-bottom: 1.5rem;
   }
   .hero__scroll-nav {
     right: 1.5rem;
@@ -454,8 +464,11 @@
 }
 
 @media (max-height: 700px) {
+  /* Vertical room is the scarce thing here, so tighten the gap rather than the
+     padding - the clearance still has to be cleared, and hardcoding a total is
+     what put the eyebrow under the bar at this height in the first place. */
   .hero__content {
-    padding-top: 4rem;
+    --hero-gap-under-nav: 1.5rem;
   }
   .hero__title {
     font-size: clamp(2rem, 4.8vw, 4rem);
