@@ -103,6 +103,17 @@ export default function Contact() {
 
   return (
     <section className="contact" id="contact" ref={ref}>
+      {/* Backdrop for the whole section, built the way the hero's is: the
+          image first, then a charcoal scrim that does the work of keeping the
+          copy legible. Decorative, so it is hidden from assistive tech and
+          takes no pointer events. It sits at the very bottom of the page and
+          outweighs everything above it, so it loads lazily rather than
+          competing with the fold. */}
+      <div className="contact__bg" aria-hidden="true">
+        <img src="/contact-banner.png" alt="" loading="lazy" decoding="async" />
+        <div className="contact__bg-scrim" />
+      </div>
+
       <div className="contact__inner">
         <div className="contact__left">
           <p className={`section-eyebrow light ${inView ? 'in-view' : ''}`}>

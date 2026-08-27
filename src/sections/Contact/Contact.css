@@ -1,9 +1,60 @@
 .contact {
+  position: relative;
+  overflow: hidden;
+  /* Still the paint under the banner, so the section keeps its colour while
+     the image is decoding and wherever the scrim runs to full opacity. */
   background: var(--charcoal);
   padding: var(--section-y) var(--gutter);
 }
 
+/* Backdrop stack, bottom to top: banner (0), scrim (0), copy and form (1). */
+.contact__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.contact__bg img {
+  width: 100%;
+  height: 100%;
+  /* The sculpture sits in the left half of the frame and the right half is
+     near-flat black, so anchoring left puts the modelled side behind the
+     headline and hands the form column the quiet side. */
+  object-fit: cover;
+  object-position: left center;
+  display: block;
+}
+
+/* Charcoal veil over the banner. Two jobs: the vertical pass runs to full
+   charcoal at the top and bottom edges so the section joins the testimonials
+   above and the footer below without a seam - the banner is darker than
+   --charcoal, so an unfaded edge reads as a hole in the page - and the
+   horizontal pass lifts the left, where the display type sits, while leaving
+   the middle thin enough for the rust rim-light to carry through. */
+.contact__bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      var(--charcoal) 0%,
+      rgba(26, 26, 26, 0.55) 22%,
+      rgba(26, 26, 26, 0.55) 74%,
+      var(--charcoal) 100%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(26, 26, 26, 0.62) 0%,
+      rgba(26, 26, 26, 0.28) 45%,
+      rgba(26, 26, 26, 0.5) 100%
+    );
+}
+
 .contact__inner {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1.3fr;
   gap: 6rem;
@@ -144,8 +195,14 @@
   transform: translateX(4px) translateY(-4px);
 }
 
+/* Was a 4% cream wash, which worked over flat charcoal but let the banner
+   through behind the inputs. Now a smoked panel: opaque enough on its own that
+   the fields read at any crop, with the blur as a progressive extra where it
+   is supported. */
 .contact__form-wrap {
-  background: rgba(245, 240, 232, 0.04);
+  background: rgba(18, 18, 18, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(245, 240, 232, 0.1);
   border-radius: 6px;
   padding: 3rem;
@@ -324,6 +381,20 @@
   .contact__inner {
     grid-template-columns: 1fr;
     gap: 3rem;
+  }
+  /* The column stacks here, so the section goes tall and narrow and `cover`
+     crops to a magnified slice of the sculpture that runs the full height
+     behind the copy - not the wide, mostly-empty frame the scrim above was
+     tuned against. Damp it down and drop the horizontal pass, which no longer
+     lines up with anything now that there is no left column. */
+  .contact__bg-scrim {
+    background: linear-gradient(
+      180deg,
+      var(--charcoal) 0%,
+      rgba(26, 26, 26, 0.78) 18%,
+      rgba(26, 26, 26, 0.78) 78%,
+      var(--charcoal) 100%
+    );
   }
   .contact__row {
     grid-template-columns: 1fr;
