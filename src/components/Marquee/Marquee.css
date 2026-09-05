@@ -1,50 +1,168 @@
+/* These two are read back by Marquee.tsx at measure time, and that is the whole
+   reason they are registered. An unregistered custom property computes to its
+   own token stream, so getPropertyValue() hands JS the literal string
+   "clamp(14px, 2.8vw, 42px)" - parseFloat gives NaN, the component silently
+   falls back to its defaults, and the ribbon gets drawn at an amplitude nobody
+   chose while CSS lays the band out at the real one. Giving them a <length>
+   syntax makes the computed value a resolved pixel figure, so the two agree.
+
+   Not decorative: delete these and the band quietly goes back to being wrong. */
+@property --marquee-amp {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 24px;
+}
+@property --marquee-ribbon {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 44px;
+}
+
+/* The band is a ribbon on the page, not a stripe across it.
+
+   Nothing here paints a background any more: the rust is the stroke on the
+   wave path, so the page shows above and below it and the section reads as a
+   ribbon laid over the page. Marquee.tsx builds the geometry; these three
+   custom properties are the only things that decide how it looks, and it reads
+   them back out at measure time - so this file stays the place the band is
+   designed, even though the path is generated in JS. */
 .marquee {
-  background: var(--rust);
+  /* Peak-to-trough is twice this. The wavelength is solved to land near one
+     viewport, so amplitude and wavelength scale together and the *slope* - which
+     is what the eye actually reads as "how wavy" - stays around 8 degrees at
+     every width. A fixed pixel amplitude would be a gentle roll on a desktop
+     and a rollercoaster on a phone. */
+  --marquee-amp: clamp(14px, 2.8vw, 42px);
+  /* Ribbon thickness. Wide enough to carry the type with air above and below,
+     narrow enough that the curve still reads as a curve rather than a slab. */
+  --marquee-ribbon: clamp(34px, 4.4vw, 54px);
+  --marquee-font: clamp(0.95rem, 1.3vw, 1.35rem);
+
+  /* The ribbon is a brand object, not a page surface: deep rust carrying cream
+     type in both themes, the way the always-dark panels keep their colours.
+     Left to invert it became a pale salmon bar with near-black type - legible,
+     but the opposite of what it is in the light theme.
+
+     Held here on the ribbon rather than by adding .marquee to the opt-out list
+     in index.css, and that distinction matters: the band also has to hand off
+     to whatever section sits under it, and *that* colour must follow the theme.
+     Holding the whole element would have frozen --mist at its light value and
+     painted a pale slab under the wave on a dark page. */
+  --ribbon: #c84b2f;
+  --ribbon-ink: #f5f0e8;
+  /* Air above and below. The old band was a full-bleed stripe that could butt
+     straight into its neighbours; a ribbon needs to be seen to float over the
+     page, and without this it touches the dark section under it. */
+  --marquee-pad: clamp(1rem, 2.4vw, 2.25rem);
+
+  position: relative;
+  width: 100%;
+  padding-block: var(--marquee-pad);
+  /* The ribbon runs off both ends of the viewport by design - the path is built
+     wider than the screen so neither cap is ever visible. */
   overflow: hidden;
-  padding: 1rem 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  /* Holds the band's height for the one frame before the measurement lands, so
+     the page below does not jump when the SVG appears. Same arithmetic the
+     component uses, plus the padding, since box-sizing is border-box. */
+  min-height: calc(
+    var(--marquee-amp) * 2 + var(--marquee-ribbon) + 12px + var(--marquee-pad) * 2
+  );
 }
 
-/* Spacing lives on the children, not as `gap`. With gap, the track is
-   content*2 + gap*(2n-1) wide, so -50% lands half a gap short of one full cycle
-   and the loop visibly hitches. Per-child margin makes every item the same
-   width, which makes -50% exactly one cycle. */
-.marquee__track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+/* As a divider the band is not a thing sitting in the section above - it is the
+   join between two sections. The section below is painted inside the band, from
+   the underside of the ribbon down, so it has to reach the band's own bottom
+   edge: any padding there would be a stripe of the *upper* section showing
+   below the wave, which is the gap this modifier exists to close. Top padding
+   stays, because that side really is breathing room. */
+.marquee--divider {
+  padding-bottom: 0;
+  /* One pad, not two. The floor above budgets for padding on both sides; left
+     as-is it reserves height for a bottom padding this modifier has just
+     removed, and that surplus is exactly the cream strip under the wave. */
+  min-height: calc(
+    var(--marquee-amp) * 2 + var(--marquee-ribbon) + 12px + var(--marquee-pad)
+  );
 }
 
-.marquee__track > * {
-  margin-right: 1.5rem;
+/* Off-screen rather than hidden: the component measures real text metrics from
+   this, and a display:none subtree has none to give. */
+.marquee__probe {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
+.marquee__svg {
+  display: block;
+  width: 100%;
+  /* So the hand-off fill can overshoot the band's bottom edge - see the note in
+     Marquee.tsx. The band's own overflow is what actually cuts it, and nothing
+     else here reaches the SVG's bounds: the ribbon's extremes sit a couple of
+     pixels inside them by construction. */
+  overflow: visible;
 }
 
-.marquee__item {
+/* The ribbon and the words are the same path - this is it stroked. */
+.marquee__ribbon {
+  fill: none;
+  stroke: var(--ribbon);
+  stroke-width: var(--marquee-ribbon);
+  /* butt, not round: the ends are off-screen, and a round cap on a stroke this
+     thick would bulge the silhouette where the path turns. */
+  stroke-linecap: butt;
+  /* Joins, though, must be round. The wave is a run of cubic segments, and the
+     default miter throws a spike outward at every join - measured about 2px on
+     a 34px stroke, which is exactly what pushed the trough into the band edge
+     and got it clipped flat on phones. */
+  stroke-linejoin: round;
+}
+
+.marquee__text {
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: var(--marquee-font);
   letter-spacing: 0.08em;
-  color: var(--cream);
+  fill: var(--ribbon-ink);
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Puts the type on the centreline of the stroke. Bebas is caps-only with a
+     deep unused descent, so an alphabetic baseline would ride high in a band
+     this thick. */
+  dominant-baseline: central;
+  white-space: pre;
 }
 
-.marquee__dot {
-  display: flex;
-  align-items: center;
-  color: rgba(245, 240, 232, 0.4);
+.marquee__sep {
+  fill: color-mix(in srgb, var(--ribbon-ink) 45%, transparent);
+  font-size: 0.78em;
 }
 
-@keyframes marqueeScroll {
+/* One repetition of travel per loop. The geometry guarantees the picture is
+   identical at both ends of that, so linear timing and no fade are all it takes
+   for the seam to be invisible. */
+.marquee__scroll {
+  animation: marqueeRibbon var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes marqueeRibbon {
   from {
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-1 * var(--marquee-shift, 0px)));
+  }
+}
+
+.marquee:hover .marquee__scroll {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__scroll {
+    animation: none;
   }
 }

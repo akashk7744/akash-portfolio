@@ -1,5 +1,10 @@
 .hero {
   --hero-scroll: 0;
+  /* The veil over the footage, as raw channels rather than a colour, so the
+     alpha ramp below stays exactly as it was tuned and only the colour swings
+     with the theme. The video is the same warm footage in both modes; what
+     changes is whether it is being read through cream or through ink. */
+  --hero-veil: 245, 240, 232;
   position: relative;
   min-height: 100svh;
   display: flex;
@@ -24,7 +29,7 @@
 }
 
 /* Backdrop stack, bottom to top: video (0), scrim (0), dot grid (1),
-   vignette (1), copy and badge (2). The video is the only opaque layer, so
+   copy and badge (2). The video is the only opaque layer, so
    everything above it is what keeps the ink-on-cream copy readable. */
 .hero__bg {
   position: absolute;
@@ -47,19 +52,85 @@
 /* Cream veil over the footage. Heaviest on the left, where the headline and
    the stats sit, and thinnest on the right, where only the badge is - so the
    animation still reads as motion without the copy having to fight it. The
-   floor lifts as the hero scrolls away, matching the vignette. */
+   floor lifts as the hero scrolls away. */
 .hero__bg-scrim {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(
       100deg,
-      rgba(245, 240, 232, 0.87) 0%,
-      rgba(245, 240, 232, 0.8) 38%,
-      rgba(245, 240, 232, 0.6) 68%,
-      rgba(245, 240, 232, 0.46) 100%
+      rgba(var(--hero-veil), 0.87) 0%,
+      rgba(var(--hero-veil), 0.8) 38%,
+      rgba(var(--hero-veil), 0.6) 68%,
+      rgba(var(--hero-veil), 0.46) 100%
     ),
-    rgba(245, 240, 232, calc(0.12 * var(--hero-scroll)));
+    rgba(var(--hero-veil), calc(0.12 * var(--hero-scroll)));
+}
+
+/* Ink veil in dark mode, and a heavier one: cream over bright footage lands
+   somewhere pale whatever the alpha, but ink over the same footage keeps
+   colour coming through, so the right-hand stops have to be pulled up or the
+   sphere glows hard enough to pull the eye off the headline. Everything to
+   the left of the badge stays comfortably above 4.5:1. */
+:root[data-theme='dark'] .hero {
+  --hero-veil: 18, 16, 14;
+}
+
+/* Veiling alone is not enough here. The footage is bright, so even a 93% ink
+   veil composites to a mid grey - and the hero would sit visibly lighter than
+   the near-black sections under it, like a seam across the page. Dimming the
+   source instead lets the veil go back to doing contrast work, and the extra
+   saturation keeps the sphere a warm glow rather than grey soup. */
+:root[data-theme='dark'] .hero__bg-video {
+  filter: brightness(0.34) saturate(1.35) contrast(1.05);
+}
+
+/* Heavy enough that the footage stops shaping the section.
+
+   The earlier ramp let roughly a third of the video through on the right, and
+   the video is a bright sphere on a dark ground - so its own falloff was
+   painting a lens vignette into the hero: dark corners, lit middle, exactly the
+   layer that was deleted from the markup. There is nothing to remove in CSS for
+   that one, because it was never a gradient; it was the picture. Veiling it
+   almost out leaves the sphere as a faint warm texture and the hero as a flat
+   dark field that matches the page it sits on. */
+:root[data-theme='dark'] .hero__bg-scrim {
+  background:
+    linear-gradient(
+      100deg,
+      rgba(var(--hero-veil), 0.955) 0%,
+      rgba(var(--hero-veil), 0.94) 38%,
+      rgba(var(--hero-veil), 0.9) 68%,
+      rgba(var(--hero-veil), 0.86) 100%
+    ),
+    rgba(var(--hero-veil), calc(0.12 * var(--hero-scroll)));
+}
+
+/* Hand-off. The backdrop resolves to the page ground before the section ends.
+
+   Without it the hero finishes on whatever the video and the scrim happen to
+   composite to in its last row, against the page's own rgb(245, 240, 232), and
+   every section that follows meets a hard line across the full width. That went
+   unnoticed while the marquee below was a solid rust bar, because such an edge
+   reads as a designed boundary; the moment the band went transparent above its
+   wave, the seam had nothing to hide behind.
+
+   No flat colour could be matched to that edge from below, either: the scrim
+   runs 0.87 to 0.46 across the width and the video underneath it is moving. It
+   has to be fixed at the source, which is here.
+
+   Sits above the dot grid - later sibling, same z-index - and below the copy,
+   so it fades the backdrop without touching the type. */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(56px, 9vh, 120px);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--cream) 0%, transparent 100%);
 }
 
 /* Dot lattice that tightens and strengthens on scroll - the CSS answer to the
@@ -75,19 +146,6 @@
   opacity: calc(0.06 + 0.24 * var(--hero-scroll));
   mask-image: radial-gradient(ellipse 70% 60% at 30% 45%, transparent 0%, black 85%);
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 45%, transparent 0%, black 85%);
-}
-
-.hero__vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 60% 55% at 30% 45%,
-    transparent 0%,
-    rgba(13, 13, 13, 0.32) 100%
-  );
-  opacity: var(--hero-scroll);
 }
 
 /* The badge hangs in the empty column to the right of the headline, but the
@@ -423,8 +481,7 @@
     opacity: 1;
     transition: none;
   }
-  .hero__grid,
-  .hero__vignette {
+  .hero__grid {
     display: none;
   }
 }

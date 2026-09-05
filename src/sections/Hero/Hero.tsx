@@ -66,7 +66,7 @@ export default function Hero() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  /* Scroll drives one variable; the grid and the vignette both read off it, so
+  /* Scroll drives one variable, which the dot grid reads off, so
      the backdrop tightens and darkens as the hero leaves the viewport. */
   useEffect(() => {
     const section = sectionRef.current;
@@ -102,8 +102,8 @@ export default function Hero() {
   return (
     <section className="hero" id="hero" ref={sectionRef}>
       {/* Backdrop for the whole section. Decorative, so it is hidden from
-          assistive tech and takes no pointer events; the grid, the vignette
-          and a cream scrim all paint over it to keep the copy legible. Under
+          assistive tech and takes no pointer events; the dot grid and a cream
+          scrim paint over it to keep the copy legible. Under
           reduced motion it holds on its first frame instead of looping. */}
       <div className="hero__bg" aria-hidden="true">
         <video
@@ -119,7 +119,6 @@ export default function Hero() {
       </div>
 
       <div className="hero__grid" aria-hidden="true" />
-      <div className="hero__vignette" aria-hidden="true" />
 
       {Lanyard && (
         <div className="hero__lanyard" aria-hidden="true">

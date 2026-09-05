@@ -28,11 +28,17 @@ export default function Home() {
       <ScrollDrawnPath />
       <main>
         <Hero />
-        <Marquee />
+        {/* Each band hands off into whatever sits under it, so the ribbon reads
+            as the boundary between two sections rather than as an object
+            floating in the one above. --panel-dark because .about is held out
+            of the theme inversion and stays that colour in both. */}
+        <Marquee below="var(--panel-dark)" />
         <About />
         <Work />
         <Experience />
-        <Marquee />
+        {/* Process is an ordinary section, so its surface follows the theme -
+            which is why the band reads --mist live rather than holding it. */}
+        <Marquee below="var(--mist)" />
         <Process />
         <Testimonials />
         <Contact />
