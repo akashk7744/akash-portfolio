@@ -53,7 +53,7 @@
 .process-step__num {
   font-family: var(--font-display);
   font-size: 5rem;
-  color: rgba(13, 13, 13, 0.06);
+  color: var(--ghost);
   line-height: 1;
   margin-bottom: 1rem;
   transition: color 0.45s var(--ease-expo);
@@ -156,7 +156,13 @@
 /* Hover belongs to the whole column: the ghost number warms and the icon
    lifts, which is enough to mark the step without shifting any text. */
 .process-step:hover .process-step__num {
-  color: rgba(200, 75, 47, 0.16);
+  color: color-mix(in srgb, var(--rust) 16%, transparent);
+}
+
+/* 16% of anything is invisible against a near-black band, so the warm-up on
+   hover has to carry roughly twice the ink to land as the same gesture. */
+:root[data-theme='dark'] .process-step:hover .process-step__num {
+  color: color-mix(in srgb, var(--rust) 34%, transparent);
 }
 
 .process-step:hover .process-step__title {

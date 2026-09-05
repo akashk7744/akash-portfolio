@@ -45,6 +45,34 @@
   --pd-shadow-lift: 0 34px 60px -34px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
+/* Dark theme. The page is built on four surface tokens plus a shadow, so it
+   inverts here rather than card by card - these cover all sixteen sites.
+
+   Every one of them assumed a light page: the glass is a 48% white wash and
+   both hairlines are ink. On a near-black page that wash becomes a pale grey
+   slab, the hairlines vanish, and the --stone labels sitting on it land at
+   roughly 2:1 - the "ROLE / DURATION / PLATFORM" captions were effectively
+   unreadable. The same failure the experience-card pills had, from the same
+   cause. Inverting the wash puts the cards back *in* the page rather than on
+   top of it, and lets the hairline do the edge instead of the fill. */
+:root[data-theme='dark'] .pd {
+  --pd-hair: rgba(245, 240, 232, 0.13);
+  --pd-hair-strong: rgba(245, 240, 232, 0.24);
+  --pd-glass: rgba(245, 240, 232, 0.05);
+  --pd-glass-hi: rgba(245, 240, 232, 0.1);
+  /* A shadow tuned against cream is invisible on black; deepen it so the cards
+     still sit above the page rather than floating flat on it. */
+  --pd-shadow-card: 0 20px 40px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* A bright inset top rim reads as glass catching light from above. Over a dark
+   page it is just a white line ruled across the top of every card. */
+:root[data-theme='dark'] .pd-fact {
+  box-shadow:
+    0 1px 0 rgba(245, 240, 232, 0.07) inset,
+    var(--pd-shadow-card);
+}
+
 /* Paper grain over the whole page - fixed so it never scrolls with content,
    multiplied so it darkens the cream rather than fogging it. */
 .pd__grain {
@@ -555,7 +583,10 @@
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--stone);
+  /* 0.6rem is small text by WCAG's reckoning and --stone was tuned to sit on
+     cream, where it measured 3.5:1. Mixing toward --ink moves the label away
+     from its surface in whichever theme is active, so one rule covers both. */
+  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
 }
 
 .pd-fact__value {
@@ -962,7 +993,7 @@
   font-family: var(--font-display);
   font-size: 4.2rem;
   line-height: 1;
-  color: rgba(13, 13, 13, 0.05);
+  color: var(--ghost);
   transition: color 0.5s var(--ease-expo);
   user-select: none;
 }
@@ -1132,6 +1163,159 @@
   }
   to {
     background-position: 240% 50%;
+  }
+}
+
+/* ═══ Pager ══════════════════════════════════════════════════════════════
+
+   Where a reader goes after the last paragraph. Built on the same primitives as
+   the fact cards - --pd-glass, --pd-hair, the lift on hover - so it inherits
+   their dark-theme handling rather than needing its own, and reads as part of
+   the page instead of a footer bolted on.
+
+   Each side carries the destination's own accent, which is why --pager-accent
+   is set inline per link: hovering shows you the colour of the case study you
+   are about to open, not the colour of the one you are leaving. */
+.pd-pager {
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--pd-s7);
+}
+
+.pd-pager__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pd-s2);
+  padding-top: var(--pd-s5);
+  border-top: 1px solid var(--pd-hair);
+}
+
+.pd-pager__link {
+  --pager-accent: var(--accent);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.5rem 1.6rem 1.65rem;
+  border-radius: var(--pd-r-md);
+  background: var(--pd-glass);
+  border: 1px solid var(--pd-hair);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  cursor: none;
+  transition:
+    transform 0.55s var(--ease-expo),
+    border-color 0.4s,
+    box-shadow 0.55s var(--ease-expo);
+}
+
+/* The two halves mirror, so the arrows point outward from the middle and each
+   block reads from the edge it sends you to. */
+.pd-pager__link--next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.pd-pager__link:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--pager-accent) 45%, transparent);
+  box-shadow: 0 34px 60px -34px color-mix(in srgb, var(--pager-accent) 60%, transparent);
+}
+
+.pd-pager__link:focus-visible {
+  outline: 2px solid var(--pager-accent);
+  outline-offset: 3px;
+}
+
+/* Accent wash, anchored to the edge the link points at. */
+.pd-pager__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease-expo);
+  background: radial-gradient(
+    340px circle at 0% 50%,
+    color-mix(in srgb, var(--pager-accent) 20%, transparent),
+    transparent 68%
+  );
+}
+
+.pd-pager__link--next .pd-pager__glow {
+  background: radial-gradient(
+    340px circle at 100% 50%,
+    color-mix(in srgb, var(--pager-accent) 20%, transparent),
+    transparent 68%
+  );
+}
+
+.pd-pager__link:hover .pd-pager__glow {
+  opacity: 1;
+}
+
+.pd-pager__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
+  transition: color 0.35s var(--ease-expo);
+}
+
+.pd-pager__link--next .pd-pager__dir {
+  flex-direction: row-reverse;
+}
+
+.pd-pager__link:hover .pd-pager__dir {
+  color: var(--pager-accent);
+}
+
+/* Slides toward the edge it points at - the only thing that moves inside the
+   card, so it reads as direction rather than decoration. */
+.pd-pager__arrow {
+  flex-shrink: 0;
+  transition: transform 0.45s var(--ease-expo);
+}
+
+.pd-pager__link--prev:hover .pd-pager__arrow {
+  transform: translateX(-4px);
+}
+.pd-pager__link--next:hover .pd-pager__arrow {
+  transform: translateX(4px);
+}
+
+.pd-pager__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.pd-pager__meta {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
+}
+
+/* Stacked, and still in reading order: previous above next. Centring the text
+   would leave both arrows pointing at nothing, so each keeps its own edge. */
+@media (max-width: 640px) {
+  .pd-pager__inner {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .pd-pager__link {
+    padding: 1.25rem 1.35rem 1.35rem;
   }
 }
 

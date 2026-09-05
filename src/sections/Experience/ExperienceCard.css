@@ -27,7 +27,9 @@
 .exp-card__index {
   font-family: var(--font-display);
   font-size: 2.2rem;
-  color: var(--mist);
+  /* --mist is a surface, and in dark mode it is a near-black one - so this
+     watermark went invisible. --ghost is the same idea done per theme. */
+  color: var(--ghost);
   line-height: 1;
   margin-bottom: 0.75rem;
 }
@@ -188,7 +190,10 @@
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--stone);
+  /* Small text on a near-white wash: plain --stone measured 3.6:1 here, under
+     AA. Mixing toward --ink moves it away from whatever surface it is on, which
+     is the right direction in either theme - so this one rule serves both. */
+  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
   white-space: nowrap;
   padding: 0.4rem 0.95rem;
   border: 1px solid rgba(255, 255, 255, 0.65);
@@ -257,7 +262,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
   padding: 0.32rem 0.8rem;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.6);
@@ -272,6 +277,50 @@
   color: var(--accent, var(--rust));
   background: #fff;
   border-color: #fff;
+}
+
+/* Every pill on this card is built the same way: a white wash, a white rim,
+   and a --stone label. On the light card that reads as frosted glass; left
+   alone on a dark one it stays a pale grey pill with grey text on it - barely
+   2:1, which is the grey-on-grey the timeline was showing. Invert the wash and
+   lift the label toward --ink and they read as pills again. */
+:root[data-theme='dark'] .exp-card__tag,
+:root[data-theme='dark'] .exp-card__period {
+  background: rgba(245, 240, 232, 0.06);
+  border-color: rgba(245, 240, 232, 0.16);
+}
+
+:root[data-theme='dark'] .exp-card__tag:hover {
+  color: var(--accent, var(--rust));
+  background: rgba(245, 240, 232, 0.14);
+  border-color: rgba(245, 240, 232, 0.3);
+}
+
+/* Glass picks up far less light from a dark surround, so the panel rim and its
+   inner highlights come down to roughly a third - at full strength they draw a
+   hard white outline around every card. Same treatment the header pill gets. */
+:root[data-theme='dark'] .exp-card__content {
+  border-color: rgba(245, 240, 232, 0.14);
+  box-shadow:
+    0 10px 34px -18px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(245, 240, 232, 0.14),
+    inset 0 -1px 1px rgba(245, 240, 232, 0.06),
+    inset 0 0 30px rgba(245, 240, 232, 0.03);
+}
+
+:root[data-theme='dark'] .exp-card__content:hover {
+  border-color: rgba(245, 240, 232, 0.24);
+  box-shadow:
+    0 18px 46px -20px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(245, 240, 232, 0.2),
+    inset 0 -1px 1px rgba(245, 240, 232, 0.09),
+    inset 0 0 30px rgba(245, 240, 232, 0.05);
+}
+
+/* And the rule above the chip row: a 60%-white hairline is a bright seam on a
+   dark card, where on the light one it only ever read as a soft edge. */
+:root[data-theme='dark'] .exp-card__tags {
+  border-top-color: rgba(245, 240, 232, 0.12);
 }
 
 /* ── Responsive ── */

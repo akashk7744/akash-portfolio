@@ -14,6 +14,7 @@ import {
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Building2,
   CalendarRange,
@@ -939,6 +940,77 @@ function useBackTarget(): BackTarget {
  */
 const ISSUE_BY_SLUG = new Map(PROJECTS.map((p) => [p.slug, p.id]));
 
+/* ────────────────────────────────────────────────────────────────────────────
+   Pager - where to go after the last paragraph
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* Ordered by the work grid rather than by PROJECT_DETAILS, which is keyed by
+   slug and so has no running order of its own. The sequence a reader steps
+   through should be the one they saw on the way in. Filtered to entries that
+   actually have a case study, so listing a project without one can never
+   produce a link to a "Project not found" page. */
+const CASE_STUDIES = PROJECTS.filter((project) => PROJECT_DETAILS[project.slug]);
+
+/**
+ * One end of the pager.
+ *
+ * The direction alone ("Next →") makes the reader guess what they are about to
+ * open, so the destination names itself: label, title and category. The
+ * destination's own accent rides along too, which gives the card a different
+ * colour from the page it is sitting on - a small preview of where the link
+ * goes rather than a repeat of where you are.
+ */
+function PagerLink({ project, dir }: { project: (typeof PROJECTS)[number]; dir: 'prev' | 'next' }) {
+  const isNext = dir === 'next';
+  const Arrow = isNext ? ArrowRight : ArrowLeft;
+
+  return (
+    <Link
+      to={`/project/${project.slug}`}
+      className={`pd-pager__link pd-pager__link--${dir}`}
+      style={{ '--pager-accent': project.color } as React.CSSProperties}
+      /* rel gives the sequence to browsers and crawlers; aria-label carries the
+         destination for screen readers, since the visible label is split across
+         three elements. */
+      rel={dir}
+      aria-label={`${isNext ? 'Next' : 'Previous'} project: ${project.title}`}
+      data-cursor
+    >
+      <span className="pd-pager__glow" aria-hidden="true" />
+      <span className="pd-pager__dir">
+        <Arrow className="pd-pager__arrow" size={13} strokeWidth={2.5} aria-hidden="true" />
+        {isNext ? 'Next project' : 'Previous project'}
+      </span>
+      <span className="pd-pager__title">{project.title}</span>
+      <span className="pd-pager__meta">{project.category}</span>
+    </Link>
+  );
+}
+
+/**
+ * Wraps at both ends. With nine case studies in a loop there is no natural
+ * last page, and stopping dead on one would leave a reader who got there by
+ * paging with nowhere to go but the back button - while hiding the spent side
+ * would drop half the row and shift the other half across the page.
+ */
+function ProjectPager({ slug }: { slug: string }) {
+  const here = CASE_STUDIES.findIndex((project) => project.slug === slug);
+  if (here === -1 || CASE_STUDIES.length < 2) return null;
+
+  const count = CASE_STUDIES.length;
+  const prev = CASE_STUDIES[(here - 1 + count) % count];
+  const next = CASE_STUDIES[(here + 1) % count];
+
+  return (
+    <nav className="pd-pager" aria-label="More projects">
+      <Reveal className="pd-pager__inner">
+        <PagerLink project={prev} dir="prev" />
+        <PagerLink project={next} dir="next" />
+      </Reveal>
+    </nav>
+  );
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -1036,6 +1108,8 @@ export default function ProjectDetail() {
         <ProcessSection steps={detail.process} />
 
         <OutcomeSection outcome={detail.outcome} tools={detail.tools} />
+
+        <ProjectPager slug={detail.slug} />
       </main>
 
       <Lightbox
