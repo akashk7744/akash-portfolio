@@ -16,9 +16,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
+    /* No baseUrl: TypeScript 6 deprecates it (TS5101) and 7 drops it. Under
+       moduleResolution "bundler" the paths below already resolve relative to
+       this file, and Vite carries the matching alias in vite.config.ts. */
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src", "vite-env.d.ts"]
