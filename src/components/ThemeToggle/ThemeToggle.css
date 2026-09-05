@@ -1,0 +1,308 @@
+/* Day/night switch. See ThemeToggle.tsx for what each piece is; this file is
+   the choreography and the palette.
+
+   Four clocks, deliberately different, because one shared duration is what
+   makes a toggle feel like a checkbox:
+
+     thumb    560ms  the body being moved - the slowest thing, and the one the
+                     eye tracks, so it gets the longest settle
+     arcs     560ms  + 0 / 55 / 105ms delay - light trailing the body
+     scenes   380ms  a scene change should be over before the move is
+     craters  260ms  detail, gone early, so the disc arrives already changed
+
+   Everything is transform and opacity apart from the two colour fades, so the
+   whole control composites. */
+.theme-toggle {
+  /* Height matches the 32px social circles beside it exactly - the pill is
+     wider, but the row keeps one baseline and one rhythm. */
+  --tt-h: 32px;
+  --tt-w: 62px;
+  --tt-pad: 3px;
+  --tt-thumb: calc(var(--tt-h) - var(--tt-pad) * 2);
+  --tt-travel: calc(var(--tt-w) - var(--tt-h));
+
+  /* Fast off the mark, long soft settle, no overshoot. Deliberately not the
+     site's --ease-back: a bounce here would read as playful, and this control
+     should read as machined. */
+  --tt-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --tt-move: 560ms;
+
+  /* Sky. Warm taupe by day, so the pill still has presence on cream glass - a
+     cream sky would dissolve into the header - and warm near-black by night.
+     Both are mixed from the palette rather than picked, so they stay in
+     temperature with the rest of the site. */
+  /* Stone on its own goes grey-brown at this density and reads as a smudge next
+     to the cream bar; a little gold in the top stop pulls it back to warm
+     daylight without tipping into yellow. */
+  --tt-sky-top: color-mix(in srgb, var(--stone) 82%, var(--gold));
+  --tt-sky-bottom: color-mix(in srgb, var(--stone) 40%, var(--cream));
+  --tt-body: var(--rust);
+  --tt-scenery: var(--cream);
+  --tt-arc: rgba(245, 240, 232, 0.5);
+
+  position: relative;
+  display: block;
+  width: var(--tt-w);
+  height: var(--tt-h);
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 300ms var(--tt-ease);
+}
+
+/* Night. Only these five values change - every rule below is written against
+   the custom properties, so both states share one set of geometry. */
+:root[data-theme='dark'] .theme-toggle {
+  --tt-sky-top: #232019;
+  --tt-sky-bottom: var(--ink);
+  --tt-body: var(--cream);
+  --tt-scenery: var(--cream);
+  --tt-arc: rgba(245, 240, 232, 0.13);
+}
+
+/* 62x32 is under the 44px target height, and the pill cannot grow without
+   breaking the row - so the hit area grows instead, on a pseudo-element nobody
+   can see. Height only: the pill is already well over 44 wide. */
+.theme-toggle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: max(100%, var(--tap));
+  transform: translateY(-50%);
+}
+
+/* ── the track ────────────────────────────────────────────────────────── */
+
+.theme-toggle__track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--tt-sky-top) 0%, var(--tt-sky-bottom) 100%);
+  /* Depth, in three parts: the pill casting on the bar, a lit lower rim where
+     light bounces back up into it, and a darkening under the top edge so the
+     sky reads as recessed rather than printed on. */
+  box-shadow:
+    0 1px 2px rgba(13, 13, 13, 0.18),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 2px 5px rgba(13, 13, 13, 0.32);
+  transition:
+    background 420ms var(--tt-ease),
+    box-shadow 300ms var(--tt-ease);
+}
+
+/* ── the ripple ───────────────────────────────────────────────────────── */
+
+/* Rings centred on the thumb's resting centre and clipped by the track. They
+   carry the same travel as the thumb but start late, so the light is always a
+   little behind the body casting it. */
+.theme-toggle__arc {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tt-pad) + var(--tt-thumb) / 2);
+  border-radius: 50%;
+  background: var(--tt-arc);
+  /* The centring lives in transform so that `translate` is left free to carry
+     the travel - the two properties animate independently. */
+  transform: translate(-50%, -50%);
+  /* Promoted for the same reason as the thumb: the palette crossfade running
+     alongside this pins the main thread near 30fps, and a composited translate
+     keeps going at refresh rate regardless. */
+  will-change: translate;
+  transition:
+    translate var(--tt-move) var(--tt-ease),
+    opacity 420ms var(--tt-ease),
+    background 420ms var(--tt-ease);
+}
+
+.theme-toggle__arc--1 {
+  width: 44px;
+  height: 44px;
+  opacity: 0.55;
+  transition-delay: 0ms;
+}
+.theme-toggle__arc--2 {
+  width: 66px;
+  height: 66px;
+  opacity: 0.38;
+  transition-delay: 55ms;
+}
+.theme-toggle__arc--3 {
+  width: 90px;
+  height: 90px;
+  opacity: 0.22;
+  transition-delay: 105ms;
+}
+
+:root[data-theme='dark'] .theme-toggle__arc {
+  translate: var(--tt-travel) 0;
+}
+
+/* ── the two scenes ───────────────────────────────────────────────────── */
+
+.theme-toggle__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--tt-scenery);
+  transition:
+    opacity 380ms var(--tt-ease),
+    translate 380ms var(--tt-ease),
+    scale 380ms var(--tt-ease);
+}
+
+/* Each scene leaves in the direction it belongs to - stars lift and shrink
+   away, clouds sink through the floor they were sitting on. Two straight
+   cross-fades would read as a dissolve; this reads as weather. */
+.theme-toggle__scene--night {
+  opacity: 0;
+  translate: 0 -4px;
+  scale: 0.86;
+}
+.theme-toggle__scene--day {
+  opacity: 0.92;
+  translate: 0 0;
+  scale: 1;
+}
+
+:root[data-theme='dark'] .theme-toggle__scene--night {
+  opacity: 0.95;
+  translate: 0 0;
+  scale: 1;
+}
+:root[data-theme='dark'] .theme-toggle__scene--day {
+  opacity: 0;
+  translate: 0 7px;
+  scale: 1;
+}
+
+/* ── the thumb ────────────────────────────────────────────────────────── */
+
+.theme-toggle__thumb {
+  position: absolute;
+  top: var(--tt-pad);
+  left: var(--tt-pad);
+  width: var(--tt-thumb);
+  height: var(--tt-thumb);
+  border-radius: 50%;
+  background: var(--tt-body);
+  /* Contact shadow plus a lit top edge: the disc sits *in* the track rather
+     than floating over it, which is what the reference's sun and moon both do. */
+  box-shadow:
+    0 2px 4px rgba(13, 13, 13, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -2px 3px rgba(13, 13, 13, 0.16);
+  /* The one piece of motion the eye actually tracks, so it gets its own layer.
+     Crossfading the page palette costs a full-document repaint per frame and
+     holds the main thread near 30fps; a composited translate is unaffected by
+     that and keeps the thumb gliding at refresh rate. Measured, not assumed -
+     without it the slide inherits the same ~30fps as the background. */
+  will-change: translate;
+  transition:
+    translate var(--tt-move) var(--tt-ease),
+    background 420ms var(--tt-ease),
+    scale 260ms var(--tt-ease);
+}
+
+:root[data-theme='dark'] .theme-toggle__thumb {
+  translate: var(--tt-travel) 0;
+}
+
+/* Craters, placed off the moon's own radius so they hold if the pill is ever
+   rescaled. */
+.theme-toggle__crater {
+  position: absolute;
+  border-radius: 50%;
+  /* Only just there. Craters carry the read at a glance, but pushed any darker
+     or any larger the moon stops being a moon and starts being a face. */
+  background: color-mix(in srgb, var(--stone) 32%, var(--cream));
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 260ms var(--tt-ease),
+    scale 260ms var(--tt-ease);
+}
+
+.theme-toggle__crater--1 {
+  width: 7px;
+  height: 7px;
+  left: 4.5px;
+  bottom: 4.5px;
+}
+.theme-toggle__crater--2 {
+  width: 5px;
+  height: 5px;
+  right: 4.5px;
+  bottom: 6px;
+}
+.theme-toggle__crater--3 {
+  width: 3.5px;
+  height: 3.5px;
+  right: 7.5px;
+  top: 4.5px;
+}
+
+/* Late in, early out. Going dark they arrive after the disc has set off, so the
+   moon assembles as it travels; going light they are gone almost at once, so
+   nothing crater-shaped survives onto the sun. */
+:root[data-theme='dark'] .theme-toggle__crater {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 160ms;
+}
+
+/* ── pointer states ───────────────────────────────────────────────────── */
+
+/* Barely there on purpose. This is a 32px control in a header - 5% is the
+   difference between "it responded" and "it jumped at me". */
+.theme-toggle:hover {
+  transform: scale(1.05);
+}
+
+.theme-toggle:hover .theme-toggle__track {
+  box-shadow:
+    0 2px 6px rgba(13, 13, 13, 0.24),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 2px 5px rgba(13, 13, 13, 0.32);
+}
+
+/* Press compresses the control and the thumb a little further, so the feedback
+   lands under the finger rather than around it. Short, because a press has to
+   register on the same frame as the pointer. */
+.theme-toggle:active {
+  transform: scale(0.955);
+  transition-duration: 110ms;
+}
+
+.theme-toggle:active .theme-toggle__thumb {
+  scale: 0.93;
+  transition-duration: 110ms;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+/* ── reduced motion ───────────────────────────────────────────────────── */
+
+/* The switch still switches - it stops travelling. Delays go too, or the
+   staggered arcs would land as a visible three-step flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-toggle * {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .theme-toggle:hover {
+    transform: none;
+  }
+}

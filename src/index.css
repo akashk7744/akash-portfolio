@@ -4,6 +4,8 @@
    first paint. */
 
 :root {
+  color-scheme: light;
+
   --cream: #f5f0e8;
   --ink: #0d0d0d;
   --charcoal: #1a1a1a;
@@ -13,6 +15,19 @@
   --sage: #7a9e7e;
   --mist: #e8e4dc;
   --deep: #0a0a0f;
+
+  /* The surface the always-dark panels are painted in. Constant across themes,
+     because those panels are held out of the inversion - so anything that has
+     to line up with one from outside it reads this rather than --ink, which
+     does invert. The marquee's hand-off fill is the reason it exists. */
+  --panel-dark: #0d0d0d;
+
+  /* Watermark ink for the oversized step numbers that sit behind content.
+     Faint enough to read as texture rather than as a number you are meant to
+     read - which is exactly why it cannot be a plain tint of --ink: at 6% on
+     cream it is a pale grey, and at 6% on a near-black page it is nothing at
+     all. It gets its own value per theme instead. */
+  --ghost: rgba(13, 13, 13, 0.06);
 
   --font-display: 'Bebas Neue', sans-serif;
   --font-serif: 'DM Serif Display', serif;
@@ -45,6 +60,198 @@
 @media (max-width: 768px) {
   :root {
     --gutter: 1.5rem;
+  }
+}
+
+/* Semantic aliases.
+
+   The palette above is the single source of truth - these only give the same
+   eight values a role-based name, so new components can ask for a surface or
+   a border without knowing it is called "mist". Nothing is redefined per
+   theme here: the aliases inherit whatever the palette resolves to, which is
+   what stops a second theme system growing next to the first one. */
+:root {
+  --bg-primary: var(--cream);
+  --bg-secondary: var(--mist);
+  --surface: var(--mist);
+  --card-background: var(--mist);
+  --text-primary: var(--ink);
+  --text-secondary: var(--stone);
+  --border: color-mix(in srgb, var(--stone) 35%, transparent);
+  --accent: var(--rust);
+  --accent-hover: color-mix(in srgb, var(--rust) 82%, var(--ink));
+}
+
+/* ── Dark theme ────────────────────────────────────────────────────────────
+
+   The site is built almost entirely on the eight tokens above, so the dark
+   theme is those eight tokens re-valued - not a second stylesheet. --cream and
+   --ink keep their *roles* (page surface, and the ink that goes on it) and
+   simply trade ends of the scale, which means every rule that pairs them stays
+   legible by construction: an inverted button is still inverted, a hairline at
+   12% ink is still a hairline.
+
+   The attribute is stamped by the inline script in index.html before the first
+   paint, so nothing here ever flashes.
+
+   Contrast, measured against WCAG 2.1 relative luminance:
+     body text  #f2ede4 on #12100e  16.3:1  (AAA)
+     muted      #948a79 on #12100e   5.3:1  (AA)
+     accent     #e0654a on #12100e   5.5:1  (AA)
+   The light theme's body pair measures 17.1:1 for comparison. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Warm near-black rather than #000: the whole palette is warm, and a neutral
+     black next to it reads as a different site. */
+  --cream: #12100e;
+  --ink: #f2ede4;
+  --charcoal: #e6e0d5;
+  --mist: #1d1a16;
+  /* Nudged up a step - stone was tuned to sit *on* cream, and needs a little
+     more light to clear AA against a near-black one. */
+  --stone: #948a79;
+  /* Saturated reds lose contrast fastest on dark surfaces; rust at its light
+     value measures 4.1:1 here, so both accents are lifted to clear AA. */
+  --rust: #e0654a;
+  --gold: #e0b95a;
+  --sage: #8fb493;
+  --ghost: rgba(242, 237, 228, 0.1);
+}
+
+/* Surfaces that were already dark by design stay exactly as drawn.
+
+   Without this they would invert along with everything else and the About and
+   Contact panels would turn *light* in dark mode - the page rhythm flipped
+   inside out. Re-declaring the base palette on these roots takes them out of
+   the inversion entirely: in dark mode they are simply unchanged, and the page
+   around them has come to meet them. */
+:root[data-theme='dark'] .nav,
+:root[data-theme='dark'] .nav__mobile,
+:root[data-theme='dark'] .intro,
+:root[data-theme='dark'] .about,
+:root[data-theme='dark'] .contact,
+:root[data-theme='dark'] .footer,
+:root[data-theme='dark'] .projects-hero {
+  --cream: #f5f0e8;
+  --ink: var(--panel-dark);
+  --charcoal: #1a1a1a;
+  --mist: #e8e4dc;
+  --stone: #8c8272;
+  --rust: #c84b2f;
+  --gold: #d4a843;
+  --sage: #7a9e7e;
+  --ghost: rgba(13, 13, 13, 0.06);
+}
+
+/* ── Theme transition ──────────────────────────────────────────────────────
+
+   The palette crossfades by animating the eight tokens themselves, not the
+   thousands of declarations that read them. @property gives each one a real
+   colour type, which is what makes it interpolable; everything downstream is
+   already a var() of one of them, so the whole page follows for free.
+
+   The obvious version of this - `html.theme-shifting *` with a transition on
+   background-color, color and border-color - was measured on this page at
+   ~180ms before the toggle's thumb moved at all and 4 rendered frames in the
+   first 400ms, because it hands every element in the document a seven-property
+   transition to set up. Animating the tokens instead gets first movement down
+   to ~65ms.
+
+   It does not get the page to 60fps, and nothing will: a palette crossfade
+   repaints the whole document every frame, and this page measures ~22-30fps
+   while it runs whether nine tokens are animated or one. Removing the
+   backdrop-filters, the shadows or the hero video each moved it by two or three
+   frames, so the cost is the breadth of the repaint rather than any one effect.
+   That is survivable for colour, which has no edges to stutter - and the one
+   thing that does move, the toggle's thumb, is on its own compositor layer so
+   it stays smooth over the top. See ThemeToggle.css.
+
+   Registering these also makes them type-checked, so only real colours belong
+   in this list: --hero-veil is raw channels ("245, 240, 232") and is
+   deliberately absent. */
+@property --cream {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5f0e8;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0d0d0d;
+}
+@property --charcoal {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1a1a1a;
+}
+@property --stone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8c8272;
+}
+@property --rust {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c84b2f;
+}
+@property --gold {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d4a843;
+}
+@property --sage {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7a9e7e;
+}
+@property --mist {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8e4dc;
+}
+@property --ghost {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(13, 13, 13, 0.06);
+}
+
+:root {
+  /* Shorter than the thumb travel on purpose: the palette is the backdrop to
+     the gesture, not the gesture, and it also holds the main thread near 30fps
+     while it runs - so it should be gone before the thumb has finished. */
+  --theme-shift: 460ms;
+  /* Fast off the mark, long soft settle, no overshoot - the palette should
+     arrive rather than snap or bounce. */
+  --ease-theme: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Switched on for the length of a change and then switched back off, by
+   setTheme() in useTheme.ts - so a stale transition can never sit on the root
+   waiting to lag something unrelated.
+
+   The always-dark islands below re-declare these same tokens with values that
+   do not differ between themes, which is what keeps the header, the About panel
+   and the footer perfectly still while the page around them crossfades. The
+   toggle lives in one of those islands, so its own choreography is untouched. */
+html.theme-shifting {
+  transition:
+    --cream var(--theme-shift) var(--ease-theme),
+    --ink var(--theme-shift) var(--ease-theme),
+    --charcoal var(--theme-shift) var(--ease-theme),
+    --stone var(--theme-shift) var(--ease-theme),
+    --rust var(--theme-shift) var(--ease-theme),
+    --gold var(--theme-shift) var(--ease-theme),
+    --sage var(--theme-shift) var(--ease-theme),
+    --mist var(--theme-shift) var(--ease-theme),
+    --ghost var(--theme-shift) var(--ease-theme);
+}
+
+/* Nothing to cross-fade into if the visitor asked for less motion - the palette
+   just changes. setTheme skips the class entirely, so this is belt and braces. */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-shifting {
+    transition-duration: 0.01ms;
   }
 }
 

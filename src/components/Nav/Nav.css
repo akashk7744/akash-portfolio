@@ -248,6 +248,7 @@
 
 .nav--dark .nav__link,
 .nav--dark .nav__social,
+.nav--dark .theme-toggle,
 .nav--dark .nav__burger span {
   color: var(--cream);
 }
@@ -359,11 +360,20 @@
   list-style: none;
 }
 
+/* Everything on the right of the bar - socials, theme, burger - lives in one
+   flex row rather than each claiming the third grid track, because the socials
+   and the burger are never both present and used to fight over it. */
+.nav__actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
 /* The hairline divider is gone with the cluster it used to split - the links sit
    at the centre of the bar now, so the socials are already visually separate. */
 .nav__socials {
-  grid-column: 3;
-  justify-self: end;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -496,8 +506,6 @@
 }
 
 .nav__burger {
-  grid-column: 3;
-  justify-self: end;
   display: none;
   flex-direction: column;
   gap: 5px;
@@ -608,7 +616,9 @@
 }
 
 /* Collapse to the burger at 900, not 768: logo + six links + CTA measure ~840px of
-   unshrinkable content, so between 769 and ~840 the CTA was pushed off the edge. */
+   unshrinkable content, so between 769 and ~840 the CTA was pushed off the edge.
+   The theme control stays in the bar through all of it - burying a display
+   preference behind a menu is exactly the friction it exists to remove. */
 @media (max-width: 900px) {
   .nav__links,
   .nav__socials {

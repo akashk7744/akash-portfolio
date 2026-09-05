@@ -4,6 +4,8 @@ import { Mail } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { useActiveSection } from '@/hooks/useActiveSection';
+import { useTheme } from '@/hooks/useTheme';
+import ThemeToggle from '@/components/ThemeToggle';
 import { NAV_LINKS } from '@/data/navigation';
 import { SOCIAL_LINKS } from '@/data/social';
 import { CONTACT_LINKS } from '@/data/contact';
@@ -26,6 +28,11 @@ const HEADER_SOCIALS = [...SOCIAL_LINKS, ...CONTACT_LINKS.filter((l) => l.label 
 
 const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   const scrolled = useScrollPosition(60);
+  const theme = useTheme();
+  /* Dark mode puts the pill over an ink page, which is the same problem the
+     dark-hero pages already solved - so it reuses that variant rather than
+     growing a third set of glass values. */
+  const onDarkSurface = dark || theme === 'dark';
   const hidden = useScrollDirection(80);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -85,7 +92,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   return (
     <>
       <nav
-        className={`nav ${dark ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''} ${
+        className={`nav ${onDarkSurface ? 'nav--dark' : ''} ${scrolled ? 'nav--scrolled' : ''} ${
           hidden && !menuOpen ? 'nav--hidden' : ''
         } ${menuOpen ? 'nav--menu-open' : ''}`}
       >
@@ -116,33 +123,40 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           ))}
         </ul>
 
-        <div className="nav__socials">
-          {HEADER_SOCIALS.map(({ label, href, glyph }) => (
-            <a
-              key={label}
-              className="nav__social"
-              href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noreferrer' : undefined}
-              aria-label={label}
-              data-cursor
-            >
-              {glyph}
-            </a>
-          ))}
-        </div>
+        {/* Socials, theme and the burger share one track. The socials drop out
+            at the burger breakpoint but the theme control never does - it is
+            the one thing here that should not need a menu opened to reach. */}
+        <div className="nav__actions">
+          <div className="nav__socials">
+            {HEADER_SOCIALS.map(({ label, href, glyph }) => (
+              <a
+                key={label}
+                className="nav__social"
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                aria-label={label}
+                data-cursor
+              >
+                {glyph}
+              </a>
+            ))}
+          </div>
 
-        <button
-          className={`nav__burger ${menuOpen ? 'open' : ''}`}
-          onClick={toggleMenu}
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-          data-cursor
-        >
-          <span />
-          <span />
-          <span />
-        </button>
+          <ThemeToggle />
+
+          <button
+            className={`nav__burger ${menuOpen ? 'open' : ''}`}
+            onClick={toggleMenu}
+            aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            data-cursor
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </nav>
 
       {/* Kept outside <nav>: the bar's backdrop-filter makes it the containing
