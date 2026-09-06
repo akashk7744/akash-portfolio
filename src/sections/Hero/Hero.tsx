@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback, type ComponentType } from 'react';
 import { HERO_STATS } from '@/data/stats';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useTheme } from '@/hooks/useTheme';
 import type { LanyardProps } from '@/components/Lanyard';
 import './Hero.css';
 
@@ -17,9 +18,20 @@ const REVEAL_DURATION = 0.9;
    the headline, and only for people who haven't asked for less motion. */
 const LANYARD_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
 
+/* One cut of the backdrop per theme, rather than one cut pushed through a
+   filter. Dark mode used to dim the light footage by two thirds to stop it
+   sitting lighter than the sections under it; a cut that was graded dark to
+   begin with does that at the source, and it is a fifth of the weight. Only the
+   theme in play is ever fetched. The %20s are the spaces in the filename. */
+const HERO_VIDEO = {
+  light: '/hero-animation.mp4',
+  dark: '/dark%20mode%20hero%20animation.mp4',
+} as const;
+
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const theme = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const [Lanyard, setLanyard] = useState<ComponentType<LanyardProps> | null>(null);
 
@@ -106,9 +118,13 @@ export default function Hero() {
           scrim paint over it to keep the copy legible. Under
           reduced motion it holds on its first frame instead of looping. */}
       <div className="hero__bg" aria-hidden="true">
+        {/* Keyed on the source so a theme change remounts the element. Swapping
+            src alone leaves the old footage on screen until something calls
+            load(), which React will not do for you. */}
         <video
+          key={HERO_VIDEO[theme]}
           className="hero__bg-video"
-          src="/hero-animation.mp4"
+          src={HERO_VIDEO[theme]}
           autoPlay={!reducedMotion}
           loop
           muted
