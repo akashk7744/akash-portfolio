@@ -191,6 +191,18 @@
   font-weight: 500;
 }
 
+/* The name carries the accent. Scoped to the lead deliberately: it is the only
+   strong in the bio that is a name rather than a term - the other five are
+   emphasis on a phrase and stay cream, or the accent stops meaning anything.
+
+   --rust rather than the literal #c84b2f. .about is held out of the theme
+   inversion, so the token is that exact value here in both themes, and reading
+   it keeps the name in step with the portrait badge and the ribbon instead of
+   drifting from them the first time the brand colour moves. */
+.about__bio .about__lead strong {
+  color: var(--rust);
+}
+
 .about__skills {
   display: grid;
   grid-template-columns: 1fr 1fr;
