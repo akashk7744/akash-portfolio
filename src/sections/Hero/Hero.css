@@ -150,12 +150,18 @@
 
 /* The badge hangs in the empty column to the right of the headline, but the
    canvas is full-bleed so it can be flung across the whole hero without being
-   clipped at a column edge. Shares the content's stacking level so the copy and
-   the scroll nav - which paint later - keep their clicks. */
+   clipped at a column edge.
+
+   It sits above the copy: dragged over the headline the card used to disappear
+   behind it, since sharing --content's level meant the later sibling simply
+   won. The nav is on 99/100 and .hero opens no stacking context of its own, so
+   this stays under the bar; overflow:hidden on .hero keeps it off everything
+   below the section. The canvas swallows pointer events for dragging, so the
+   three things in here that are actually clickable are lifted past it. */
 .hero__lanyard {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   /* The badge anchors a fixed inset from the canvas's right edge, so on a
      full-bleed canvas it drifts into the far corner as the screen grows -
      700px of dead space from the copy at 2560. Capping the canvas keeps it
@@ -319,7 +325,11 @@
   margin-bottom: clamp(1rem, 2.5vh, 2.5rem);
 }
 
+/* Lifted past the lanyard canvas, which is full-bleed and takes the pointer
+   events it needs for dragging - left underneath it, these two stop clicking. */
 .hero__actions {
+  position: relative;
+  z-index: 4;
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
@@ -404,7 +414,8 @@
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  z-index: 2;
+  /* above the lanyard canvas, for the same reason as .hero__actions */
+  z-index: 4;
   opacity: 0;
   animation: fadeIn 0.8s var(--ease-expo) 1.2s forwards;
 }
