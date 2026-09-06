@@ -286,11 +286,19 @@ export type PortraitSceneProps = {
   hiddenSrc: string;
   /** Pointer state, written by the wrapper straight off the DOM. */
   pointer: React.RefObject<PointerState>;
+  /** Filled in with invalidate(), so the wrapper can restart a parked loop. */
+  wake: React.RefObject<(() => void) | null>;
   /** Fired once both images decode, so the wrapper can fade the canvas in. */
   onReady: () => void;
 };
 
-export default function PortraitScene({ src, hiddenSrc, pointer, onReady }: PortraitSceneProps) {
+export default function PortraitScene({
+  src,
+  hiddenSrc,
+  pointer,
+  wake,
+  onReady,
+}: PortraitSceneProps) {
   const [pair, setPair] = useState<{ photo: THREE.Texture; sketch: THREE.Texture } | null>(null);
 
   const ready = useRef(onReady);
@@ -347,7 +355,7 @@ export default function PortraitScene({ src, hiddenSrc, pointer, onReady }: Port
       dpr={[1, 1.75]}
       gl={{ antialias: false, alpha: true }}
     >
-      <Quad photo={pair.photo} sketch={pair.sketch} pointer={pointer} />
+      <Quad photo={pair.photo} sketch={pair.sketch} pointer={pointer} wake={wake} />
     </Canvas>
   );
 }
