@@ -85,6 +85,23 @@
   );
 }
 
+/* The ribbon is itself the break between two sections, so neither neighbour
+   also needs a full --section-y facing it. Stacked up, a bottom pad, the band
+   air and a top pad put the better part of 300px of nothing around a divider
+   whose whole job is to join the two - the wave ended up floating in a hole
+   rather than sitting on a seam. Half a pad each side leaves every section's
+   internal rhythm untouched and only closes the distance at the join.
+
+   The hero is exempt: it is sized by the viewport and spaces its own bottom
+   edge, so there is no --section-y here to halve. */
+section:not(.hero):has(+ .marquee--divider) {
+  padding-bottom: calc(var(--section-y) / 2);
+}
+
+.marquee--divider + section {
+  padding-top: calc(var(--section-y) / 2);
+}
+
 /* Off-screen rather than hidden: the component measures real text metrics from
    this, and a display:none subtree has none to give. */
 .marquee__probe {
