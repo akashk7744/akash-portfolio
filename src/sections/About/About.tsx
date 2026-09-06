@@ -3,6 +3,7 @@ import { useInView } from 'react-intersection-observer';
 import { SKILLS } from '@/data/skills';
 import { CERTIFICATIONS } from '@/data/certifications';
 import CertMark from './CertMarks';
+import ShaderPortraitReveal from '@/components/ShaderPortraitReveal';
 import './About.css';
 
 const SkillGroup = memo(function SkillGroup({ cat, items }: { cat: string; items: string[] }) {
@@ -51,6 +52,13 @@ export default function About() {
                   decoding="async"
                 />
                 <span className="about__portrait-tint" aria-hidden="true" />
+                {/* Rests on the drawing and resolves to the photo above under
+                    the cursor. Drop this line and the plain <img> takes over
+                    again. The %20 is the space in the filename. */}
+                <ShaderPortraitReveal
+                  src="/akash-portrait.jpg"
+                  hiddenSrc="/Before%20reveal.png"
+                />
               </div>
               <span className="about__portrait-frame" aria-hidden="true" />
               <span className="about__portrait-badge">Pixel Alchemist</span>

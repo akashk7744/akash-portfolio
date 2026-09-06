@@ -1,0 +1,28 @@
+/* The canvas lies over the still <img> inside .about__portrait-inner rather
+   than replacing it: the photo stays in the DOM as the alt-text carrier and as
+   the fallback for reduced-motion, a missing WebGL context or a texture that
+   never loads. Nothing here reaches outside this overlay, so removing the
+   component from About.tsx leaves the original portrait exactly as it was. */
+.shader-portrait {
+  position: absolute;
+  inset: 0;
+  /* above .about__photo (1) and .about__portrait-tint (2), below the badge */
+  z-index: 3;
+  opacity: 0;
+  /* the fade doubles as the entrance: the clean photo underneath dissolves
+     into the fragmented state as the section scrolls in */
+  transition: opacity 0.75s var(--ease-expo);
+  /* vertical page scroll still belongs to the page - only sideways drag and
+     held touches drive the reveal */
+  touch-action: pan-y;
+}
+
+.shader-portrait[data-ready='true'] {
+  opacity: 1;
+}
+
+.shader-portrait canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
