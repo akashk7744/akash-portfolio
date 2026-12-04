@@ -48,3 +48,5 @@ Thumbs.db
 
 # Large source assets (favicons/avatar are generated from these)
 assets-source/
+.vercel
+.env*
