@@ -72,14 +72,6 @@ export const ExperienceCard = memo(function ExperienceCard({
             <li key={h}>{h}</li>
           ))}
         </ul>
-
-        <div className="exp-card__tags">
-          {exp.tags.map((t) => (
-            <span key={t} className="exp-card__tag">
-              {t}
-            </span>
-          ))}
-        </div>
       </div>
     </article>
   );

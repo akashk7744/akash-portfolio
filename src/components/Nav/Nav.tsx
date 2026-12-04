@@ -26,6 +26,14 @@ const HEADER_SOCIALS = [...SOCIAL_LINKS, ...CONTACT_LINKS.filter((l) => l.label 
   .map(({ label, href }) => ({ label, href, glyph: SOCIAL_GLYPHS[label] }))
   .filter((link) => link.glyph);
 
+/* Real hrefs so middle-click, open-in-new-tab and the status-bar preview work.
+   A plain left click is still handled in-app, without a page load. */
+const hrefFor = (link: (typeof NAV_LINKS)[number]) =>
+  link.path ?? `/#${link.sectionId}`;
+
+const isModifiedClick = (e: React.MouseEvent) =>
+  e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+
 const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   const scrolled = useScrollPosition(60);
   const theme = useTheme();
@@ -52,10 +60,9 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
 
       if (link.sectionId) {
         if (location.pathname !== '/') {
-          navigate('/');
-          setTimeout(() => {
-            document.getElementById(link.sectionId!)?.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
+          /* ScrollToTop reads this once Home has mounted, so no timer races
+             the route change. */
+          navigate('/', { state: { scrollTo: link.sectionId } });
         } else {
           document.getElementById(link.sectionId)?.scrollIntoView({ behavior: 'smooth' });
         }
@@ -96,7 +103,16 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           hidden && !menuOpen ? 'nav--hidden' : ''
         } ${menuOpen ? 'nav--menu-open' : ''}`}
       >
-        <div className="nav__logo" onClick={goHome} data-cursor>
+        <a
+          className="nav__logo"
+          href="/"
+          onClick={(e) => {
+            if (isModifiedClick(e)) return;
+            e.preventDefault();
+            goHome();
+          }}
+          data-cursor
+        >
           <span className="nav__logo-portrait">
             <img
               className="nav__logo-avatar"
@@ -107,18 +123,24 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             <span className="nav__logo-status" aria-hidden="true" />
             <span className="nav__sr-only">Available for freelance projects</span>
           </span>
-        </div>
+        </a>
 
         <ul className="nav__links">
           {NAV_LINKS.map((link) => (
             <li key={link.label}>
-              <button
+              <a
                 className={`nav__link ${isActive(link) ? 'nav__link--active' : ''}`}
-                onClick={() => handleNavClick(link)}
+                href={hrefFor(link)}
+                aria-current={isActive(link) ? 'page' : undefined}
+                onClick={(e) => {
+                  if (isModifiedClick(e)) return;
+                  e.preventDefault();
+                  handleNavClick(link);
+                }}
                 data-cursor
               >
                 {link.label}
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -164,14 +186,20 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           instead of the viewport and leave a strip of it showing past the edge. */}
       <div className={`nav__mobile ${menuOpen ? 'open' : ''}`} role="dialog" aria-modal={menuOpen}>
         {NAV_LINKS.map((link) => (
-          <button
+          <a
             key={link.label}
             className={`nav__mobile-link ${isActive(link) ? 'nav__mobile-link--active' : ''}`}
-            onClick={() => handleNavClick(link)}
+            href={hrefFor(link)}
+            aria-current={isActive(link) ? 'page' : undefined}
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
+              handleNavClick(link);
+            }}
             data-cursor
           >
             {link.label}
-          </button>
+          </a>
         ))}
 
         <div className="nav__mobile-socials">

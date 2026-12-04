@@ -20,6 +20,8 @@
                 : 'light';
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#12100e' : '#f5f0e8');
         } catch (e) {}
       })();
     </script>
@@ -48,7 +50,7 @@
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#C84B2F" />
+    <meta name="theme-color" content="#f5f0e8" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />

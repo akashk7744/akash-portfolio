@@ -151,9 +151,9 @@ export default function Hero() {
       <div className="hero__content">
         <p className="hero__eyebrow">
           <span className="hero__eyebrow-line" />
-          UI / UX Designer
+          <span>UI / UX Designer</span>
           <span className="hero__eyebrow-dot" />
-          Product Thinker
+          <span>Product Thinker</span>
         </p>
 
         {/* One .hero__word span per line: the staggered reveal hangs off them
@@ -168,8 +168,8 @@ export default function Hero() {
         </h1>
 
         <p className="hero__sub">
-          I design interfaces where clarity meets delight, turning complex problems
-          <br />
+          I design interfaces where clarity meets delight, turning complex problems{' '}
+          <br className="hero__br" />
           into seamless human experiences.
         </p>
 

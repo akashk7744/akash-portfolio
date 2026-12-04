@@ -60,7 +60,9 @@
   gap: 6rem;
   max-width: var(--container);
   margin: 0 auto;
-  align-items: start;
+  /* heading block and form share one centre line; once the columns stack
+     each sits in its own row, so this changes nothing there */
+  align-items: center;
 }
 
 .section-eyebrow.light {
@@ -115,6 +117,15 @@
 /* The accent line is already rust, so it trades the other way. */
 .contact__word:hover em {
   color: var(--cream);
+}
+
+/* Side by side, the heading's own 3rem bottom margin sat inside the column and
+   dragged its visual centre 24px above the form's. Stacked, the margin is the
+   gap to the form and stays. */
+@media (min-width: 901px) {
+  .contact__left .contact__title {
+    margin-bottom: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -262,7 +273,7 @@
 
 .contact__field input::placeholder,
 .contact__field textarea::placeholder {
-  color: rgba(245, 240, 232, 0.25);
+  color: rgba(245, 240, 232, 0.55);
 }
 
 .contact__field input:focus,

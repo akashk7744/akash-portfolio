@@ -223,7 +223,8 @@
 /* Highlights */
 .exp-card__highlights {
   list-style: none;
-  margin-bottom: 1.75rem;
+  /* last item in the card now the tag row is gone */
+  margin-bottom: 0;
   display: grid;
   gap: 0.5rem;
 }
@@ -247,53 +248,14 @@
   border-radius: 1px;
 }
 
-/* Tags */
-.exp-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.6);
-}
-
-.exp-card__tag {
-  font-family: var(--font-ui);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--stone) 70%, var(--ink));
-  padding: 0.32rem 0.8rem;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
-  transition:
-    color 0.25s,
-    background 0.25s,
-    border-color 0.25s;
-}
-
-.exp-card__tag:hover {
-  color: var(--accent, var(--rust));
-  background: #fff;
-  border-color: #fff;
-}
-
 /* Every pill on this card is built the same way: a white wash, a white rim,
    and a --stone label. On the light card that reads as frosted glass; left
    alone on a dark one it stays a pale grey pill with grey text on it - barely
    2:1, which is the grey-on-grey the timeline was showing. Invert the wash and
    lift the label toward --ink and they read as pills again. */
-:root[data-theme='dark'] .exp-card__tag,
 :root[data-theme='dark'] .exp-card__period {
   background: rgba(245, 240, 232, 0.06);
   border-color: rgba(245, 240, 232, 0.16);
-}
-
-:root[data-theme='dark'] .exp-card__tag:hover {
-  color: var(--accent, var(--rust));
-  background: rgba(245, 240, 232, 0.14);
-  border-color: rgba(245, 240, 232, 0.3);
 }
 
 /* Glass picks up far less light from a dark surround, so the panel rim and its
@@ -315,12 +277,6 @@
     inset 0 1px 1px rgba(245, 240, 232, 0.2),
     inset 0 -1px 1px rgba(245, 240, 232, 0.09),
     inset 0 0 30px rgba(245, 240, 232, 0.05);
-}
-
-/* And the rule above the chip row: a 60%-white hairline is a bright seam on a
-   dark card, where on the light one it only ever read as a soft edge. */
-:root[data-theme='dark'] .exp-card__tags {
-  border-top-color: rgba(245, 240, 232, 0.12);
 }
 
 /* ── Responsive ── */

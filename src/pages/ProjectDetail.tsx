@@ -1071,11 +1071,12 @@ export default function ProjectDetail() {
   return (
     <>
       <Helmet>
-        <title>{detail.title} - Akash Khangare</title>
+        {/* one string child: react-helmet drops a <title> built from several */}
+        <title>{`${detail.title} - Akash Khangare`}</title>
         <meta name="description" content={detail.heroDesc} />
       </Helmet>
 
-      <main className="pd" style={{ '--accent': detail.color } as React.CSSProperties}>
+      <main id="main" tabIndex={-1} className="pd" style={{ '--accent': detail.color } as React.CSSProperties}>
         <div className="pd__grain" aria-hidden="true" />
         <ChapterRail chapters={chapters} />
 

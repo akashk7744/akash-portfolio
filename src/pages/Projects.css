@@ -138,6 +138,16 @@
   margin-top: clamp(2.5rem, 7vw, 6rem);
 }
 
+/* An odd last card would sit alone on the left with an empty slot beside it;
+   centre it under the pair instead. */
+@media (min-width: 901px) {
+  .projects-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - clamp(1.5rem, 3vw, 3rem) / 2);
+  }
+}
+
 @media (max-width: 900px) {
   .projects-hero {
     padding: 8rem var(--gutter) 4rem;

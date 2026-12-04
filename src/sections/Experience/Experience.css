@@ -91,3 +91,19 @@
   }
 }
 
+/* After the 900px block on purpose: it also sets the gap, and this has to win. */
+@media (max-width: 600px) {
+  /* value over label, three across: side by side they wrapped and left the
+     last stat alone on its own row */
+  .exp-home__stats-inner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .exp-home__stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+

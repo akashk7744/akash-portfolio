@@ -443,6 +443,7 @@
 }
 
 .nav__link {
+  display: inline-block;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 600;
@@ -568,12 +569,32 @@
   -webkit-overflow-scrolling: touch;
   padding: clamp(4.5rem, 12vh, 6rem) var(--gutter) clamp(1.5rem, 5vh, 3rem);
   transform: translateX(100%);
-  transition: transform 0.5s var(--ease-expo);
+  /* visibility flips after the slide-out ends, so a closed menu is out of the
+     tab order and the accessibility tree instead of sitting off-screen. */
+  visibility: hidden;
+  transition:
+    transform 0.5s var(--ease-expo),
+    visibility 0s linear 0.5s;
   z-index: 99;
 }
 
 .nav__mobile.open {
   transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s, 0s;
+}
+
+/* The pill and the menu are dark islands, so the ring is cream: the browser's
+   default 1px auto outline all but vanishes on them. */
+.nav :focus-visible,
+.nav__mobile :focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.nav__social:focus-visible,
+.nav__logo:focus-visible {
+  border-radius: 50%;
 }
 
 .nav__mobile-link {

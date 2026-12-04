@@ -32,6 +32,10 @@ function paint(theme: Theme) {
   root.dataset.theme = theme;
   // form controls, scrollbars and other UA-painted chrome follow this, not CSS
   root.style.colorScheme = theme;
+  // browser chrome (mobile address bar) follows the page surface, not the accent
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', theme === 'dark' ? '#12100e' : '#f5f0e8');
 }
 
 let shiftTimer = 0;

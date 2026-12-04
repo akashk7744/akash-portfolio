@@ -5,7 +5,7 @@ export const EXPERIENCES: Experience[] = [
     id: '01',
     company: 'EC Infosolutions Pvt Ltd',
     role: 'UI/UX Designer',
-    period: 'Aug 2023 -- Present',
+    period: 'Aug 2023 – Present',
     location: 'Pune, India',
     desc: 'Creating intuitive digital experiences for websites and mobile apps. Designing user-centered interfaces, wireframes, prototypes, and user flows to ensure a seamless user experience across digital platforms.',
     highlights: [
@@ -23,7 +23,7 @@ export const EXPERIENCES: Experience[] = [
     id: '02',
     company: 'Felix-IT Systems',
     role: 'UI/UX Design Training',
-    period: 'Oct 2022 -- May 2023',
+    period: 'Oct 2022 – May 2023',
     location: 'Pune, India',
     desc: 'Completed professional training in UI/UX Design, building a strong foundation in user experience principles, visual design, wireframing, prototyping, and usability testing.',
     highlights: [

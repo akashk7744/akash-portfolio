@@ -3,7 +3,7 @@ import type { Testimonial } from '@/types';
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
-      "Akash completely transformed how our users experience our platform. He didn't just design screens -- he redesigned our entire way of thinking about the product. The increase in user engagement speaks for itself.",
+      "Akash completely transformed how our users experience our platform. He didn't just design screens – he redesigned our entire way of thinking about the product. The increase in user engagement speaks for itself.",
     name: 'Sushant Bhalerao',
     role: 'Founder, EC Infosolutions',
     company: 'EC',
@@ -19,7 +19,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     quote:
-      "Akash has an extraordinary ability to translate complex requirements into interfaces that users actually want to use. He's not just a designer -- he's a problem solver who thinks like a product manager.",
+      "Akash has an extraordinary ability to translate complex requirements into interfaces that users actually want to use. He's not just a designer – he's a problem solver who thinks like a product manager.",
     name: 'Kaustubh Bhalerao',
     role: 'Co-Founder, EC Infosolutions',
     company: 'EC',

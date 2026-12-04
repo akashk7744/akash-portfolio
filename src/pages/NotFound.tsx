@@ -15,7 +15,7 @@ export default function NotFound() {
       <Helmet>
         <title>404 - Akash Khangare</title>
       </Helmet>
-      <section className="not-found">
+      <section id="main" tabIndex={-1} className="not-found">
         <div className="not-found__content">
           <span className="not-found__code">404</span>
           <h1 className="not-found__title">Page not found</h1>

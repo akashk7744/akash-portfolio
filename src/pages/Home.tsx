@@ -26,7 +26,7 @@ export default function Home() {
       </Helmet>
       <Nav />
       <ScrollDrawnPath />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero />
         {/* Each band hands off into whatever sits under it, so the ribbon reads
             as the boundary between two sections rather than as an object

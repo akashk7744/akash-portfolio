@@ -6,23 +6,25 @@
      changes is whether it is being read through cream or through ink. */
   --hero-veil: 245, 240, 232;
   position: relative;
-  min-height: 100svh;
+  /* Full viewport: 100vh for browsers that predate dynamic units, then 100dvh,
+     which tracks the mobile address bar as it collapses and returns. min-height
+     rather than height, so a short window or a long headline grows the section
+     instead of clipping it. */
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: flex-start;
+  /* Centred in the space the section has, so a tall screen spreads the copy
+     evenly instead of stranding it at the top. The nav clearance is padding on
+     the content, so centring already happens below the bar. */
+  align-items: center;
   overflow: hidden;
   background: var(--cream);
 }
 
-/* The badge only mounts at 1280px and up. Below that the right-hand column it
-   would occupy is simply empty, so pinning the hero to the full viewport left a
-   band of nothing under the stats - measured 230px on an iPhone XR, 292px on a
-   16 Pro Max, 599px on a Surface Pro. Sizing to content closes it and lets the
-   next section show at the fold, which reads as an invitation to scroll rather
-   than as a page that ran out. */
+/* Below 1280px the badge is not mounted and its column is empty. The hero
+   still fills the screen - the copy is centred in it - rather than shrinking to
+   its content, so every width opens on one full-height screen. */
 @media (max-width: 1279px) {
-  .hero {
-    min-height: auto;
-  }
   .hero__content {
     padding-bottom: clamp(3rem, 8vh, 5rem);
   }
@@ -214,6 +216,9 @@
   padding: calc(var(--nav-clearance) + var(--hero-gap-under-nav))
     clamp(1.5rem, 4vw, 3rem) 3rem;
   max-width: 900px;
+  /* A flex item will not shrink below its content by default; at 320px the
+     stats row held it 5px wider than the screen. */
+  min-width: 0;
   /* Every other section centres a --container column, so past 1296px their
      content edge walks inward while the hero's stayed pinned to the gutter -
      120 vs 48 at 1440, 680 vs 48 at 2560. Offsetting by the same amount they
@@ -269,6 +274,18 @@
   }
   .hero__eyebrow-line {
     width: 24px;
+  }
+  /* A separator only separates while both phrases share a line; once the row
+     wraps it is left hanging at the end of the first. */
+  .hero__eyebrow-dot {
+    display: none;
+  }}
+
+/* The authored break in the subtitle is for the wide layout; on a phone it
+   leaves a ragged short line, so let the text rewrap on its own. */
+@media (max-width: 639px) {
+  .hero__br {
+    display: none;
   }
 }
 
@@ -376,6 +393,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  min-height: var(--tap);
   padding: 0.9rem 2rem;
   border-radius: 2px;
   transition: all 0.3s var(--ease-expo);
@@ -546,7 +564,15 @@
     bottom: 1.5rem;
   }
   .hero__stats {
-    gap: 1.5rem;
+    /* three across, so the third stat is never left alone on a second row */
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .hero__stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
   }
   .hero__title {
     font-size: clamp(2rem, 9.5vw, 3.6rem);
@@ -575,5 +601,14 @@
   }
   .hero__sub {
     margin-bottom: 1.5rem;
+  }
+}
+
+/* Last in the file so it outranks the base .hero__scroll-nav rule: on a phone
+   the button sat on top of the third stat, and the marquee right below already
+   shows there is more page. */
+@media (max-width: 539px) {
+  .hero__scroll-nav {
+    display: none;
   }
 }

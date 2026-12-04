@@ -293,6 +293,32 @@ body {
   cursor: none;
 }
 
+/* Hidden until a keyboard user tabs to it; the first stop on every page. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+
 ::selection {
   background: var(--rust);
   color: var(--cream);

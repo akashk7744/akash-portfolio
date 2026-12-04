@@ -24,7 +24,7 @@ export default function Projects() {
         />
       </Helmet>
       <Nav dark />
-      <main className="projects">
+      <main id="main" tabIndex={-1} className="projects">
         <section className="projects-hero" ref={heroRef}>
           <div className={`projects-hero__content ${heroInView ? 'in-view' : ''}`}>
             <Link to="/" className="projects-hero__back" data-cursor>

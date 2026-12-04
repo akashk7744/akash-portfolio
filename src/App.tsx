@@ -18,15 +18,24 @@ import './index.css';
 import './App.css';
 
 function ScrollToTop() {
-  const { pathname, state } = useLocation();
+  const { pathname, state, hash } = useLocation();
   /* A back link returning to a project card owns the scroll position - the
      landing page scrolls to that card itself, so don't fight it to the top. */
   const restoringCard = Boolean((state as CardReturn | null)?.restoreCard);
 
+  /* A nav link to a home section from another route names its target here. */
+  const scrollTarget = (state as { scrollTo?: string } | null)?.scrollTo ?? (hash.slice(1) || undefined);
+
   useEffect(() => {
     if (restoringCard) return;
+    if (scrollTarget) {
+      const id = requestAnimationFrame(() =>
+        document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth' }),
+      );
+      return () => cancelAnimationFrame(id);
+    }
     window.scrollTo(0, 0);
-  }, [pathname, restoringCard]);
+  }, [pathname, restoringCard, scrollTarget]);
 
   return null;
 }
@@ -60,6 +69,18 @@ export default function App() {
     <HelmetProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <a
+          className="skip-link"
+          href="#main"
+          onClick={(e) => {
+            e.preventDefault();
+            const main = document.getElementById('main');
+            main?.focus({ preventScroll: true });
+            main?.scrollIntoView();
+          }}
+        >
+          Skip to content
+        </a>
         <Intro />
         <ScrollProgress />
         <Cursor />
