@@ -1,26 +1,9 @@
-import { memo } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { SKILLS } from '@/data/skills';
 import { CERTIFICATIONS } from '@/data/certifications';
 import CertMark from './CertMarks';
 import ShaderPortraitReveal from '@/components/ShaderPortraitReveal';
 import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './About.css';
-
-const SkillGroup = memo(function SkillGroup({ cat, items }: { cat: string; items: string[] }) {
-  return (
-    <div className="skill-group">
-      <h4 className="skill-group__cat">{cat}</h4>
-      <div className="skill-group__items">
-        {items.map((s) => (
-          <span key={s} className="skill-pill">
-            {s}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-});
 
 export default function About() {
   const { ref, inView } = useInView({ threshold: 0.08, triggerOnce: true });
@@ -89,12 +72,6 @@ export default function About() {
               Currently at <strong>EC Infosolutions Pvt Ltd</strong>, creating intuitive digital
               experiences for websites and mobile apps.
             </p>
-          </div>
-
-          <div className={`about__skills ${inView ? 'in-view' : ''}`}>
-            {SKILLS.map(({ cat, items }) => (
-              <SkillGroup key={cat} cat={cat} items={items} />
-            ))}
           </div>
 
           <a href="#" className={`about__resume ${inView ? 'in-view' : ''}`} data-cursor>

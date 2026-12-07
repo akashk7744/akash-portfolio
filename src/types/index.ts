@@ -18,11 +18,6 @@ export interface Project {
   link?: string;
 }
 
-export interface SkillGroup {
-  cat: string;
-  items: string[];
-}
-
 export interface ProcessStep {
   num: string;
   title: string;

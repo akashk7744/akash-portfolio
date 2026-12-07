@@ -203,53 +203,6 @@
   color: var(--rust);
 }
 
-.about__skills {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-bottom: 2.5rem;
-  opacity: 0;
-  transform: translateY(25px);
-  transition:
-    opacity 0.8s var(--ease-expo) 0.35s,
-    transform 0.8s var(--ease-expo) 0.35s;
-}
-
-.about__skills.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.skill-group__cat {
-  font-family: var(--font-ui);
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--rust);
-  margin-bottom: 0.8rem;
-}
-
-.skill-group__items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.skill-pill {
-  font-size: 0.75rem;
-  color: rgba(245, 240, 232, 0.55);
-  border: 1px solid rgba(245, 240, 232, 0.15);
-  padding: 0.25rem 0.7rem;
-  border-radius: 20px;
-  transition: all 0.2s;
-}
-
-.skill-pill:hover {
-  color: var(--cream);
-  border-color: var(--rust);
-}
-
 /* ── Certifications ──
    Full-width card grid: cream card faces on the section's ink ground, each with
    a rust index chip, a dotted panel framed by corner brackets, and the issuer /
@@ -577,9 +530,6 @@
 }
 
 @media (max-width: 768px) {
-  .about__skills {
-    grid-template-columns: 1fr;
-  }
   .about__certs-list {
     grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     gap: 1rem;
