@@ -188,19 +188,18 @@
    won. The nav is on 99/100 and .hero opens no stacking context of its own, so
    this stays under the bar; overflow:hidden on .hero keeps it off everything
    below the section. The canvas swallows pointer events for dragging, so the
-   three things in here that are actually clickable are lifted past it. */
+   three things in here that are actually clickable are lifted past it.
+
+   The canvas used to be capped at the wide container to keep the badge beside
+   the copy on big screens, but that cap was also a clipping edge: past ~1496px
+   a card flung right was cut off short of the screen, leaving a strip of empty
+   hero beside it. The canvas is now always full-bleed and the cap lives in the
+   anchor maths instead (columnWidth in Hero.tsx), so the badge rests in the
+   same spot and is only ever clipped by the viewport itself. */
 .hero__lanyard {
   position: absolute;
   inset: 0;
   z-index: 3;
-  /* The badge anchors a fixed inset from the canvas's right edge, so on a
-     full-bleed canvas it drifts into the far corner as the screen grows -
-     700px of dead space from the copy at 2560. Capping the canvas keeps it
-     beside the content. Wider than the text container so there is still room
-     to fling it around, and wider than most desktops, so nothing below
-     ~1496px changes at all. */
-  max-width: calc(var(--container-wide) + var(--gutter) * 2);
-  margin-inline: auto;
 }
 
 .hero__content {

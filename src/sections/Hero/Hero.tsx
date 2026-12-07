@@ -42,17 +42,38 @@ export default function Hero() {
   useEffect(() => {
     const mq = window.matchMedia(LANYARD_QUERY);
     let cancelled = false;
-    const sync = () => {
-      if (!mq.matches) return setLanyard(null);
+    let idleId = 0;
+    let timer = 0;
+
+    /* The badge is the heaviest thing on the site - three.js, the physics
+       engine and the model together - so it waits for the page's own load
+       event and then for the browser to go idle, instead of competing with the
+       fonts, the main bundle and the hero video for the first seconds of the
+       visit. The intro curtain covers most of that wait, and the card still
+       drops in on screen once it lands (see useSimulationStart in Lanyard). */
+    const load = () => {
       import('@/components/Lanyard').then((m) => {
-        if (!cancelled) setLanyard(() => m.default);
+        if (!cancelled && mq.matches) setLanyard(() => m.default);
       });
     };
+    const whenIdle = () => {
+      if (window.requestIdleCallback) idleId = window.requestIdleCallback(load, { timeout: 2000 });
+      else timer = window.setTimeout(load, 300);
+    };
+    const sync = () => {
+      if (!mq.matches) return setLanyard(null);
+      if (document.readyState === 'complete') whenIdle();
+      else window.addEventListener('load', whenIdle, { once: true });
+    };
+
     sync();
     mq.addEventListener('change', sync);
     return () => {
       cancelled = true;
       mq.removeEventListener('change', sync);
+      window.removeEventListener('load', whenIdle);
+      if (idleId) window.cancelIdleCallback?.(idleId);
+      window.clearTimeout(timer);
     };
   }, []);
 
@@ -103,6 +124,23 @@ export default function Hero() {
     };
   }, []);
 
+  /* The footage loops forever, and a playing <video> keeps decoding and
+     compositing frames whether or not anyone can see it. Pause it once the hero
+     has scrolled away and pick it back up on return. Re-run per theme, because
+     the element is remounted when the source changes. */
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video || reducedMotion) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    io.observe(section);
+    return () => io.disconnect();
+  }, [theme, reducedMotion]);
+
   const scrollTo = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }, []);
@@ -123,6 +161,7 @@ export default function Hero() {
             load(), which React will not do for you. */}
         <video
           key={HERO_VIDEO[theme]}
+          ref={videoRef}
           className="hero__bg-video"
           src={HERO_VIDEO[theme]}
           autoPlay={!reducedMotion}
@@ -144,6 +183,10 @@ export default function Hero() {
             frontImage="/lanyard/card-front.jpg"
             backImage="/lanyard/card-back.jpg"
             imageFit="cover"
+            /* --container-wide + 2 x --gutter (1400 + 2 x 48). The badge rests
+               as if the canvas were this wide and centred; the canvas itself
+               stays full-bleed so a dragged card reaches the screen edge. */
+            columnWidth={1496}
           />
         </div>
       )}
