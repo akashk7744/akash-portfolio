@@ -74,6 +74,8 @@
 
 .contact__title {
   font-family: var(--font-display);
+  /* Anton has lowercase; Bebas, which this was set for, was caps-only */
+  text-transform: uppercase;
   font-size: clamp(3.5rem, 6vw, 6rem);
   line-height: 0.95;
   letter-spacing: 0.02em;
@@ -161,7 +163,8 @@
   padding: 1rem 0;
   border-bottom: 1px solid rgba(245, 240, 232, 0.08);
   color: var(--cream);
-  transition: all 0.3s;
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: 0.3s;
   cursor: none;
 }
 
@@ -212,8 +215,8 @@
    is supported. */
 .contact__form-wrap {
   background: rgba(18, 18, 18, 0.72);
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   border: 1px solid rgba(245, 240, 232, 0.1);
   border-radius: 6px;
   padding: 3rem;
@@ -305,7 +308,9 @@
   text-transform: uppercase;
   padding: 1rem 2rem;
   border-radius: 3px;
-  transition: all 0.3s var(--ease-expo);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: var(--ease-expo);
   cursor: none;
   margin-top: 0.5rem;
 }

@@ -223,7 +223,7 @@ const Marquee = memo(function Marquee({ below }: MarqueeProps) {
     const observer = new ResizeObserver(() => measure());
     if (hostRef.current) observer.observe(hostRef.current);
 
-    /* Bebas is a webfont, so the first measurement is of whatever the fallback
+    /* The display face is a webfont, so the first measurement is of whatever the fallback
        happened to be. One re-measure once it has loaded corrects the wavelength
        and, more importantly, the seam. */
     let live = true;

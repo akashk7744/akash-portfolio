@@ -213,7 +213,7 @@ export default function Hero() {
         <p className="hero__sub">
           I design interfaces where clarity meets delight, turning complex problems{' '}
           <br className="hero__br" />
-          into seamless human experiences.
+          into simple, human experiences.
         </p>
 
         <div className="hero__actions">

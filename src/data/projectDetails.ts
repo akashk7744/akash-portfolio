@@ -186,7 +186,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     approach:
       'I designed a clear, reassuring platform around the essentials - real-time water consumption metering, a payment gateway, invoice generation and profile management. Technical AWG concepts were translated into calm, water-inspired screens that feel simple and trustworthy for a general audience.',
     outcome:
-      'RE Water gives AirOWater customers a seamless, transparent way to access clean water made from air - combining device metering with payments and billing in one approachable Android app.',
+      'RE Water gives AirOWater customers a simple, transparent way to access clean water made from air - combining device metering with payments and billing in one approachable Android app.',
     metrics: [],
     process: [
       {

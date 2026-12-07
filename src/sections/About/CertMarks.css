@@ -155,6 +155,14 @@
   animation: mark-spin-reverse 9s linear infinite;
 }
 
+/* Still until the card is hovered or focused. Seven marks all looping at once
+   meant nothing in the grid ever settled; now each one comes alive only when
+   it is the card being looked at, and rests in the same state reduced motion
+   uses. */
+.cert-card:not(:hover):not(:focus-visible) .cert-card__mark * {
+  animation: none;
+}
+
 /* stillness for anyone who asked for it */
 @media (prefers-reduced-motion: reduce) {
   .cert-card__mark * {

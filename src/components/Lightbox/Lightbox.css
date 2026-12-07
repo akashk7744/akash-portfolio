@@ -18,8 +18,8 @@
   overscroll-behavior: contain;
   padding: var(--lb-pad);
   background: color-mix(in srgb, var(--ink) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(120%);
   -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
   cursor: none;
 }
 
@@ -72,8 +72,8 @@
   color: var(--cream);
   background: rgba(245, 240, 232, 0.08);
   border: 1px solid rgba(245, 240, 232, 0.18);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   transition:
     background 0.3s var(--ease-expo),
     border-color 0.3s var(--ease-expo),

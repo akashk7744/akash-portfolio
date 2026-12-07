@@ -7,7 +7,7 @@ export const EXPERIENCES: Experience[] = [
     role: 'UI/UX Designer',
     period: 'Aug 2023 – Present',
     location: 'Pune, India',
-    desc: 'Creating intuitive digital experiences for websites and mobile apps. Designing user-centered interfaces, wireframes, prototypes, and user flows to ensure a seamless user experience across digital platforms.',
+    desc: 'Creating intuitive digital experiences for websites and mobile apps. Designing user-centered interfaces, wireframes, prototypes, and user flows to keep the experience consistent across web and mobile.',
     highlights: [
       'Designing intuitive interfaces for web and mobile applications',
       'Creating wireframes, prototypes, and user flows for complex digital products',

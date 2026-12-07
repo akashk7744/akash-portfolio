@@ -48,7 +48,9 @@
   background: var(--ink);
   color: var(--cream);
   border-radius: 2px;
-  transition: all 0.3s var(--ease-expo);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: var(--ease-expo);
   cursor: none;
 }
 

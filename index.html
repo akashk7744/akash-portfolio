@@ -28,7 +28,10 @@
 
     <!-- Primary SEO -->
     <title>Akash Khangare · UI/UX Designer</title>
-    <meta name="description" content="Akash Khangare - UI/UX Designer crafting digital experiences that matter. Portfolio showcasing user-centered design, interaction design, and product thinking." />
+    <!-- No static description: every route sets its own through Helmet, and on
+         React 19 Helmet adds its tag rather than replacing one here, which left
+         two descriptions on every page with this generic one first. The og: and
+         twitter: tags below still give link previews a default. -->
     <meta name="author" content="Akash Khangare" />
     <meta name="robots" content="index, follow" />
     <meta name="keywords" content="UI/UX Designer, Product Designer, User Experience, Interaction Design, Akash Khangare, Portfolio" />
@@ -37,7 +40,7 @@
     <!-- Typography is self-hosted (src/fonts.css). Only the headline face is
          preloaded: it is small and prevents most of the swap shift. Preloading
          the body faces too delayed the app script on slow connections. -->
-    <link rel="preload" href="/src/assets/fonts/bebas-neue-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/anton-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />

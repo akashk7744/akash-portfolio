@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { MapPin } from 'lucide-react';
-import { EXPERIENCES } from '@/data/experience';
 import type { Experience as ExperienceType } from '@/types';
 import './ExperienceCard.css';
 
@@ -23,7 +22,6 @@ export const ExperienceCard = memo(function ExperienceCard({
       <div className="exp-card__marker">
         <span className="exp-card__index">{exp.id}</span>
         <div className="exp-card__dot" />
-        {index < EXPERIENCES.length - 1 && <div className="exp-card__stem" />}
       </div>
 
       <div className="exp-card__content">

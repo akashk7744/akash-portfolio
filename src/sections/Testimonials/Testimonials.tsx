@@ -128,9 +128,6 @@ export default function Testimonials() {
         onBlur={() => setPaused(false)}
       >
         <div className="testimonials__quote-wrap">
-          <div className="testimonials__mark" aria-hidden="true">
-            "
-          </div>
           {TESTIMONIALS.map((t, i) => (
             <Quote key={i} testimonial={t} active={i === active} />
           ))}

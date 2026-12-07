@@ -152,8 +152,8 @@
   border-radius: 999px;
   border: 1px solid var(--pd-hair);
   background: var(--pd-glass);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   font-family: var(--font-ui);
   font-size: 0.68rem;
   font-weight: 700;
@@ -401,7 +401,6 @@
     transparent 62%
   );
   filter: blur(38px);
-  animation: pd-breathe 9s ease-in-out infinite alternate;
 }
 
 .pd-hero__tile {
@@ -448,7 +447,6 @@
   background: color-mix(in srgb, var(--accent) 45%, transparent);
   filter: blur(26px);
   opacity: 0.6;
-  animation: pd-breathe 9s ease-in-out infinite alternate-reverse;
 }
 
 .pd-hero__cue {
@@ -523,8 +521,8 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass);
   border: 1px solid var(--pd-hair);
-  backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.65) inset,
     var(--pd-shadow-card);
@@ -579,20 +577,26 @@
 
 .pd-fact__label {
   font-family: var(--font-ui);
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  /* Was 0.6rem at 800 with 0.18em tracking: Syne's extra-bold is very wide
+     and short, so at that size the caps read as a squat, crowded band. A
+     larger size, the semibold weight and tighter tracking give the letters
+     their height back and open the counters. */
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  /* 0.6rem is small text by WCAG's reckoning and --stone was tuned to sit on
-     cream, where it measured 3.5:1. Mixing toward --ink moves the label away
-     from its surface in whichever theme is active, so one rule covers both. */
+  /* Small text by WCAG's reckoning, and --stone was tuned to sit on cream,
+     where it measured 3.5:1. Mixing toward --ink moves the label away from
+     its surface in whichever theme is active, so one rule covers both. */
   color: color-mix(in srgb, var(--stone) 70%, var(--ink));
 }
 
+/* Word values (role, platform, category...). The numeric stat below sets its
+   own size and weight, so this does not reach the big rating figure. */
 .pd-fact__value {
   font-family: var(--font-ui);
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1.08rem;
+  font-weight: 700;
   line-height: 1.4;
   color: var(--ink);
   text-wrap: balance;
@@ -624,6 +628,12 @@
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: clamp(2rem, 5vw, 5.5rem);
+  /* The paragraph sits on the heading block's horizontal centre line rather
+     than its top edge. Columns used to stretch to the same height, so a short
+     paragraph hung at the top of a tall row with its reading track running on
+     into empty space below it; centred, each column is its own height and the
+     track spans exactly the text. */
+  align-items: center;
   width: 100%;
   max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
@@ -971,8 +981,8 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass-hi);
   border: 1px solid var(--pd-hair);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow: var(--pd-shadow-card);
   transition:
     transform 0.55s var(--ease-expo),
@@ -1111,8 +1121,8 @@
   color: var(--charcoal);
   background: var(--pd-glass);
   border: 1px solid var(--pd-hair-strong);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   transition:
     color 0.35s,
     transform 0.5s var(--ease-back),
@@ -1202,8 +1212,8 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass);
   border: 1px solid var(--pd-hair);
-  backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
+  backdrop-filter: blur(14px) saturate(130%);
   cursor: none;
   transition:
     transform 0.55s var(--ease-expo),
@@ -1321,6 +1331,18 @@
 
 /* ═══ Chapter rail ═══════════════════════════════════════════════════════ */
 
+/* Wherever the rail shows (1280px up - see WIDE in ProjectDetail.tsx), the
+   page's side margins widen to clear it. The arc reaches ~120px in from the
+   screen edge; with the standard 48px gutter the text column ran underneath
+   it on every screen up to ~1650px wide. Every section on this page pads and
+   caps itself with --gutter, so overriding it here moves them all together,
+   and symmetrically, so the layout stays centred. */
+@media (min-width: 1280px) {
+  .pd {
+    --gutter: 7.75rem;
+  }
+}
+
 .pd-rail {
   position: fixed;
   top: 50%;
@@ -1337,68 +1359,122 @@
   visibility: hidden;
 }
 
+/* Half-circle rail: the box is sized in ProjectDetail.tsx from the arc's
+   radius, and every dot is placed on the arc there. The SVG draws the track
+   through them and a fill that runs along it to the chapter being read. */
+.pd-rail__arc {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pd-rail__track,
+.pd-rail__fill {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.pd-rail__track {
+  stroke: var(--pd-hair-strong);
+  stroke-width: 1;
+  stroke-dasharray: 0.012 0.018;
+}
+
+.pd-rail__fill {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 1;
+  transition: stroke-dashoffset 0.7s var(--ease-expo);
+}
+
 .pd-rail ul {
-  display: grid;
-  /* the gap now lives inside .pd-rail__item's padding, as hit area */
-  gap: 0;
   list-style: none;
 }
 
+.pd-rail li {
+  position: absolute;
+}
+
+/* A square hit target centred on its dot; the label hangs off its left side. */
 .pd-rail__item {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 0.65rem;
-  /* Absorbs the 0.85rem gap this replaces PLUS the 0.15rem it already had, so
-     the pitch between dots stays exactly 30.8px while each target grows from
-     17px to the full pitch - contiguous, with no dead zone between items. */
-  padding: 0.575rem 0.15rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   cursor: none;
 }
 
+/* Ringed in the page colour, so a dot stays distinct where the track passes
+   behind it or a line of text runs underneath. */
 .pd-rail__dot {
   display: block;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--pd-hair-strong);
+  box-shadow: 0 0 0 3px var(--cream);
   transition:
     background 0.4s,
     box-shadow 0.4s,
     transform 0.4s var(--ease-back);
 }
 
+.pd-rail__item.is-read .pd-rail__dot {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* A small frosted pill, so the label reads cleanly even where it lands on top
+   of a paragraph - the rail sits in the page's right margin, which at laptop
+   widths is narrower than the text column's reach. */
 .pd-rail__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.35rem);
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cream) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 6px 18px -10px rgba(13, 13, 13, 0.35),
+    inset 0 0 0 1px var(--pd-hair);
   font-family: var(--font-ui);
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--stone);
+  white-space: nowrap;
+  pointer-events: none;
   opacity: 0;
-  transform: translateX(8px);
+  transform: translate(8px, -50%);
   transition:
     opacity 0.4s var(--ease-expo),
     transform 0.4s var(--ease-expo),
     color 0.3s;
-  white-space: nowrap;
 }
 
 .pd-rail__item:hover .pd-rail__dot {
-  transform: scale(1.3);
+  transform: scale(1.35);
   background: var(--accent);
 }
 .pd-rail__item:hover .pd-rail__label,
 .pd-rail__item.is-active .pd-rail__label {
   opacity: 1;
-  transform: translateX(0);
+  transform: translate(0, -50%);
 }
 .pd-rail__item.is-active .pd-rail__label {
   color: var(--ink);
 }
 .pd-rail__item.is-active .pd-rail__dot {
   background: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 /* ═══ Not found ══════════════════════════════════════════════════════════ */

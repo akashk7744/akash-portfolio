@@ -145,9 +145,9 @@ section:not(.hero):has(+ .marquee--divider) {
   letter-spacing: 0.08em;
   fill: var(--ribbon-ink);
   text-transform: uppercase;
-  /* Puts the type on the centreline of the stroke. Bebas is caps-only with a
-     deep unused descent, so an alphabetic baseline would ride high in a band
-     this thick. */
+  /* Puts the type on the centreline of the stroke. The text is set in caps,
+     which leave the face's descent unused, so an alphabetic baseline would
+     ride high in a band this thick. */
   dominant-baseline: central;
   white-space: pre;
 }

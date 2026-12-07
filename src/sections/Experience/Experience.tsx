@@ -4,7 +4,7 @@ import { ExperienceCard } from './ExperienceCard';
 import './Experience.css';
 
 const STATS = [
-  { value: '3', label: 'Years Experience' },
+  { value: '3+', label: 'Years Experience' },
   { value: '1', label: 'Company' },
   { value: '20+', label: 'Projects Delivered' },
 ];

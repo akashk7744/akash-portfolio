@@ -153,15 +153,32 @@
      Scaling with the card keeps the stack inside the band; the cap means any
      card wide enough to have been fine is untouched. Letter-spacing is in em,
      so it tightens proportionally on its own. */
-  font-size: clamp(0.58rem, 2.9cqw, 0.78rem);
+  font-size: var(--slip-text);
   /* A wrapped category is two line boxes in a band measured in single-digit
      pixels; the default "normal" leading is most of a line taller. */
   line-height: 1.08;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+}
+
+/* The slip's three lines - category, platform, year - read as one block: the
+   same size, the same bold weight, solid white, in their own capitalisation
+   rather than forced caps with wide tracking (which also made them far wider
+   than they needed to be in a band this narrow). The size steps down with the
+   slip's width in the container queries at the end of the file. */
+.wallet-card__meta {
+  --slip-text: clamp(0.62rem, 2.9cqw, 0.82rem);
+}
+
+.wallet-card__cat,
+.wallet-card__tags,
+.wallet-card__year {
+  font-family: var(--font-ui);
+  font-size: var(--slip-text);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
   color: #fff;
-  text-shadow: 0 1px 8px rgba(13, 13, 13, 0.35);
+  /* keeps white legible on the palest slips */
+  text-shadow: 0 1px 6px rgba(13, 13, 13, 0.32);
 }
 
 /* Sized against the slip's width, capped so it stays inside the band that shows
@@ -201,24 +218,6 @@
   object-fit: contain;
 }
 
-.wallet-card__tags {
-  font-family: var(--font-ui);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 6px rgba(13, 13, 13, 0.3);
-}
-
-.wallet-card__year {
-  font-family: var(--font-ui);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
 
 /* ---- pocket ---------------------------------------------------------- */
 
@@ -240,14 +239,17 @@
   /* Two points shorter than it was, to open up the band the mark stands in. The
      copy below still clears it - the pocket only needed ~85% of its height. */
   height: 72%;
+  /* Neutral, not tinted with the card's colour: the accent-coloured cast read
+     as a glow under every card, strongest on the dark theme. The colour stays
+     in the leather itself. */
   filter: drop-shadow(0 4px 6px rgba(13, 13, 13, 0.2))
-    drop-shadow(0 22px 26px color-mix(in srgb, var(--accent) 40%, transparent));
+    drop-shadow(0 22px 26px rgba(13, 13, 13, 0.22));
   transition: filter 0.45s var(--ease-expo);
 }
 
 .wallet-card:hover .wallet-card__pocket-wrap {
   filter: drop-shadow(0 6px 10px rgba(13, 13, 13, 0.18))
-    drop-shadow(0 32px 38px color-mix(in srgb, var(--accent) 48%, transparent));
+    drop-shadow(0 32px 38px rgba(13, 13, 13, 0.28));
 }
 
 .wallet-card__pocket {
@@ -367,16 +369,19 @@
    text past the seam on the sides. */
 .wallet-card__title {
   font-family: var(--font-display);
+  /* Anton has lowercase; Bebas, which this was set for, was caps-only */
+  text-transform: uppercase;
   /* Was clamp(1.7rem, 3.4vw, 2.6rem). The copy is bottom-anchored and grows
      upward, so an oversized title walks the whole stack up through the stitch:
      the 1.7rem floor on a 296px-wide card put the title's top at 37% of the
      card, well above the ~54% seam, and it collided with the slip. Sized
      against the card, the ratio holds at every card width. */
-  font-size: clamp(1.05rem, 7.2cqw, 2.6rem);
+  /* Then cut ~20% from clamp(1.05rem, 7.2cqw, 2.6rem): Anton is heavier and
+     wider than the Bebas that size was tuned for, and read oversized. */
+  font-size: clamp(0.9rem, 5.8cqw, 2.1rem);
   line-height: 1.05;
   letter-spacing: 0.01em;
   color: #fff;
-  text-shadow: 0 2px 14px rgba(13, 13, 13, 0.3);
   margin-bottom: 0.35rem;
   overflow-wrap: break-word;
   display: -webkit-box;
@@ -423,8 +428,9 @@
     background 0.35s var(--ease-expo);
 }
 
+/* nudged the way the arrow points */
 .wallet-card:hover .wallet-card__icon {
-  transform: translateX(4px);
+  transform: translate(3px, -3px);
   background: rgba(255, 255, 255, 0.24);
 }
 
@@ -449,26 +455,14 @@
   }
   .wallet-card__meta {
     gap: 0.15rem;
-  }
-  .wallet-card__tags,
-  .wallet-card__year {
-    font-size: clamp(0.54rem, 2.6cqw, 0.72rem);
+    --slip-text: clamp(0.56rem, 2.8cqw, 0.74rem);
   }
 }
 
 @container wslip (max-width: 300px) {
-  .wallet-card__cat {
-    font-size: clamp(0.46rem, 3.2cqw, 0.78rem);
-  }
-  /* "UI/UX · iOS & Android" is the longest tag line and it was wrapping here
-     too, which put a fifth line in a stack the band has room for three of.
-     Most of its width is tracking, so that comes off first. */
-  .wallet-card__tags {
-    font-size: clamp(0.5rem, 2.5cqw, 0.72rem);
-    letter-spacing: 0.04em;
-  }
   .wallet-card__meta {
     gap: 0;
+    --slip-text: clamp(0.52rem, 3cqw, 0.7rem);
   }
   /* The wordmark's 96px floor took 45% of a 213px row on its own, which forced
      "Web Platform" onto its own line however small the type got. 72px still

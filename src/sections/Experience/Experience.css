@@ -81,6 +81,26 @@
   background: rgba(140, 130, 114, 0.25);
 }
 
+/* Portrait cards side by side, read left to right. Two equal columns share the
+   full content width at every desktop and tablet size - from 1200px (the
+   container cap, so the same on a 1440 or a 2560 screen) down to a ~300px card
+   on a small tablet - and both stay taller than they are wide. Phones get one
+   column, where a full-width card is still portrait. */
+.exp-home__timeline {
+  --exp-gap: clamp(1.5rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem var(--exp-gap);
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .exp-home__timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
 @media (max-width: 900px) {
   .exp-home__stats-inner {
     gap: 2rem;

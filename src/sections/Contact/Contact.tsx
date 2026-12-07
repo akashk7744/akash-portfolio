@@ -139,7 +139,7 @@ export default function Contact() {
               <div className="contact__success-icon">
                 <Check size={32} strokeWidth={2.5} />
               </div>
-              <h3>Message sent!</h3>
+              <h3>Message sent</h3>
               <p>I'll get back to you within few moments.</p>
             </div>
           ) : (

@@ -1,9 +1,10 @@
 /* ── Experience Card ── */
+/* A column: the marker row on top, then the panel, which grows so every card
+   in the row ends at the same height. */
 .exp-card {
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 2.5rem;
-  padding-bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   opacity: 0;
   transform: translateY(35px);
   transition:
@@ -16,12 +17,11 @@
   transform: translateY(0);
 }
 
-/* Left: Timeline */
+/* Top: Timeline - index and dot */
 .exp-card__marker {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding-top: 0.5rem;
+  gap: 0.9rem;
 }
 
 .exp-card__index {
@@ -31,7 +31,6 @@
      watermark went invisible. --ghost is the same idea done per theme. */
   color: var(--ghost);
   line-height: 1;
-  margin-bottom: 0.75rem;
 }
 
 .exp-card__dot {
@@ -45,14 +44,6 @@
   flex-shrink: 0;
 }
 
-.exp-card__stem {
-  width: 1px;
-  flex: 1;
-  background: rgba(140, 130, 114, 0.2);
-  margin-top: 0.75rem;
-  min-height: 40px;
-}
-
 /* Right: Content - the same glass recipe the header pill and the folder cards
    use, tinted with each role's own accent rather than a flat mist fill.
 
@@ -62,7 +53,9 @@
    rules above it. */
 .exp-card__content {
   position: relative;
-  padding: 2.5rem;
+  flex: 1;
+  /* fluid, so a 580px desktop card and a 340px tablet card both breathe */
+  padding: clamp(1.75rem, 2.6vw, 2.75rem);
   border-radius: 18px;
 
   background: linear-gradient(
@@ -71,8 +64,8 @@
     color-mix(in srgb, var(--accent, var(--rust)) 5%, transparent) 55%,
     color-mix(in srgb, var(--accent, var(--rust)) 10%, transparent) 100%
   );
-  backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow:
     0 10px 34px -18px rgba(13, 13, 13, 0.28),
@@ -125,11 +118,13 @@
   transform: scaleX(1);
 }
 
+/* Stacked rather than split left/right: a portrait card has no room beside the
+   company name for the date, so the pill sits under the heading. */
 .exp-card__top {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
@@ -281,39 +276,11 @@
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
-  .exp-card {
-    grid-template-columns: 50px 1fr;
-    gap: 1.25rem;
-    padding-bottom: 3rem;
-  }
-
   .exp-card__content {
     padding: 1.75rem;
   }
 
-  .exp-card__top {
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .exp-card__highlights {
     gap: 0.4rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .exp-card {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .exp-card__marker {
-    flex-direction: row;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-  }
-
-  .exp-card__stem {
-    display: none;
   }
 }

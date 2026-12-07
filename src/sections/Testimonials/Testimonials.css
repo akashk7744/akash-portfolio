@@ -4,13 +4,10 @@
   display: grid;
   grid-template-columns: 1fr 1.6fr;
   gap: 6rem;
-  align-items: start;
+  /* the heading and the quote share one horizontal centre line */
+  align-items: center;
   max-width: calc(var(--container) + var(--gutter) * 2);
   margin-inline: auto;
-}
-
-.testimonials__header {
-  padding-top: 1rem;
 }
 
 .testimonials__body {
@@ -26,28 +23,27 @@
   transform: translateY(0);
 }
 
+/* The box keeps a fixed height so rotating quotes never move the section, and
+   each quote is centred inside it - so whatever its length, the visible quote
+   sits on the same horizontal centre line as the heading beside it. */
 .testimonials__quote-wrap {
   position: relative;
   min-height: 320px;
-}
-
-.testimonials__mark {
-  position: absolute;
-  top: -2rem;
-  left: -1rem;
-  font-family: var(--font-serif);
-  font-size: 10rem;
-  color: rgba(200, 75, 47, 0.08);
-  line-height: 1;
-  user-select: none;
-  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* Inactive quotes stay in flow-less overlay; their content is hidden by the line masks
-   rather than by fading the whole block, so the reveal can be staggered per line. */
+   rather than by fading the whole block, so the reveal can be staggered per line.
+   Centred the same way as the active one, so the outgoing and incoming quotes
+   cross on the same line. */
 .testimonials__quote {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   pointer-events: none;
 }
 
@@ -79,6 +75,33 @@
 
 .testimonials__text {
   position: relative;
+  /* lets the quote mark below sit behind the words without dropping behind
+     the section's own background */
+  isolation: isolate;
+}
+
+/* The oversized opening mark, anchored to the quote's own top-left corner so it
+   follows the quote wherever it is centred, and fades with it. */
+.testimonials__text::after {
+  content: '\201C';
+  position: absolute;
+  top: -2rem;
+  left: -1rem;
+  z-index: -1;
+  font-family: var(--font-serif);
+  font-size: 10rem;
+  font-style: normal;
+  color: rgba(200, 75, 47, 0.08);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s linear;
+}
+
+.testimonials__quote.active .testimonials__text::after {
+  opacity: 1;
+  transition: opacity 0.6s linear 0.2s;
 }
 
 /* Accent rule, drawn top-to-bottom as the lines come in. */
@@ -194,7 +217,10 @@
   border-radius: 50%;
   background: rgba(140, 130, 114, 0.4);
   position: relative;
-  transition: all 0.3s var(--ease-expo);
+  /* the active dot stretches into a pill, so width is named on purpose */
+  transition-property: width, background-color, border-radius;
+  transition-duration: 0.3s;
+  transition-timing-function: var(--ease-expo);
   cursor: none;
 }
 

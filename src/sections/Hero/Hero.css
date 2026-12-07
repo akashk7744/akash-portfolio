@@ -290,6 +290,8 @@
 
 .hero__title {
   font-family: var(--font-display);
+  /* Anton has lowercase; Bebas, which this was set for, was caps-only */
+  text-transform: uppercase;
   font-size: clamp(2.5rem, 6.4vw, 7rem);
   line-height: 0.92;
   letter-spacing: 0.02em;
@@ -336,21 +338,10 @@
   color: var(--ink);
 }
 
-/* Every line but the rust one drops to the real drawn weight. Bebas Neue ships
-   a single 400 face, so anything heavier here is the browser thickening those
-   same glyphs rather than a bold being loaded - 600 and the h1's inherited 700
-   were both synthetic, and near enough identical on screen. 400 is the only
-   value that renders the letterforms as drawn, and it is the floor: there is no
-   lighter face to fall to, and browsers do not synthesise light. */
-.hero__word:not(:nth-child(3)) {
-  font-weight: 400;
-  /* Weight between the drawn 400 and a faux bold, which font-weight cannot
-     express on a single-face family. Stroking the outline in the text colour
-     thickens the glyphs the same way the browser synthesises bold, but at a
-     size we choose - this is roughly a third of what synthesis applies. In em
-     so it tracks the clamped font-size instead of going heavy on mobile. */
-  -webkit-text-stroke: 0.01em currentColor;
-}
+/* Anton ships a single heavy face and fonts.css declares it for every weight,
+   so all five lines render as drawn - no synthesised bold on the rust line and
+   no outline stroke on the rest. Both were there to thicken the much lighter
+   Bebas Neue; on Anton they only clog the counters. */
 
 .hero__word:nth-child(3) {
   color: var(--rust);
@@ -359,7 +350,7 @@
 
 .hero__sub {
   font-size: clamp(1rem, 1.6vw, 1.15rem);
-  font-weight: 300;
+  font-weight: 400;
   color: var(--charcoal);
   /* Wide enough that the authored break after "problems" is the only one on
      desktop; narrower viewports still rewrap on their own. */
@@ -395,7 +386,9 @@
   min-height: var(--tap);
   padding: 0.9rem 2rem;
   border-radius: 2px;
-  transition: all 0.3s var(--ease-expo);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: var(--ease-expo);
   cursor: none;
 }
 

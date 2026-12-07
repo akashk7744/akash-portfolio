@@ -52,8 +52,8 @@
   );
   /* Nearly all the tint is gone, so the blur is doing the work on its own - it is
      the only thing left keeping the links legible over whatever scrolls past. */
-  backdrop-filter: blur(8px) saturate(200%);
   -webkit-backdrop-filter: blur(8px) saturate(200%);
+  backdrop-filter: blur(8px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   /* Thickness, in four parts: the bar's shadow on the page, the lit top edge, the
      dimmer light bouncing back off the underside, and a soft inner glow that
@@ -149,16 +149,22 @@
   transform: translateY(calc(-100% - var(--nav-inset) - 8px));
 }
 
-/* Once the page is under it the glass thickens - more tint, more blur, a deeper
-   shadow - so the bar separates from busy content. */
+/* Once the page is under it the glass turns to frost, so the bar separates from
+   busy content. It used to stay ~80% see-through with the colours behind it
+   boosted to 210% - fine over flat cream, but scrolled over a bright project
+   card the pill went neon and the links lost their contrast. Now a mostly
+   opaque cream layer carries the text, the heavier blur turns whatever passes
+   underneath into a soft hint, and the saturation boost is nearly gone, so the
+   links read the same over any section. At the top of the page (not scrolled)
+   the original clear glass is unchanged. */
 .nav--scrolled {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(245, 240, 232, 0.09) 100%
+    rgba(250, 247, 241, 0.9) 0%,
+    rgba(245, 240, 232, 0.84) 100%
   );
-  backdrop-filter: blur(8px) saturate(210%);
-  -webkit-backdrop-filter: blur(8px) saturate(210%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow:
     0 10px 40px rgba(13, 13, 13, 0.09),
@@ -192,8 +198,9 @@
     inset 0 0 24px rgba(255, 255, 255, 0.04);
 }
 
+/* Same frost in ink: cream links over a dense dark pane, whatever scrolls by. */
 .nav--dark.nav--scrolled {
-  background: linear-gradient(135deg, rgba(40, 39, 36, 0.26) 0%, rgba(13, 13, 13, 0.14) 100%);
+  background: linear-gradient(135deg, rgba(34, 32, 29, 0.92) 0%, rgba(13, 13, 13, 0.88) 100%);
   border-color: rgba(245, 240, 232, 0.22);
   box-shadow:
     0 10px 40px rgba(0, 0, 0, 0.26),
@@ -532,7 +539,9 @@
   width: 24px;
   height: 1.5px;
   background: var(--ink);
-  transition: all 0.3s var(--ease-expo);
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 0.3s;
+  transition-timing-function: var(--ease-expo);
   transform-origin: center;
 }
 
@@ -599,6 +608,8 @@
 
 .nav__mobile-link {
   font-family: var(--font-display);
+  /* Anton has lowercase; Bebas, which this was set for, was caps-only */
+  text-transform: uppercase;
   /* Scales off the viewport HEIGHT, because height is what runs out here.
      A normal portrait phone (~667px) still resolves to ~3rem, so the menu
      looks exactly as it did; only short and landscape screens shrink. */

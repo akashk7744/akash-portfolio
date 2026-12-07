@@ -117,7 +117,7 @@ const WalletCard = memo(function WalletCard({
                 <span className="wallet-card__icon" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                     <path
-                      d="M3.5 9h11M10.5 5l4 4-4 4"
+                      d="M5 13L13 5M6.5 5H13v6.5"
                       stroke="currentColor"
                       strokeWidth="1.6"
                       strokeLinecap="round"
