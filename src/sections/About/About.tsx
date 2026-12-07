@@ -4,6 +4,7 @@ import { SKILLS } from '@/data/skills';
 import { CERTIFICATIONS } from '@/data/certifications';
 import CertMark from './CertMarks';
 import ShaderPortraitReveal from '@/components/ShaderPortraitReveal';
+import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './About.css';
 
 const SkillGroup = memo(function SkillGroup({ cat, items }: { cat: string; items: string[] }) {
@@ -23,6 +24,7 @@ const SkillGroup = memo(function SkillGroup({ cat, items }: { cat: string; items
 
 export default function About() {
   const { ref, inView } = useInView({ threshold: 0.08, triggerOnce: true });
+  const certsRef = useOffscreenPause<HTMLDivElement>();
 
   return (
     <section className="about" id="about" ref={ref}>
@@ -57,7 +59,7 @@ export default function About() {
                     again. The %20 is the space in the filename. */}
                 <ShaderPortraitReveal
                   src="/akash-portrait.jpg"
-                  hiddenSrc="/Before%20reveal.png"
+                  hiddenSrc="/before-reveal.webp"
                 />
               </div>
               <span className="about__portrait-frame" aria-hidden="true" />
@@ -110,7 +112,7 @@ export default function About() {
           </div>
         </div>
 
-        <div className={`about__certs ${inView ? 'in-view' : ''}`}>
+        <div ref={certsRef} className={`about__certs ${inView ? 'in-view' : ''}`}>
           <h4 className="about__certs-heading">Certifications</h4>
           <ul className="about__certs-list">
             {CERTIFICATIONS.map((cert, i) => (

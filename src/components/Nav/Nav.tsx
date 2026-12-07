@@ -116,7 +116,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           <span className="nav__logo-portrait">
             <img
               className="nav__logo-avatar"
-              src="/avatar.png"
+              src="/avatar.webp"
               alt="Akash Khangare - home"
               loading="eager"
             />

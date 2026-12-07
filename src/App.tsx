@@ -14,6 +14,7 @@ import Home from '@/pages/Home';
 const Projects = lazy(() => import('@/pages/Projects'));
 const ProjectDetail = lazy(() => import('@/pages/ProjectDetail'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
+import './fonts.css';
 import './index.css';
 import './App.css';
 

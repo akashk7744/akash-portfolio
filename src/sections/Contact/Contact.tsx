@@ -110,7 +110,7 @@ export default function Contact() {
           outweighs everything above it, so it loads lazily rather than
           competing with the fold. */}
       <div className="contact__bg" aria-hidden="true">
-        <img src="/contact-banner.png" alt="" loading="lazy" decoding="async" />
+        <img src="/contact-banner.webp" alt="" loading="lazy" decoding="async" />
         <div className="contact__bg-scrim" />
       </div>
 

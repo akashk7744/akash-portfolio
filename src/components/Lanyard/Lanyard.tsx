@@ -29,7 +29,7 @@ declare module '@react-three/fiber' {
 }
 
 const CARD_GLB = '/lanyard/card.glb';
-const BAND_TEXTURE = '/lanyard/lanyard-band.png';
+const BAND_TEXTURE = '/lanyard/lanyard-band.webp';
 
 /* 1x1 transparent pixel, so useTexture can be called unconditionally when a
    face image isn't supplied. */
@@ -127,9 +127,22 @@ export default function Lanyard({
 
   const started = useSimulationStart();
 
+  /* The badge lives in the hero. Once that is scrolled away, rendering and
+     physics (which is stepped from the render loop) stop until it is back. */
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="lanyard-wrapper">
+    <div className="lanyard-wrapper" ref={wrapperRef}>
       <Canvas
+        frameloop={onScreen ? 'always' : 'never'}
         camera={{ position, fov }}
         dpr={[1, isMobile ? 1.5 : 2]}
         gl={{ alpha: transparent }}

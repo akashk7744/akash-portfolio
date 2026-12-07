@@ -34,16 +34,10 @@
     <meta name="keywords" content="UI/UX Designer, Product Designer, User Experience, Interaction Design, Akash Khangare, Portfolio" />
     <link rel="canonical" href="https://akashkhangare.com" />
 
-    <!-- Typography. Requested here rather than through an @import inside the
-         bundled CSS: the stylesheet link is discoverable in the initial HTML, so
-         the font CSS and the font files download alongside the app instead of
-         waiting for index.css to parse first. Same families, same weights. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@200..700&family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap"
-    />
+    <!-- Typography is self-hosted (src/fonts.css). Only the headline face is
+         preloaded: it is small and prevents most of the swap shift. Preloading
+         the body faces too delayed the app script on slow connections. -->
+    <link rel="preload" href="/src/assets/fonts/bebas-neue-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />

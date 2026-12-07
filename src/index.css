@@ -1,7 +1,9 @@
-/* Typography is requested from index.html with a preconnect ahead of it.
-   An @import here would only be discovered after this stylesheet had already
-   downloaded and parsed, putting three serial round trips in front of the
-   first paint. */
+/* Looping decoration that is scrolled out of sight (see useOffscreenPause). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
 
 :root {
   color-scheme: light;

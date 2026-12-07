@@ -1,6 +1,7 @@
 import { memo, useCallback, type ReactNode } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { CONTACT_LINKS } from '@/data/contact';
+import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './Footer.css';
 
 /* Same approach the header takes: a glyph per contact channel, with LinkedIn set
@@ -13,13 +14,14 @@ const CONTACT_GLYPHS: Record<string, ReactNode> = {
 
 const Footer = memo(function Footer() {
   const year = new Date().getFullYear();
+  const footerRef = useOffscreenPause<HTMLElement>();
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
-    <footer className="footer" id="footer">
+    <footer ref={footerRef} className="footer" id="footer">
       <button
         className="footer__top"
         onClick={scrollToTop}
@@ -87,7 +89,7 @@ const Footer = memo(function Footer() {
             <span className="footer__logo-portrait">
               <img
                 className="footer__logo-avatar"
-                src="/avatar.png"
+                src="/avatar.webp"
                 alt="Akash Khangare"
                 loading="lazy"
               />
