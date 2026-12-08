@@ -143,7 +143,7 @@
   bottom: 26px;
   z-index: 2;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -401,7 +401,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -540,5 +540,71 @@
   }
   .about__portrait-frame {
     inset: 16px -16px -16px 16px;
+  }
+  .about__certs-heading {
+    font-size: 0.72rem;
+  }
+  /* centred under the copy on a phone */
+  .about__resume {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* Phone: one column of full-width cards stood ~460px tall each - six of them
+   were ~2,700px of mostly empty dotted panel. Each card becomes a compact row
+   instead: the emblem panel turns into a square thumbnail on the left, title
+   and issuer/date/ID stack beside it. Same content, same hover and link. */
+@media (max-width: 600px) {
+  .about__portrait-badge {
+    font-size: 0.68rem;
+  }
+  .about__certs-list {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .cert-card {
+    grid-template-columns: 76px 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'panel head'
+      'panel foot';
+    column-gap: 1rem;
+    row-gap: 0.7rem;
+    padding: 1rem;
+    --notch: 12px;
+  }
+  .cert-card__head {
+    grid-area: head;
+  }
+  .cert-card__title {
+    min-height: 0;
+    font-size: 0.92rem;
+  }
+  .cert-card__panel {
+    grid-area: panel;
+    min-height: 76px;
+    padding: 0.5rem;
+    --bracket: 10px;
+  }
+  .cert-card__mark {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .cert-card__foot {
+    grid-area: foot;
+    align-self: end;
+    gap: 0.45rem;
+  }
+  .cert-card__meta {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+  .cert-card__id {
+    font-size: 0.72rem;
+    padding-top: 0.5rem;
   }
 }

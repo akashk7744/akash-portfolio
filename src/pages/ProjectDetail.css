@@ -457,7 +457,7 @@
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1095,7 +1095,7 @@
   display: block;
   margin-bottom: 1.1rem;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1271,7 +1271,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-ui);
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1441,7 +1441,7 @@
     0 6px 18px -10px rgba(13, 13, 13, 0.35),
     inset 0 0 0 1px var(--pd-hair);
   font-family: var(--font-ui);
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   line-height: 1;
@@ -1609,6 +1609,49 @@
   .pd-step:nth-of-type(odd) .pd-step__num {
     right: auto;
     left: 0.75rem;
+  }
+}
+
+/* Phone: a swipeable strip instead of a shrunken row. The shared --shot-w
+   divides the line by every panel, which left three phone captures ~90px wide
+   with their baked-in captions unreadable. Here each panel takes a readable
+   height (capped so a wide capture still fits), snaps one at a time, and the
+   next one peeks in from the edge as the cue that the strip scrolls. The
+   arch's scale and sway are dropped - a carousel reads cleaner level. Tapping
+   still opens the lightbox exactly as before. */
+@media (max-width: 600px) {
+  .pd-gallery__line {
+    --shot-phone-h: min(440px, 58vh);
+    justify-content: flex-start;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    padding-block: 2.25rem 2rem;
+    scrollbar-width: none;
+  }
+  .pd-gallery__line::-webkit-scrollbar {
+    display: none;
+  }
+  .pd-shot {
+    width: min(calc(var(--shot-phone-h) * var(--shot-ar)), 78vw);
+    translate: none;
+    scroll-snap-align: start;
+  }
+  /* the hero mark was 300px - with the name under it, the title fell below
+     the fold; this keeps name, category and summary on the first screen */
+  .pd-hero__tilt {
+    width: min(58vw, 220px);
+  }
+  /* tracked caps labels: 0.6-0.68rem is ~10px on a phone - lift the floor */
+  .pd-eyebrow,
+  .pd-back {
+    font-size: 0.72rem;
+  }
+  .pd-eyebrow {
+    letter-spacing: 0.16em;
+  }
+  .pd-tools__label,
+  .pd-pager__dir {
+    font-size: 0.7rem;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useState, useCallback, memo, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, memo, type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
@@ -82,6 +82,19 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
 
   const toggleMenu = useCallback(() => {
     setMenuOpen((prev) => !prev);
+  }, []);
+
+  /* The burger only exists up to 900px (Nav.css). Unfolding a foldable or
+     rotating a tablet past that with the menu open used to leave the
+     full-screen panel over the page with nothing on screen to close it, so
+     crossing the breakpoint closes it. */
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 901px)');
+    const close = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    mq.addEventListener('change', close);
+    return () => mq.removeEventListener('change', close);
   }, []);
 
   const isActive = useCallback(

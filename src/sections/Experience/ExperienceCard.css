@@ -284,3 +284,12 @@
     gap: 0.4rem;
   }
 }
+
+@media (max-width: 600px) {
+  .exp-card__content {
+    padding: 1.5rem 1.35rem;
+  }
+  .exp-card__period {
+    font-size: 0.72rem;
+  }
+}

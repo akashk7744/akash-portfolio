@@ -421,4 +421,7 @@
     width: 100%;
     max-width: none;
   }
+  .footer__link-label {
+    font-size: 0.72rem;
+  }
 }

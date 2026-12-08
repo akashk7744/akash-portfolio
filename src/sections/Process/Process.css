@@ -206,8 +206,68 @@
   }
 }
 
+/* Phone: the desktop column stacked a 5rem ghost number, the medallion and the
+   title one above the other, so each step ran ~770px. Here the number, icon
+   and title share one header row, the tools wrap into a single run, and the
+   steps are divided by hairlines instead of 3rem of air. display: contents
+   lifts the body's children into the step's grid without touching markup. */
 @media (max-width: 600px) {
+  .process__header {
+    margin-bottom: 2.5rem;
+  }
   .process__steps {
     grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .process-step {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'icon title num'
+      'desc desc desc'
+      'tools tools tools';
+    align-items: center;
+    column-gap: 1rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid rgba(140, 130, 114, 0.25);
+  }
+  .process-step:last-child {
+    border-bottom: 1px solid rgba(140, 130, 114, 0.25);
+  }
+  .process-step__body {
+    display: contents;
+  }
+  .process-step__icon {
+    grid-area: icon;
+    margin: 0;
+  }
+  .process-step__title {
+    grid-area: title;
+    font-size: 1.6rem;
+    margin: 0;
+  }
+  .process-step__num {
+    grid-area: num;
+    font-size: 2.75rem;
+    margin: 0;
+  }
+  .process-step__desc {
+    grid-area: desc;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin: 1.1rem 0 1rem;
+  }
+  .process-step__tools {
+    grid-area: tools;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    padding-top: 0;
+  }
+  .process-step__tools li {
+    font-size: 0.7rem;
+  }
+  .process-step__tools li::before {
+    width: 12px;
   }
 }

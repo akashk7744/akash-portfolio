@@ -455,14 +455,16 @@
   }
   .wallet-card__meta {
     gap: 0.15rem;
-    --slip-text: clamp(0.56rem, 2.8cqw, 0.74rem);
+    --slip-text: clamp(0.62rem, 3cqw, 0.74rem);
   }
 }
 
 @container wslip (max-width: 300px) {
   .wallet-card__meta {
-    gap: 0;
-    --slip-text: clamp(0.52rem, 3cqw, 0.7rem);
+    /* was a 0.52rem (8.3px) floor - below what a phone can comfortably read.
+       The longest category still fits the ~170px text column at ~10px. */
+    gap: 0.1rem;
+    --slip-text: clamp(0.6rem, 3.4cqw, 0.7rem);
   }
   /* The wordmark's 96px floor took 45% of a 213px row on its own, which forced
      "Web Platform" onto its own line however small the type got. 72px still
