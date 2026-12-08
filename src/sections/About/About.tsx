@@ -74,7 +74,13 @@ export default function About() {
             </p>
           </div>
 
-          <a href="#" className={`about__resume ${inView ? 'in-view' : ''}`} data-cursor>
+          <a
+            href="/akash-khangare-resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`about__resume ${inView ? 'in-view' : ''}`}
+            data-cursor
+          >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path
                 d="M9 3v9M5 8l4 4 4-4M4 14h10"
