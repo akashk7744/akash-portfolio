@@ -10,16 +10,69 @@ const INITIAL_FORM: ContactFormData = { name: '', email: '', project: '', messag
 /** Where the enquiry lands. Also shown in CONTACT_LINKS, so keep the two in step. */
 const INBOX = 'akashkk937@gmail.com';
 
-/* The site is a static bundle with no server of its own, so the submit is
-   relayed by Web3Forms rather than posted to an endpoint we host. The access
-   key is public by design - it only authorises delivery to the one address the
-   key was issued for, so it is not a secret - but it still lives in an env var
-   rather than in the repo, so the address cannot be scraped straight off
-   GitHub and swapping it never needs a code change. */
-const ENDPOINT = 'https://api.web3forms.com/submit';
+/* First choice: our own Vercel function (api/contact.ts), which sends a
+   designed email through Resend. */
+const API = '/api/contact';
+
+/* Fallback: Web3Forms, for when that function is not there - `npm run dev`
+   has no /api, and the deploy answers 503 until RESEND_API_KEY is set. Its
+   access key is public by design (it only delivers to the one address it was
+   issued for) but still lives in an env var rather than in the repo, so the
+   address cannot be scraped straight off GitHub. */
+const WEB3FORMS = 'https://api.web3forms.com/submit';
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Reply = { success?: boolean; message?: string } | null;
+
+/* Resolves only once the enquiry has actually gone; throws with a message a
+   visitor can read otherwise. */
+async function sendEnquiry(form: ContactFormData): Promise<void> {
+  let res: Response | null = null;
+  try {
+    res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(form),
+    });
+  } catch {
+    res = null;
+  }
+
+  /* Fall back only when the function is plainly absent or not set up - never
+     after it tried and failed, which could deliver the message twice. A non-
+     JSON answer is the dev server or the SPA fallback, not the function. */
+  const isJson = res?.headers.get('content-type')?.includes('application/json') ?? false;
+  const absent = !res || !isJson || res.status === 404 || res.status === 405 || res.status === 503;
+  if (res && !absent) {
+    const data = (await res.json().catch(() => null)) as Reply;
+    if (!res.ok || !data?.success) {
+      throw new Error(data?.message || `The mail service refused the request (${res.status}).`);
+    }
+    return;
+  }
+
+  if (!ACCESS_KEY) throw new Error('The form is not connected yet.');
+  const fallback = await fetch(WEB3FORMS, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      access_key: ACCESS_KEY,
+      subject: `Portfolio enquiry: ${form.project || 'General'} - ${form.name}`,
+      from_name: 'Portfolio contact form',
+      /* so hitting Reply in the inbox answers the sender, not the relay */
+      replyto: form.email,
+      name: form.name,
+      email: form.email,
+      project: form.project,
+      message: form.message,
+    }),
+  });
+  const data = (await fallback.json().catch(() => null)) as Reply;
+  if (!fallback.ok || !data?.success) {
+    throw new Error(data?.message || `The mail service refused the request (${fallback.status}).`);
+  }
+}
 
 export default function Contact() {
   const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
@@ -50,34 +103,10 @@ export default function Contact() {
         return;
       }
 
-      if (!ACCESS_KEY) {
-        setStatus('error');
-        setError(`The form is not connected yet - please email ${INBOX} directly.`);
-        return;
-      }
-
       setStatus('sending');
       setError('');
       try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: ACCESS_KEY,
-            subject: `Portfolio enquiry: ${form.project || 'General'} - ${form.name}`,
-            from_name: 'Portfolio contact form',
-            /* so hitting Reply in the inbox answers the sender, not the relay */
-            replyto: form.email,
-            name: form.name,
-            email: form.email,
-            project: form.project,
-            message: form.message,
-          }),
-        });
-        const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
-        if (!res.ok || !data?.success) {
-          throw new Error(data?.message || `The mail service refused the request (${res.status}).`);
-        }
+        await sendEnquiry(form);
         /* Clear only once it has actually gone. The old handler cleared on
            submit, so anything that failed took the visitor's message with it. */
         setForm(INITIAL_FORM);
