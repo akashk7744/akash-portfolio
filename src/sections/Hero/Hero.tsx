@@ -3,6 +3,10 @@ import { HERO_STATS } from '@/data/stats';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTheme } from '@/hooks/useTheme';
 import type { LanyardProps } from '@/components/Lanyard';
+/* Both light, and imported by path rather than through the Lanyard index,
+   which would drag the whole badge into the main bundle. */
+import { canRunLanyard, preloadLanyardAssets } from '@/components/Lanyard/assets';
+import LanyardBoundary from '@/components/Lanyard/LanyardBoundary';
 import './Hero.css';
 
 const TITLE_LINES = ['Crafting', 'Digital', 'Experiences', 'That', 'Matter'];
@@ -17,6 +21,8 @@ const REVEAL_DURATION = 0.9;
 /* The badge is a physics toy - only worth the payload where there's room beside
    the headline, and only for people who haven't asked for less motion. */
 const LANYARD_QUERY = '(min-width: 1280px) and (prefers-reduced-motion: no-preference)';
+const CARD_FRONT = '/lanyard/card-front.jpg';
+const CARD_BACK = '/lanyard/card-back.jpg';
 
 /* One cut of the backdrop per theme, rather than one cut pushed through a
    filter. Dark mode used to dim the light footage by two thirds to stop it
@@ -40,40 +46,85 @@ export default function Hero() {
      canvas, and the remount inherits a force-lost WebGL context. Importing
      first, then mounting, keeps the canvas to a single clean mount. */
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
     const mq = window.matchMedia(LANYARD_QUERY);
     let cancelled = false;
+    let near = false;
     let idleId = 0;
     let timer = 0;
+
+    const cancelPending = () => {
+      window.removeEventListener('load', whenIdle);
+      if (idleId) window.cancelIdleCallback?.(idleId);
+      window.clearTimeout(timer);
+      idleId = timer = 0;
+    };
 
     /* The badge is the heaviest thing on the site - three.js, the physics
        engine and the model together - so it waits for the page's own load
        event and then for the browser to go idle, instead of competing with the
        fonts, the main bundle and the hero video for the first seconds of the
        visit. The intro curtain covers most of that wait, and the card still
-       drops in on screen once it lands (see useSimulationStart in Lanyard). */
+       drops in on screen once it lands (see useSimulationStart in Lanyard).
+       The chunk and every file the badge needs are requested together, so
+       they download side by side rather than one after another. */
     const load = () => {
-      import('@/components/Lanyard').then((m) => {
-        if (!cancelled && mq.matches) setLanyard(() => m.default);
-      });
+      idleId = timer = 0;
+      if (!mq.matches || !near || !canRunLanyard()) return;
+      // from here on the badge stays loaded; Lanyard parks its own loop off screen
+      io.disconnect();
+      preloadLanyardAssets([CARD_FRONT, CARD_BACK]);
+      import('@/components/Lanyard').then(
+        (m) => {
+          if (!cancelled && mq.matches) setLanyard(() => m.default);
+        },
+        // a chunk that fails to arrive just leaves the hero without the badge
+        () => {},
+      );
     };
-    const whenIdle = () => {
+    function whenIdle() {
+      if (idleId || timer) return; // already queued
       if (window.requestIdleCallback) idleId = window.requestIdleCallback(load, { timeout: 2000 });
       else timer = window.setTimeout(load, 300);
-    };
+    }
     const sync = () => {
-      if (!mq.matches) return setLanyard(null);
+      if (!mq.matches) {
+        cancelPending();
+        return setLanyard(null);
+      }
+      if (!near) return;
       if (document.readyState === 'complete') whenIdle();
       else window.addEventListener('load', whenIdle, { once: true });
     };
 
+    /* Nothing is fetched until the hero is on screen or about to be. The badge
+       lives here and nowhere else, so a visit that starts further down the page
+       (a restored scroll position) pays for it only on the way back up. Tracked
+       until the load actually starts, so leaving the hero while it is still
+       queued for an idle moment puts it back on hold. */
+    const NEAR_MARGIN = 300;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (near) sync();
+        else cancelPending();
+      },
+      { rootMargin: `${NEAR_MARGIN}px 0px` },
+    );
+    io.observe(section);
+    /* The observer only reports a frame later, which would queue the badge
+       behind every other idle task the page has. Measuring once now keeps it
+       first in line, as it was before the observer existed. */
+    const rect = section.getBoundingClientRect();
+    near = rect.top < window.innerHeight + NEAR_MARGIN && rect.bottom > -NEAR_MARGIN;
     sync();
     mq.addEventListener('change', sync);
     return () => {
       cancelled = true;
+      io.disconnect();
       mq.removeEventListener('change', sync);
-      window.removeEventListener('load', whenIdle);
-      if (idleId) window.cancelIdleCallback?.(idleId);
-      window.clearTimeout(timer);
+      cancelPending();
     };
   }, []);
 
@@ -176,19 +227,21 @@ export default function Hero() {
       <div className="hero__grid" aria-hidden="true" />
 
       {Lanyard && (
-        <div className="hero__lanyard" aria-hidden="true">
-          <Lanyard
-            position={[0, 0, 20]}
-            gravity={[0, -40, 0]}
-            frontImage="/lanyard/card-front.jpg"
-            backImage="/lanyard/card-back.jpg"
-            imageFit="cover"
-            /* --container-wide + 2 x --gutter (1400 + 2 x 48). The badge rests
-               as if the canvas were this wide and centred; the canvas itself
-               stays full-bleed so a dragged card reaches the screen edge. */
-            columnWidth={1496}
-          />
-        </div>
+        <LanyardBoundary>
+          <div className="hero__lanyard" aria-hidden="true">
+            <Lanyard
+              position={[0, 0, 20]}
+              gravity={[0, -40, 0]}
+              frontImage={CARD_FRONT}
+              backImage={CARD_BACK}
+              imageFit="cover"
+              /* --container-wide + 2 x --gutter (1400 + 2 x 48). The badge rests
+                 as if the canvas were this wide and centred; the canvas itself
+                 stays full-bleed so a dragged card reaches the screen edge. */
+              columnWidth={1496}
+            />
+          </div>
+        </LanyardBoundary>
       )}
 
       <div className="hero__content">

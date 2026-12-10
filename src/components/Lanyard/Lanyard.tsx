@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, extend, useFrame, useThree, type ThreeElement } from '@react-three/fiber';
-import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Canvas,
+  createPortal,
+  extend,
+  useFrame,
+  useLoader,
+  useThree,
+  type ThreeElement,
+} from '@react-three/fiber';
+import { Lightformer } from '@react-three/drei';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BallCollider,
   CuboidCollider,
@@ -12,12 +21,19 @@ import {
 } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial, type MeshLineMaterialParameters } from 'meshline';
 import * as THREE from 'three';
+import { BAND_TEXTURE, CARD_GLB } from './assets';
 import './Lanyard.css';
 
 /* A physically simulated ID badge on a lanyard - the band hangs from a fixed
    point above the frame and the card can be grabbed and thrown around.
    Adapted from React Bits' <Lanyard />; the model and textures live in
-   /public/lanyard so no bundler config is needed for the .glb. */
+   /public/lanyard so no bundler config is needed for the .glb.
+
+   Assets load through r3f's useLoader rather than drei's useGLTF/useTexture.
+   The result is the same objects, but drei's versions also bundle Draco and
+   Meshopt decoders this model doesn't use, and useTexture uploads every texture
+   to the GPU up front - including the two face photos, which are only ever
+   painted into the card's atlas below and never drawn themselves. */
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
@@ -27,9 +43,6 @@ declare module '@react-three/fiber' {
     meshLineMaterial: ThreeElement<typeof MeshLineMaterial>;
   }
 }
-
-const CARD_GLB = '/lanyard/card.glb';
-const BAND_TEXTURE = '/lanyard/lanyard-band.webp';
 
 /* 1x1 transparent pixel, so useTexture can be called unconditionally when a
    face image isn't supplied. */
@@ -133,6 +146,21 @@ export default function Lanyard({
     () => typeof window !== 'undefined' && window.innerWidth < 768,
   );
 
+  /* Band suspends on each asset in turn, and sits inside <Physics>, which
+     suspends until the physics engine has started - so left to the hooks the
+     textures would only be requested once the model had parsed and the engine
+     was up. Starting every load here, as the canvas mounts, lets them all run
+     side by side; the hooks then find them already in r3f's cache. Idempotent,
+     so a re-render costs a cache lookup. */
+  useLoader.preload(THREE.TextureLoader, lanyardImage || BAND_TEXTURE);
+  if (frontImage) useLoader.preload(THREE.ImageLoader, frontImage);
+  if (backImage) useLoader.preload(THREE.ImageLoader, backImage);
+
+  /* Nothing is drawn until every shader the scene needs has been compiled off
+     the main thread (see CompileShaders). */
+  const [compiled, setCompiled] = useState(false);
+  const markCompiled = useCallback(() => setCompiled(true), []);
+
   /* When the visitor last did something the badge should answer, and whether
      it has since come to rest and parked the loop (see SWAY_HOLD). */
   // stamped for real when the simulation starts (below), before it can matter
@@ -185,7 +213,7 @@ export default function Lanyard({
     >
       <Canvas
         /* 'demand' rather than 'never' once at rest, so a resize still draws */
-        frameloop={!onScreen ? 'never' : resting ? 'demand' : 'always'}
+        frameloop={!compiled || !onScreen ? 'never' : resting ? 'demand' : 'always'}
         camera={{ position, fov }}
         /* 1.5x rather than 2x: on a full-width canvas that is under 60% of the
            pixels to shade every frame, and the card does not visibly soften. */
@@ -208,7 +236,7 @@ export default function Lanyard({
             paused={!started}
           />
         </Physics>
-        <Environment blur={0.75}>
+        <LightformerEnvironment>
           <Lightformer
             intensity={2}
             color="white"
@@ -237,9 +265,156 @@ export default function Lanyard({
             rotation={[0, Math.PI / 2, Math.PI / 3]}
             scale={[100, 10, 1]}
           />
-        </Environment>
+        </LightformerEnvironment>
+        <CompileShaders onCompiled={markCompiled} />
       </Canvas>
     </div>
+  );
+}
+
+/* The first frame used to compile every shader in the scene synchronously -
+   and the card's MeshPhysicalMaterial (clearcoat over an environment map) is a
+   heavy one. On Windows, where WebGL runs through Direct3D, that single frame
+   held the main thread for close to three seconds: the whole page froze while
+   the badge appeared. compileAsync hands the same programs to the driver with
+   KHR_parallel_shader_compile and only resolves once they are ready, so the
+   page stays responsive and the first real frame finds them built.
+
+   This sits inside the canvas's Suspense boundary, so it only mounts - and
+   compiles - once the model, textures and physics engine are all in and the
+   environment map has been rendered (its layout effect runs before this
+   effect). Where the extension isn't available compileAsync simply resolves,
+   and the first frame compiles as before; the timeout makes sure a driver that
+   never answers can't hold the badge back for good. */
+function CompileShaders({ onCompiled }: { onCompiled: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+
+  useEffect(() => {
+    let live = true;
+    const done = () => {
+      if (live) onCompiled();
+    };
+    const fallback = window.setTimeout(done, 8000);
+    (async () => {
+      try {
+        const releaseFilter = await prewarmEnvironmentFilter(gl, scene.environment);
+        // compile() builds the real environment map synchronously, here
+        const compiling = gl.compileAsync(scene, camera);
+        releaseFilter();
+        await compiling;
+      } finally {
+        window.clearTimeout(fallback);
+        done();
+      }
+    })().catch(() => {});
+    return () => {
+      live = false;
+      window.clearTimeout(fallback);
+    };
+  }, [gl, scene, camera, onCompiled]);
+
+  return null;
+}
+
+/* Materials with an environment map make three prefilter it (PMREM) the first
+   time it is needed, inside compile() - and the GGX filter shader that does it
+   is compiled synchronously. On Direct3D that alone held the page for 1.6 s
+   after everything else had moved to compileAsync. There is no public way to
+   compile it ahead, but three hands one program to every material with the
+   same source and settings: so a throwaway generator, sized like the
+   environment, builds the identical filter material, which is compiled
+   asynchronously while bound to one of that generator's own targets (so its
+   tone mapping and colour space match the real pass). The real pass then finds
+   the program ready.
+
+   This leans on PMREMGenerator internals, so each one is checked first; if a
+   three upgrade renames them it quietly does nothing and the filter compiles
+   the old way. Returns a release for the throwaway, to be called once the real
+   pass has taken the program over - disposing earlier would delete it. */
+async function prewarmEnvironmentFilter(
+  gl: THREE.WebGLRenderer,
+  environment: THREE.Texture | null,
+): Promise<() => void> {
+  const faces = environment?.image as Array<{ width?: number }> | undefined;
+  const size = faces?.[0]?.width;
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const internals = pmrem as unknown as {
+    _setSize?: (cubeSize: number) => void;
+    _allocateTargets?: () => THREE.WebGLRenderTarget;
+    _ggxMaterial?: THREE.Material | null;
+    _lodMeshes?: THREE.Mesh[];
+  };
+  if (!size || typeof internals._setSize !== 'function' || typeof internals._allocateTargets !== 'function') {
+    pmrem.dispose();
+    return () => {};
+  }
+  internals._setSize(size);
+  const target = internals._allocateTargets();
+  const release = () => {
+    target.dispose();
+    pmrem.dispose();
+  };
+  const material = internals._ggxMaterial;
+  const geometry = internals._lodMeshes?.[0]?.geometry;
+  if (!material || !geometry) return release;
+
+  const previous = gl.getRenderTarget();
+  let ready: Promise<unknown>;
+  try {
+    gl.setRenderTarget(target);
+    ready = gl.compileAsync(new THREE.Mesh(geometry, material), new THREE.OrthographicCamera());
+  } catch {
+    return release;
+  } finally {
+    // never leave the renderer drawing into the throwaway target
+    gl.setRenderTarget(previous);
+  }
+  await ready.catch(() => {});
+  return release;
+}
+
+/* The scene's reflections: the Lightformers are rendered once into a cube map
+   that becomes scene.environment. This is what drei's <Environment> does when
+   given only children - same 256px half-float cube target, same single
+   CubeCamera pass - without its HDR/EXR/gain-map file loaders, which a
+   Lightformer-only environment never calls but which were all bundled with it.
+   (drei's `blur` prop only blurs a visible background, and this scene has
+   none, so it had no effect here.) */
+function LightformerEnvironment({ children }: { children: ReactNode }) {
+  // read through get() inside the effect: the renderer and scene are three.js
+  // objects that have to be mutated, not React state
+  const get = useThree((s) => s.get);
+  const cubeCamera = useRef<THREE.CubeCamera>(null!);
+  const [virtualScene] = useState(() => new THREE.Scene());
+  const [target] = useState(() => {
+    const fbo = new THREE.WebGLCubeRenderTarget(256);
+    fbo.texture.type = THREE.HalfFloatType;
+    return fbo;
+  });
+
+  useLayoutEffect(() => {
+    const { gl, scene } = get();
+    const autoClear = gl.autoClear;
+    gl.autoClear = true;
+    cubeCamera.current.update(gl, virtualScene);
+    gl.autoClear = autoClear;
+    const previous = scene.environment;
+    scene.environment = target.texture;
+    return () => {
+      scene.environment = previous;
+    };
+  }, [get, virtualScene, target]);
+
+  useEffect(() => () => target.dispose(), [target]);
+
+  return createPortal(
+    <>
+      {children}
+      <cubeCamera ref={cubeCamera} args={[0.1, 1000, target]} />
+    </>,
+    virtualScene,
   );
 }
 
@@ -331,15 +506,18 @@ function Band({
      instead of snapping it back to the top. */
   const [spawnX] = useState(anchorX);
 
-  const { nodes, materials } = useGLTF(CARD_GLB) as unknown as {
+  // r3f attaches the same nodes/materials maps to a loaded glTF that useGLTF did
+  const { nodes, materials } = useLoader(GLTFLoader, CARD_GLB) as unknown as {
     nodes: Record<string, THREE.Mesh>;
     materials: Record<string, THREE.MeshStandardMaterial>;
   };
-  const texture = useTexture(lanyardImage || BAND_TEXTURE);
-  // useTexture has to be called unconditionally, so unset faces load a blank
-  // pixel and are skipped during compositing below.
-  const frontTex = useTexture(frontImage || BLANK_PIXEL);
-  const backTex = useTexture(backImage || BLANK_PIXEL);
+  const texture = useLoader(THREE.TextureLoader, lanyardImage || BAND_TEXTURE);
+  /* The faces are only ever drawn into the 2D canvas below, so they load as
+     plain images: a Texture would just be one more thing to upload. The hook
+     has to be called unconditionally, so unset faces load a blank pixel and
+     are skipped during compositing. */
+  const frontImg = useLoader(THREE.ImageLoader, frontImage || BLANK_PIXEL);
+  const backImg = useLoader(THREE.ImageLoader, backImage || BLANK_PIXEL);
 
   /* Paint the custom faces into the model's texture atlas - front on the left
      half, back on the right - each drawn aspect-preserving so nothing stretches. */
@@ -375,8 +553,8 @@ function Band({
       ctx.restore();
     };
 
-    if (frontImage && frontTex.image) drawFitted(frontTex.image as SizedImage, FRONT_UV_RECT);
-    if (backImage && backTex.image) drawFitted(backTex.image as SizedImage, BACK_UV_RECT);
+    if (frontImage) drawFitted(frontImg, FRONT_UV_RECT);
+    if (backImage) drawFitted(backImg, BACK_UV_RECT);
 
     const composite = new THREE.CanvasTexture(canvas);
     composite.colorSpace = THREE.SRGBColorSpace;
@@ -384,7 +562,17 @@ function Band({
     composite.anisotropy = 16;
     composite.needsUpdate = true;
     return composite;
-  }, [frontImage, backImage, imageFit, frontTex, backTex, materials.base.map]);
+  }, [frontImage, backImage, imageFit, frontImg, backImg, materials.base.map]);
+
+  /* The composite is ours rather than the loader's, so release its GPU copy
+     when it is replaced or the badge unmounts. The model's own atlas stays in
+     the loader cache for the next mount. */
+  useEffect(
+    () => () => {
+      if (cardMap && cardMap !== materials.base.map) cardMap.dispose();
+    },
+    [cardMap, materials.base.map],
+  );
 
   const [curve] = useState(
     () =>
@@ -396,6 +584,16 @@ function Band({
       ]),
   );
   const [dragged, drag] = useState<false | THREE.Vector3>(false);
+
+  /* The band is re-sampled from the curve every frame. curve.getPoints() would
+     allocate a fresh array of vectors each time (garbage at 60fps for as long as
+     the badge moves); filling a fixed set gives the same points, since
+     getPoints is exactly getPoint(i / segments) for each i. meshline copies the
+     values out, so reusing the vectors is safe. */
+  const bandPoints = useMemo(
+    () => Array.from({ length: (isMobile ? 16 : 32) + 1 }, () => new THREE.Vector3()),
+    [isMobile],
+  );
 
   // meshline needs its resolution at construction time; memoised so R3F doesn't
   // tear the material down and rebuild it every render.
@@ -486,7 +684,9 @@ function Band({
       curve.points[1].copy(j2.current.lerped!);
       curve.points[2].copy(j1.current.lerped!);
       curve.points[3].copy(fixed.current.translation() as THREE.Vector3);
-      band.current.geometry.setPoints(curve.getPoints(isMobile ? 16 : 32));
+      const segments = bandPoints.length - 1;
+      for (let i = 0; i <= segments; i++) curve.getPoint(i / segments, bandPoints[i]);
+      band.current.geometry.setPoints(bandPoints);
       ang.copy(card.current.angvel() as THREE.Vector3);
       // rotation() is a quaternion; only its x/y/z are needed for the spin damping
       rot.copy(card.current.rotation() as unknown as THREE.Vector3);
@@ -567,4 +767,4 @@ function Band({
   );
 }
 
-useGLTF.preload(CARD_GLB);
+useLoader.preload(GLTFLoader, CARD_GLB);
