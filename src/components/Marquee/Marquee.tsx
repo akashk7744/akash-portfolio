@@ -1,14 +1,15 @@
 import {
   memo,
   useCallback,
+  useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from 'react';
 import { MARQUEE_ITEMS } from '@/data/marquee';
+import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './Marquee.css';
 
 /* A ribbon, not a ticker.
@@ -127,7 +128,13 @@ interface MarqueeProps {
 }
 
 const Marquee = memo(function Marquee({ below }: MarqueeProps) {
+  /* The ribbon is SVG, which the browser animates on the main thread and
+     repaints every frame - and an infinite animation keeps ticking off screen.
+     The host doubles as the offscreen-pause target, so the loop is held while
+     the band is out of view; it is seamless, so resuming where it stopped is
+     indistinguishable from never having stopped. */
   const hostRef = useRef<HTMLDivElement>(null);
+  useOffscreenPause(hostRef);
   const probeTextRef = useRef<SVGTextElement>(null);
   const probePathRef = useRef<SVGPathElement>(null);
   const lastWidth = useRef(0);
@@ -217,7 +224,14 @@ const Marquee = memo(function Marquee({ below }: MarqueeProps) {
     });
   }, [below]);
 
-  useLayoutEffect(() => {
+  /* A plain effect rather than a layout effect. Measured before the first paint,
+     reading the host's width forced the whole page through layout early, and
+     the geometry it set was rendered - every textPath of it - in that same
+     blocking task: the longest one of the page load. After the paint, the
+     layout it reads is already done. The band reserves its own height
+     (min-height in Marquee.css), so the ribbon arriving a frame later moves
+     nothing, and on load it all happens behind the intro curtain anyway. */
+  useEffect(() => {
     measure(true);
 
     const observer = new ResizeObserver(() => measure());

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback, type ComponentType } from 'react';
 import { HERO_STATS } from '@/data/stats';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import { useTheme } from '@/hooks/useTheme';
 import type { LanyardProps } from '@/components/Lanyard';
 /* Both light, and imported by path rather than through the Lanyard index,
@@ -39,6 +40,8 @@ export default function Hero() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const theme = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
+  // holds the looping arrow pulse once the hero is scrolled away
+  const scrollNavRef = useOffscreenPause<HTMLDivElement>();
   const [Lanyard, setLanyard] = useState<ComponentType<LanyardProps> | null>(null);
 
   /* Resolved through a plain dynamic import rather than lazy() + Suspense: a
@@ -157,11 +160,18 @@ export default function Hero() {
     if (!section) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    /* Only written when it changes. The variable is inherited, so every write
+       restyles the whole hero - and past the first screen it sits at 1.000 for
+       the rest of the page, where rewriting it on each scroll frame bought
+       nothing. */
+    let last = '';
     let raf = 0;
     const update = () => {
       raf = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
-      section.style.setProperty('--hero-scroll', p.toFixed(3));
+      const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight)).toFixed(3);
+      if (p === last) return;
+      last = p;
+      section.style.setProperty('--hero-scroll', p);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -305,7 +315,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="hero__scroll-nav">
+      <div className="hero__scroll-nav" ref={scrollNavRef}>
         <button
           className="hero__scroll-btn"
           onClick={scrollToFooter}

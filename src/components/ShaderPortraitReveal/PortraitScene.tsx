@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { PointerState } from './types';
@@ -166,13 +166,25 @@ function Quad({
   sketch,
   pointer,
   wake,
+  active,
+  onFirstFrame,
 }: {
   photo: THREE.Texture;
   sketch: THREE.Texture;
   pointer: React.RefObject<PointerState>;
   wake: React.RefObject<(() => void) | null>;
+  /** False until the shader has compiled; no frame is drawn before then. */
+  active: boolean;
+  /** Called once the first frame has actually been drawn. */
+  onFirstFrame: () => void;
 }) {
   const { viewport, size, invalidate } = useThree();
+
+  // the loop was parked while the shader compiled; draw the first frame now
+  useEffect(() => {
+    if (active) invalidate();
+  }, [active, invalidate]);
+  const announced = useRef(false);
 
   /* Hand invalidate() out to the wrapper. Under frameloop="demand" a frame only
      runs while three's frame counter is above zero, and r3f does not raise it
@@ -242,6 +254,12 @@ function Quad({
   const progress = useRef(0);
 
   useFrame((_, rawDelta) => {
+    /* Runs just before the frame is drawn, so the fade-in is started a frame
+       later - by then the canvas holds the drawing rather than nothing. */
+    if (!announced.current) {
+      announced.current = true;
+      requestAnimationFrame(onFirstFrame);
+    }
     const d = Math.min(rawDelta, 0.05);
     const p = pointer.current;
     const u = uniforms;
@@ -279,6 +297,84 @@ function Quad({
   );
 }
 
+/* The first frame used to compile the shader synchronously - and, because the
+   textures were plain <img>s, decode both images on the main thread while
+   uploading them - holding the page for half a second as About scrolled in.
+   This compiles the program with KHR_parallel_shader_compile and uploads the
+   (already decoded) textures before the loop is allowed to draw. It sits inside
+   the canvas, so it runs once the quad and its material exist. Where the
+   extension is missing compileAsync simply resolves and the first frame
+   compiles as before; the timeout keeps a silent driver from holding the
+   portrait back for good. */
+function Warmup({
+  photo,
+  sketch,
+  onDone,
+}: {
+  photo: THREE.Texture;
+  sketch: THREE.Texture;
+  onDone: () => void;
+}) {
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    let live = true;
+    const done = () => {
+      if (live) onDone();
+    };
+    const fallback = window.setTimeout(done, 8000);
+    const { gl, scene, camera } = get();
+    gl.compileAsync(scene, camera)
+      .then(() => {
+        if (!live) return;
+        gl.initTexture(photo);
+        gl.initTexture(sketch);
+      })
+      .catch(() => {})
+      .finally(() => {
+        window.clearTimeout(fallback);
+        done();
+      });
+    return () => {
+      live = false;
+      window.clearTimeout(fallback);
+    };
+  }, [get, photo, sketch, onDone]);
+  return null;
+}
+
+/* Decoding through createImageBitmap keeps it off the main thread; an <img>
+   decodes lazily, on the main thread, the moment WebGL asks for its pixels.
+   ImageBitmap ignores WebGL's flip-on-upload, so the flip is done at decode and
+   the texture is told not to repeat it - the result is the same upright image.
+   The same browsers three's own glTF loader keeps away from ImageBitmap (Safari
+   before 17, Firefox before 98, anything without createImageBitmap) get the
+   plain image loader instead. */
+function canDecodeOffThread() {
+  if (typeof createImageBitmap === 'undefined') return false;
+  const ua = navigator.userAgent;
+  const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+  const safari = isSafari ? parseInt(ua.match(/Version\/(\d+)/)?.[1] ?? '0', 10) : -1;
+  const firefox = ua.includes('Firefox') ? parseInt(ua.match(/Firefox\/(\d+)/)?.[1] ?? '0', 10) : -1;
+  return !(isSafari && safari < 17) && !(firefox !== -1 && firefox < 98);
+}
+
+async function loadTexture(url: string): Promise<THREE.Texture> {
+  if (!canDecodeOffThread()) return new THREE.TextureLoader().loadAsync(url);
+  const bitmap = await new THREE.ImageBitmapLoader()
+    .setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' })
+    .loadAsync(url);
+  const texture = new THREE.Texture(bitmap);
+  texture.flipY = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function release(texture: THREE.Texture) {
+  texture.dispose();
+  // a bitmap holds its decoded pixels until it is closed
+  (texture.image as ImageBitmap | undefined)?.close?.();
+}
+
 export type PortraitSceneProps = {
   /** The photograph, revealed under the cursor. */
   src: string;
@@ -306,7 +402,6 @@ export default function PortraitScene({
 
   useEffect(() => {
     let cancelled = false;
-    const loader = new THREE.TextureLoader();
 
     const prep = (t: THREE.Texture) => {
       t.colorSpace = THREE.SRGBColorSpace;
@@ -320,15 +415,14 @@ export default function PortraitScene({
 
     /* Both or neither: a half-loaded pair would dissolve into a blank frame, so
        a failure here leaves the untouched <img> in charge instead. */
-    Promise.all([loader.loadAsync(src), loader.loadAsync(hiddenSrc)])
+    Promise.all([loadTexture(src), loadTexture(hiddenSrc)])
       .then(([photo, sketch]) => {
         if (cancelled) {
-          photo.dispose();
-          sketch.dispose();
+          release(photo);
+          release(sketch);
           return;
         }
         setPair({ photo: prep(photo), sketch: prep(sketch) });
-        ready.current();
       })
       .catch(() => {});
 
@@ -339,11 +433,18 @@ export default function PortraitScene({
 
   useEffect(
     () => () => {
-      pair?.photo.dispose();
-      pair?.sketch.dispose();
+      if (pair) {
+        release(pair.photo);
+        release(pair.sketch);
+      }
     },
     [pair],
   );
+
+  const [compiled, setCompiled] = useState(false);
+  const markCompiled = useCallback(() => setCompiled(true), []);
+  // the wrapper fades the canvas in on this, so it waits for a drawn frame
+  const announce = useCallback(() => ready.current(), []);
 
   if (!pair) return null;
 
@@ -351,11 +452,19 @@ export default function PortraitScene({
     <Canvas
       orthographic
       camera={{ position: [0, 0, 1], zoom: 1 }}
-      frameloop="demand"
+      frameloop={compiled ? 'demand' : 'never'}
       dpr={[1, 1.75]}
       gl={{ antialias: false, alpha: true }}
     >
-      <Quad photo={pair.photo} sketch={pair.sketch} pointer={pointer} wake={wake} />
+      <Quad
+        photo={pair.photo}
+        sketch={pair.sketch}
+        pointer={pointer}
+        wake={wake}
+        active={compiled}
+        onFirstFrame={announce}
+      />
+      <Warmup photo={pair.photo} sketch={pair.sketch} onDone={markCompiled} />
     </Canvas>
   );
 }

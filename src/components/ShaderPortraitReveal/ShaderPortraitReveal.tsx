@@ -25,10 +25,14 @@ import './ShaderPortraitReveal.css';
    stays in the DOM as the alt-text carrier and as the fallback for every path
    below that never mounts a renderer. */
 
+/* The probe's context is released straight away: left to the garbage
+   collector it held one of the page's few WebGL slots for the whole visit. */
 function hasWebGL() {
   try {
     const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
   } catch {
     return false;
   }
@@ -58,17 +62,32 @@ const ShaderPortraitReveal = memo(function ShaderPortraitReveal({
      because tearing an r3f canvas down and back up on scroll would burn a WebGL
      context each time. */
   const { ref: inViewRef, inView } = useInView({ rootMargin: '150px' });
+  /* Setting the renderer up - fetching it, decoding both images, creating a
+     WebGL context, compiling - is started a full screen ahead, so it is done
+     before the portrait scrolls into view rather than while it does. But only
+     once the visitor has started scrolling: About sits just under the fold, so
+     a screen-ahead margin alone would start all of it during the page load,
+     competing with the intro and the hero for the first seconds. */
+  const { ref: nearRef, inView: near } = useInView({ rootMargin: '100% 0px', triggerOnce: true });
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const mark = () => setScrolled(true);
+    if (window.scrollY > 0) return mark();
+    window.addEventListener('scroll', mark, { once: true, passive: true });
+    return () => window.removeEventListener('scroll', mark);
+  }, []);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    if (inView) setSeen(true);
-  }, [inView]);
+    if (inView || (near && scrolled)) setSeen(true);
+  }, [inView, near, scrolled]);
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => {
       hostRef.current = node;
       inViewRef(node);
+      nearRef(node);
     },
-    [inViewRef],
+    [inViewRef, nearRef],
   );
 
   /* Anyone who has asked for less motion gets the plain photograph: nothing is

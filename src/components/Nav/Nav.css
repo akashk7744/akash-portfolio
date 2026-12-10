@@ -7,8 +7,8 @@
    edges. A real piece of curved glass bends light hardest where it curves most,
    so the rim gets three things the middle doesn't: a bright refractive catch, a
    faint chromatic fringe where the bend splits colour, and a specular glint that
-   travels. Those live on the two pseudo-elements below - ::before is the static
-   curvature, ::after is the moving highlight.
+   travels. ::before below is the static curvature; the moving highlight is the
+   .nav__glint element further down.
 
    Nothing here depends on the page behind it, so the same recipe works over the
    cream hero and over imagery. */
@@ -106,13 +106,33 @@
 }
 
 /* The glint. It crosses, then waits out the rest of the cycle - a continuous
-   sweep would read as a loading shimmer instead of light moving over a surface. */
-.nav::after {
-  content: '';
+   sweep would read as a loading shimmer instead of light moving over a surface.
+
+   It lives on its own element (.nav__glint, last in the bar, where ::after used
+   to paint) so the sweep can run on transform: the compositor slides it without
+   touching the glass, where animating background-position repainted the whole
+   bar on every frame of every sweep. The track clips to the pill; the band
+   inside is 2.6x the bar's width, as the old background-size was, and its
+   translateX stops are the old background-position stops rewritten as offsets
+   of that width: 170% -> -104.6154%, -70% -> 43.0769%, 40% -> -24.6154%
+   (position p places the image at (1 - 2.6) x p of the bar's width). Specific
+   enough to beat `.nav > *`, which would otherwise make it a grid item. */
+.nav > .nav__glint {
   position: absolute;
   inset: 0;
+  z-index: auto;
   border-radius: inherit;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.nav__glint::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 260%;
+  height: 100%;
   background: linear-gradient(
     100deg,
     transparent 34%,
@@ -120,26 +140,26 @@
     rgba(255, 255, 255, 0.16) 55%,
     transparent 68%
   );
-  background-size: 260% 100%;
-  background-repeat: no-repeat;
   animation: navGlint 11s var(--ease-expo) infinite;
 }
 
 @keyframes navGlint {
   0% {
-    background-position: 170% 0;
+    transform: translateX(-104.6154%);
   }
   45%,
   100% {
-    background-position: -70% 0;
+    transform: translateX(43.0769%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav::after {
-    animation: none;
+  .nav > .nav__glint {
     opacity: 0.35;
-    background-position: 40% 0;
+  }
+  .nav__glint::before {
+    animation: none;
+    transform: translateX(-24.6154%);
   }
 }
 
@@ -226,7 +246,7 @@
     );
 }
 
-.nav--dark::after {
+.nav--dark > .nav__glint {
   opacity: 0.55;
 }
 

@@ -192,6 +192,8 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
             <span />
           </button>
         </div>
+        {/* The moving highlight - see .nav__glint in Nav.css. */}
+        <span className="nav__glint" aria-hidden="true" />
       </nav>
 
       {/* Kept outside <nav>: the bar's backdrop-filter makes it the containing
