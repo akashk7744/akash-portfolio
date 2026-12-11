@@ -68,8 +68,8 @@ export default function Hero() {
        engine and the model together - so it waits for the page's own load
        event and then for the browser to go idle, instead of competing with the
        fonts, the main bundle and the hero video for the first seconds of the
-       visit. The intro curtain covers most of that wait, and the card still
-       drops in on screen once it lands (see useSimulationStart in Lanyard).
+       visit. That applies when the hero is already on show; a visit that opens
+       with the intro curtain starts the badge straight away instead (see sync).
        The chunk and every file the badge needs are requested together, so
        they download side by side rather than one after another. */
     const load = () => {
@@ -97,6 +97,17 @@ export default function Hero() {
         return setLanyard(null);
       }
       if (!near) return;
+      /* While the intro curtain is up the hero can't be seen, and the badge
+         holds its drop until the curtain is gone (useSimulationStart). The
+         curtain's seconds are exactly the time the badge needs to download and
+         compile, so start now rather than after load + idle - that wait used to
+         land the badge seconds after the curtain lifted, and the card dropped
+         into an already-visible hero instead of as it was revealed. */
+      if (document.querySelector('.intro')) {
+        cancelPending();
+        load();
+        return;
+      }
       if (document.readyState === 'complete') whenIdle();
       else window.addEventListener('load', whenIdle, { once: true });
     };
