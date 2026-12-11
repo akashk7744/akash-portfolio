@@ -47,16 +47,6 @@
   width: 100%;
   max-width: 460px;
   margin: 0 auto 0 0;
-  opacity: 0;
-  transform: translateX(-30px);
-  transition:
-    opacity 0.9s var(--ease-expo) 0.3s,
-    transform 0.9s var(--ease-expo) 0.3s;
-}
-
-.about__portrait.in-view {
-  opacity: 1;
-  transform: translateX(0);
 }
 
 .about__portrait-inner {
@@ -164,17 +154,7 @@
 }
 
 .about__bio {
-  opacity: 0;
-  transform: translateY(25px);
-  transition:
-    opacity 0.8s var(--ease-expo) 0.2s,
-    transform 0.8s var(--ease-expo) 0.2s;
   margin-bottom: 3rem;
-}
-
-.about__bio.in-view {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .about__bio p {
@@ -210,16 +190,6 @@
    date / credential-ID footer. Hover inverts a card to a solid rust face. */
 .about__certs {
   margin-top: 5.5rem;
-  opacity: 0;
-  transform: translateY(25px);
-  transition:
-    opacity 0.8s var(--ease-expo) 0.42s,
-    transform 0.8s var(--ease-expo) 0.42s;
-}
-
-.about__certs.in-view {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .about__certs-heading {
@@ -464,26 +434,12 @@
   border: 1.5px solid rgba(245, 240, 232, 0.3);
   padding: 0.8rem 1.6rem;
   border-radius: 2px;
-  /* The reveal and the hover are listed separately on purpose. They used to
-     share one `all` transition, so the half-second lead-in the entrance needs
-     stayed on the button afterwards - every hover sat idle for 500ms before the
-     colour moved. */
   transition:
-    opacity 0.3s var(--ease-expo),
-    transform 0.3s var(--ease-expo),
     border-color 0.25s var(--ease-expo),
     color 0.25s var(--ease-expo);
-  opacity: 0;
-  transform: translateY(20px);
   cursor: none;
 }
 
-.about__resume.in-view {
-  opacity: 1;
-  transform: translateY(0);
-  /* Delays follow the property order above: the entrance waits, hover does not. */
-  transition-delay: 0.5s, 0.5s, 0s, 0s;
-}
 .about__resume:hover {
   border-color: var(--rust);
   color: var(--rust);

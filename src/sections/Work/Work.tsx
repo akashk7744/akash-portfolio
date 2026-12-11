@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
 import ProjectCard from '@/components/ProjectCard';
 import { PROJECTS } from '@/data/projects';
 import './Work.css';
@@ -8,27 +7,25 @@ import './Work.css';
 const HOME_PROJECT_COUNT = 6;
 
 export default function Work() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
-
   const featured = PROJECTS.slice(0, HOME_PROJECT_COUNT);
   const remaining = PROJECTS.length - featured.length;
 
   return (
     <section className="work" id="work">
-      <div className="work__header" ref={ref}>
-        <p className={`section-eyebrow ${inView ? 'in-view' : ''}`}>
+      <div className="work__header">
+        <p className="section-eyebrow" data-reveal="left">
           <span className="eyebrow-line" />
           Selected Work
         </p>
-        <h2 className={`section-title ${inView ? 'in-view' : ''}`}>
+        <h2 className="section-title" data-reveal>
           Projects that <em>define</em>
           <br /> the craft
         </h2>
       </div>
 
       <div className="work__grid">
-        {featured.map((p, i) => (
-          <ProjectCard key={p.id} project={p} index={i} />
+        {featured.map((p) => (
+          <ProjectCard key={p.id} project={p} />
         ))}
       </div>
 

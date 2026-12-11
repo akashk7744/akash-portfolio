@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, type ChangeEvent, type FormEvent } from 'react';
-import { useInView } from 'react-intersection-observer';
 import { Check } from 'lucide-react';
 import { PROJECT_TYPES } from '@/data/contact';
 import type { ContactFormData } from '@/types';
@@ -75,7 +74,6 @@ async function sendEnquiry(form: ContactFormData): Promise<void> {
 }
 
 export default function Contact() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
   const [form, setForm] = useState<ContactFormData>(INITIAL_FORM);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
@@ -131,7 +129,7 @@ export default function Contact() {
   }, [status]);
 
   return (
-    <section className="contact" id="contact" ref={ref}>
+    <section className="contact" id="contact">
       {/* Backdrop for the whole section, built the way the hero's is: the
           image first, then a charcoal scrim that does the work of keeping the
           copy legible. Decorative, so it is hidden from assistive tech and
@@ -145,11 +143,11 @@ export default function Contact() {
 
       <div className="contact__inner">
         <div className="contact__left">
-          <p className={`section-eyebrow light ${inView ? 'in-view' : ''}`}>
+          <p className="section-eyebrow light" data-reveal="left">
             <span className="eyebrow-line" />
             Get In Touch
           </p>
-          <h2 className={`contact__title ${inView ? 'in-view' : ''}`}>
+          <h2 className="contact__title" data-reveal>
             {/* One span per line, as in the hero: the lines are blocks, so
                 they break on their own and each becomes its own hover
                 target. em stays for the accent word. */}
@@ -162,7 +160,7 @@ export default function Contact() {
           </h2>
         </div>
 
-        <div className={`contact__form-wrap ${inView ? 'in-view' : ''}`}>
+        <div className="contact__form-wrap" data-reveal>
           {status === 'sent' ? (
             <div className="contact__success" role="status">
               <div className="contact__success-icon">

@@ -1,23 +1,14 @@
 import { memo } from 'react';
-import { useInView } from 'react-intersection-observer';
 import { MapPin } from 'lucide-react';
 import type { Experience as ExperienceType } from '@/types';
 import './ExperienceCard.css';
 
-export const ExperienceCard = memo(function ExperienceCard({
-  exp,
-  index,
-}: {
-  exp: ExperienceType;
-  index: number;
-}) {
-  const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
-
+export const ExperienceCard = memo(function ExperienceCard({ exp }: { exp: ExperienceType }) {
   return (
     <article
-      ref={ref}
-      className={`exp-card ${inView ? 'in-view' : ''}`}
-      style={{ '--delay': `${index * 0.15}s`, '--accent': exp.color } as React.CSSProperties}
+      className="exp-card"
+      data-reveal
+      style={{ '--accent': exp.color } as React.CSSProperties}
     >
       <div className="exp-card__marker">
         <span className="exp-card__index">{exp.id}</span>

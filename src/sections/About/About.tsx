@@ -1,4 +1,3 @@
-import { useInView } from 'react-intersection-observer';
 import { CERTIFICATIONS } from '@/data/certifications';
 import CertMark from './CertMarks';
 import ShaderPortraitReveal from '@/components/ShaderPortraitReveal';
@@ -6,25 +5,24 @@ import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './About.css';
 
 export default function About() {
-  const { ref, inView } = useInView({ threshold: 0.08, triggerOnce: true });
   const certsRef = useOffscreenPause<HTMLDivElement>();
 
   return (
-    <section className="about" id="about" ref={ref}>
+    <section className="about" id="about">
       <div className="about__inner">
         <header className="about__header">
-          <p className={`section-eyebrow ${inView ? 'in-view' : ''}`}>
+          <p className="section-eyebrow" data-reveal="left">
             <span className="eyebrow-line" />
             About Me
           </p>
-          <h2 className={`section-title about__title ${inView ? 'in-view' : ''}`}>
+          <h2 className="section-title about__title" data-reveal>
             I turn chaos into <em>clarity</em>
           </h2>
         </header>
 
         <div className="about__grid">
           <div className="about__left">
-            <figure className={`about__portrait ${inView ? 'in-view' : ''}`}>
+            <figure className="about__portrait" data-reveal="left">
               <div className="about__portrait-inner">
                 <div className="about__initials" aria-hidden="true">
                   AK
@@ -51,7 +49,7 @@ export default function About() {
           </div>
 
           <div className="about__right">
-            <div className={`about__bio ${inView ? 'in-view' : ''}`}>
+            <div className="about__bio" data-reveal>
               <p className="about__lead">
               Hi, I'm <strong>Akash Khangare</strong> - a UI/UX Designer based in Pune, passionate
               about creating user-centered designs that are both aesthetically pleasing and
@@ -78,7 +76,8 @@ export default function About() {
             href="/akash-khangare-resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className={`about__resume ${inView ? 'in-view' : ''}`}
+            className="about__resume"
+            data-reveal
             data-cursor
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -95,7 +94,7 @@ export default function About() {
           </div>
         </div>
 
-        <div ref={certsRef} className={`about__certs ${inView ? 'in-view' : ''}`}>
+        <div ref={certsRef} className="about__certs" data-reveal>
           <h4 className="about__certs-heading">Certifications</h4>
           <ul className="about__certs-list">
             {CERTIFICATIONS.map((cert, i) => (

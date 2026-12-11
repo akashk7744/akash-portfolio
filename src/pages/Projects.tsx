@@ -1,18 +1,17 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
 import { ArrowLeft } from 'lucide-react';
 import ProjectCard from '@/components/ProjectCard';
 import { useCardScrollRestore } from '@/hooks/useCardReturn';
+import { useReveal } from '@/hooks/useReveal';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import { PROJECTS } from '@/data/projects';
 import './Projects.css';
 
 export default function Projects() {
-  const { ref: heroRef, inView: heroInView } = useInView({ threshold: 0.1, triggerOnce: true });
-
   useCardScrollRestore();
+  useReveal();
 
   return (
     <>
@@ -25,8 +24,8 @@ export default function Projects() {
       </Helmet>
       <Nav dark />
       <main id="main" tabIndex={-1} className="projects">
-        <section className="projects-hero" ref={heroRef}>
-          <div className={`projects-hero__content ${heroInView ? 'in-view' : ''}`}>
+        <section className="projects-hero">
+          <div className="projects-hero__content" data-reveal>
             <Link to="/" className="projects-hero__back" data-cursor>
               <ArrowLeft size={14} strokeWidth={2} />
               Back
@@ -45,8 +44,8 @@ export default function Projects() {
 
         <section className="projects-grid-section">
           <div className="projects-grid">
-            {PROJECTS.map((p, i) => (
-              <ProjectCard key={p.id} project={p} index={i} />
+            {PROJECTS.map((p) => (
+              <ProjectCard key={p.id} project={p} />
             ))}
           </div>
         </section>

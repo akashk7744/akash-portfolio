@@ -1,6 +1,6 @@
 /* The page behind is already laid out and scrollable - the curtain has to hold
    it still until it lifts, or a stray wheel event scrolls a page nobody can see
-   yet. Both elements are locked because Lenis drives the scroll on <html>. */
+   yet. Both <html> and <body> are locked so it holds in every browser. */
 html.intro-open,
 html.intro-open body {
   overflow: hidden;

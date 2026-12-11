@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useCardScrollRestore } from '@/hooks/useCardReturn';
+import { useReveal } from '@/hooks/useReveal';
 import Nav from '@/components/Nav';
 import Marquee from '@/components/Marquee';
 import Footer from '@/components/Footer';
@@ -14,6 +15,7 @@ import Contact from '@/sections/Contact';
 
 export default function Home() {
   useCardScrollRestore();
+  useReveal();
 
   return (
     <>

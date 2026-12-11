@@ -19,8 +19,7 @@ interface LightboxProps {
 /**
  * Full-screen image viewer. Rendered into a portal so it escapes any
  * transformed/overflow-clipped ancestor, and kept mounted so its open state can
- * animate both ways. Scroll is locked on <html> rather than through Lenis:
- * Lenis is absent under reduced motion, so the inline lock covers both cases.
+ * animate both ways. Scroll is locked with an inline style on <html>.
  */
 export default function Lightbox({ images, index, alt, onClose, onNavigate }: LightboxProps) {
   const open = index !== null;

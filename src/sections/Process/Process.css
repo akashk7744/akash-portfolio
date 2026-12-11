@@ -24,17 +24,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.7s var(--ease-expo) var(--delay),
-    transform 0.7s var(--ease-expo) var(--delay);
   padding-bottom: 3rem;
-}
-
-.process-step.in-view {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* Sits in the gutter and reaches a little into both columns, so the run of
@@ -179,11 +169,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .process-step {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   .process-step__num,
   .process-step__icon,
   .process-step__title,

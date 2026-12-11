@@ -10,19 +10,6 @@
   margin-inline: auto;
 }
 
-.testimonials__body {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.8s var(--ease-expo) 0.2s,
-    transform 0.8s var(--ease-expo) 0.2s;
-}
-
-.testimonials__body.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* The box keeps a fixed height so rotating quotes never move the section, and
    each quote is centred inside it - so whatever its length, the visible quote
    sits on the same horizontal centre line as the heading beside it. */

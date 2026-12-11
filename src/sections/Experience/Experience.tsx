@@ -1,4 +1,3 @@
-import { useInView } from 'react-intersection-observer';
 import { EXPERIENCES } from '@/data/experience';
 import { ExperienceCard } from './ExperienceCard';
 import './Experience.css';
@@ -10,25 +9,22 @@ const STATS = [
 ];
 
 export default function Experience() {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
-  const { ref: statsRef, inView: statsInView } = useInView({ threshold: 0.3, triggerOnce: true });
-
   return (
     <section className="exp-home" id="experience">
-      <div className="exp-home__header" ref={ref}>
-        <p className={`section-eyebrow ${inView ? 'in-view' : ''}`}>
+      <div className="exp-home__header">
+        <p className="section-eyebrow" data-reveal="left">
           <span className="eyebrow-line" />
           Career Journey
         </p>
-        <h2 className={`section-title ${inView ? 'in-view' : ''}`}>
+        <h2 className="section-title" data-reveal>
           Where craft
           <br />
           <em>meets career</em>
         </h2>
       </div>
 
-      <div className="exp-home__stats" ref={statsRef}>
-        <div className={`exp-home__stats-inner ${statsInView ? 'in-view' : ''}`}>
+      <div className="exp-home__stats">
+        <div className="exp-home__stats-inner" data-reveal>
           {STATS.map((s) => (
             <div key={s.label} className="exp-home__stat">
               <span className="exp-home__stat-value">{s.value}</span>
@@ -40,8 +36,8 @@ export default function Experience() {
 
       <p className="exp-home__timeline-heading">Timeline</p>
       <div className="exp-home__timeline">
-        {EXPERIENCES.map((exp, i) => (
-          <ExperienceCard key={exp.id} exp={exp} index={i} />
+        {EXPERIENCES.map((exp) => (
+          <ExperienceCard key={exp.id} exp={exp} />
         ))}
       </div>
     </section>

@@ -29,16 +29,6 @@
   width: 100%;
   position: relative;
   z-index: 1;
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.9s var(--ease-expo),
-    transform 0.9s var(--ease-expo);
-}
-
-.projects-hero__content.in-view {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .projects-hero__back {

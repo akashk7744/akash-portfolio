@@ -5,7 +5,6 @@ import Cursor from '@/components/Cursor';
 import Intro from '@/components/Intro';
 import ScrollProgress from '@/components/ScrollProgress';
 import type { CardReturn } from '@/hooks/useCardReturn';
-import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 /* Home is the entry point for practically every visit, so it stays in the
    entry bundle - splitting it would only add a round trip before the first
    paint. The other routes are split out and then warmed on idle (see below), so
@@ -63,7 +62,6 @@ function usePrefetchRoutes() {
 }
 
 export default function App() {
-  useSmoothScroll();
   usePrefetchRoutes();
 
   return (

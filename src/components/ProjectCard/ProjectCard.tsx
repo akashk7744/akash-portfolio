@@ -1,6 +1,5 @@
 import { memo, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
 import WalletCard from './WalletCard';
 import { cardDomId } from '@/hooks/useCardReturn';
 import type { Project } from '@/types';
@@ -8,11 +7,9 @@ import './ProjectCard.css';
 
 interface ProjectCardProps {
   project: Project;
-  index: number;
 }
 
-const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardProps) {
-  const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
+const ProjectCard = memo(function ProjectCard({ project }: ProjectCardProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
@@ -33,18 +30,17 @@ const ProjectCard = memo(function ProjectCard({ project, index }: ProjectCardPro
   }, []);
 
   // after the hooks, so the two treatments can't desync the hook order
-  if (isWallet) return <WalletCard project={project} index={index} />;
+  if (isWallet) return <WalletCard project={project} />;
 
   return (
     <Link
       to={`/project/${project.slug}`}
       state={{ from: pathname, card: project.slug }}
       id={cardDomId(project.slug)}
-      ref={ref}
-      className={`folder-card ${inView ? 'in-view' : ''}`}
+      className="folder-card"
+      data-reveal
       style={
         {
-          '--delay': `${index * 0.12}s`,
           '--accent': project.color,
           '--logo-bg': project.logoBg,
         } as React.CSSProperties

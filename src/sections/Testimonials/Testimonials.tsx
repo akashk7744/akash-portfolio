@@ -109,11 +109,11 @@ export default function Testimonials() {
   return (
     <section className="testimonials" ref={ref}>
       <div className="testimonials__header">
-        <p className={`section-eyebrow ${inView ? 'in-view' : ''}`}>
+        <p className="section-eyebrow" data-reveal="left">
           <span className="eyebrow-line" />
           Kind Words
         </p>
-        <h2 className={`section-title ${inView ? 'in-view' : ''}`}>
+        <h2 className="section-title" data-reveal>
           What collaborators
           <br />
           <em>say</em>
@@ -121,7 +121,8 @@ export default function Testimonials() {
       </div>
 
       <div
-        className={`testimonials__body ${inView ? 'in-view' : ''}`}
+        className="testimonials__body"
+        data-reveal
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}

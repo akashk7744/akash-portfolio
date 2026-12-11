@@ -1,6 +1,5 @@
 import { memo, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useInView } from 'react-intersection-observer';
 import { cardDomId } from '@/hooks/useCardReturn';
 import type { Project } from '@/types';
 import './WalletCard.css';
@@ -24,14 +23,7 @@ const STITCH =
    drift apart on the next edit. */
 const POCKET_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 280' preserveAspectRatio='none'%3E%3Cpath d='${POCKET}' fill='%23000'/%3E%3C/svg%3E")`;
 
-const WalletCard = memo(function WalletCard({
-  project,
-  index,
-}: {
-  project: Project;
-  index: number;
-}) {
-  const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
+const WalletCard = memo(function WalletCard({ project }: { project: Project }) {
   const innerRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
 
@@ -63,11 +55,10 @@ const WalletCard = memo(function WalletCard({
       to={`/project/${project.slug}`}
       state={{ from: pathname, card: project.slug }}
       id={cardDomId(project.slug)}
-      ref={ref}
-      className={`wallet-card ${inView ? 'in-view' : ''}`}
+      className="wallet-card"
+      data-reveal
       style={
         {
-          '--delay': `${index * 0.12}s`,
           '--accent': project.color,
           '--pocket-mask': POCKET_MASK,
         } as React.CSSProperties

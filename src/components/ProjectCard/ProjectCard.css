@@ -15,17 +15,7 @@
   text-decoration: none;
   color: inherit;
   cursor: none;
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 0.7s var(--ease-expo) var(--delay),
-    transform 0.7s var(--ease-expo) var(--delay);
   perspective: 1200px;
-}
-
-.folder-card.in-view {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .folder-card__inner {

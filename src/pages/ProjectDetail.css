@@ -6,7 +6,7 @@
        both resolving to the same content edge via `--gutter` (see index.css).
      · Section rhythm alternates: full-viewport hero → card grid → asymmetric
        4/7 split → mirrored 7/4 split on a mist band → pinned horizontal
-       gallery → centred timeline → centred coda. No two neighbours repeat.
+       gallery → centred timeline → split coda. No two neighbours repeat.
      · Spacing steps come from the --pd-s* scale below; sections breathe on a
        clamp() so the page compresses gracefully rather than snapping.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -21,8 +21,10 @@
   /* Surfaces */
   --pd-hair: rgba(13, 13, 13, 0.08);
   --pd-hair-strong: rgba(13, 13, 13, 0.16);
-  --pd-glass: rgba(255, 255, 255, 0.48);
-  --pd-glass-hi: rgba(255, 255, 255, 0.72);
+  /* Solid enough to stand on their own: these surfaces used to lean on a
+     backdrop blur, which re-ran on every scroll frame for every card. */
+  --pd-glass: rgba(255, 255, 255, 0.6);
+  --pd-glass-hi: rgba(255, 255, 255, 0.8);
 
   /* Radii */
   --pd-r-xs: 4px;
@@ -58,8 +60,8 @@
 :root[data-theme='dark'] .pd {
   --pd-hair: rgba(245, 240, 232, 0.13);
   --pd-hair-strong: rgba(245, 240, 232, 0.24);
-  --pd-glass: rgba(245, 240, 232, 0.05);
-  --pd-glass-hi: rgba(245, 240, 232, 0.1);
+  --pd-glass: rgba(245, 240, 232, 0.07);
+  --pd-glass-hi: rgba(245, 240, 232, 0.12);
   /* A shadow tuned against cream is invisible on black; deepen it so the cards
      still sit above the page rather than floating flat on it. */
   --pd-shadow-card: 0 20px 40px -30px rgba(0, 0, 0, 0.9);
@@ -71,19 +73,6 @@
   box-shadow:
     0 1px 0 rgba(245, 240, 232, 0.07) inset,
     var(--pd-shadow-card);
-}
-
-/* Paper grain over the whole page - fixed so it never scrolls with content,
-   multiplied so it darkens the cream rather than fogging it. */
-.pd__grain {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 140px 140px;
 }
 
 /* ── Shared primitives ─────────────────────────────────────────────────── */
@@ -141,6 +130,15 @@
 .pd-fadeword {
   display: inline;
 }
+/* Words sit dim until the paragraph is first seen, then brighten in reading
+   order, 16ms apart (see FadeWords). */
+.pd-fadewords .pd-fadeword {
+  opacity: 0.12;
+  transition: opacity 0.5s linear calc(var(--i, 0) * 16ms);
+}
+.pd-fadewords.is-revealed .pd-fadeword {
+  opacity: 1;
+}
 
 /* ── Back link ─────────────────────────────────────────────────────────── */
 
@@ -152,8 +150,6 @@
   border-radius: 999px;
   border: 1px solid var(--pd-hair);
   background: var(--pd-glass);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   font-family: var(--font-ui);
   font-size: 0.68rem;
   font-weight: 700;
@@ -279,11 +275,11 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent) 30%, transparent) 0%,
-    color-mix(in srgb, var(--accent) 8%, transparent) 42%,
-    transparent 66%
+    color-mix(in srgb, var(--accent) 28%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 14%, transparent) 24%,
+    color-mix(in srgb, var(--accent) 6%, transparent) 46%,
+    transparent 68%
   );
-  filter: blur(26px);
   transform: translate3d(var(--mx, 62vw), var(--my, 38vh), 0);
   transition: transform 0.6s var(--ease-expo);
 }
@@ -397,10 +393,10 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent) 42%, transparent) 0%,
-    transparent 62%
+    color-mix(in srgb, var(--accent) 40%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 18%, transparent) 34%,
+    transparent 68%
   );
-  filter: blur(38px);
 }
 
 .pd-hero__tile {
@@ -438,14 +434,17 @@
 /* Soft contact shadow so the tile reads as floating above the paper. */
 .pd-hero__plinth {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -9%;
-  height: 40px;
+  left: 4%;
+  right: 4%;
+  bottom: calc(-9% - 28px);
+  height: 96px;
   z-index: -1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 45%, transparent);
-  filter: blur(26px);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 45%, transparent),
+    color-mix(in srgb, var(--accent) 18%, transparent) 55%,
+    transparent
+  );
   opacity: 0.6;
 }
 
@@ -468,16 +467,6 @@
   animation: pd-nudge 2.2s var(--ease-expo) infinite;
 }
 
-@keyframes pd-breathe {
-  from {
-    transform: scale(0.94);
-    opacity: 0.55;
-  }
-  to {
-    transform: scale(1.06);
-    opacity: 0.85;
-  }
-}
 
 @keyframes pd-nudge {
   0%,
@@ -521,8 +510,6 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass);
   border: 1px solid var(--pd-hair);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.65) inset,
     var(--pd-shadow-card);
@@ -864,7 +851,6 @@
   opacity: 0;
   color: var(--cream);
   background: color-mix(in srgb, var(--ink) 34%, transparent);
-  backdrop-filter: blur(1px);
   transition: opacity 0.4s var(--ease-expo);
 }
 .pd-shot__btn:hover .pd-shot__veil,
@@ -981,8 +967,6 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass-hi);
   border: 1px solid var(--pd-hair);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   box-shadow: var(--pd-shadow-card);
   transition:
     transform 0.55s var(--ease-expo),
@@ -1027,42 +1011,48 @@
   max-width: 54ch;
 }
 
-/* ═══ 6 · Outcome + tools ════════════════════════════════════════════════ */
+/* ═══ 6 · Outcome ═══════════════════════════════════════════════════════
+
+   The coda splits. The statement reads on the left; on the right the product's
+   own mark comes back from the hero as a release card, with where it lives, the
+   way to open it and what it was made with - so the case study ends on the thing
+   itself rather than on a paragraph about it. The card is the one bold element
+   here; everything around it stays quiet. */
 
 .pd-outcome {
   position: relative;
   overflow: hidden;
   padding-block: var(--pd-s8) var(--pd-s7);
-  text-align: center;
 }
 
+/* Sits behind the card, so the light reads as coming off the product. */
 .pd-outcome__aura {
   position: absolute;
-  top: -34%;
-  left: 50%;
+  top: -18%;
+  left: 70%;
   z-index: -1;
-  width: 74vmax;
+  width: 64vmax;
   aspect-ratio: 1;
-  margin-left: -37vmax;
+  margin-left: -32vmax;
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--accent) 18%, transparent) 0%,
-    transparent 62%
+    color-mix(in srgb, var(--accent) 7%, transparent) 36%,
+    transparent 66%
   );
-  filter: blur(20px);
 }
 
 .pd-outcome__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
   width: 100%;
-  max-width: calc(900px + var(--gutter) * 2);
+  max-width: calc(var(--container) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
-}
-
-.pd-outcome .pd-eyebrow {
-  justify-content: center;
 }
 
 .pd-outcome__title {
@@ -1071,108 +1061,159 @@
   line-height: 1.05;
   letter-spacing: -0.015em;
   color: var(--ink);
-  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  margin-bottom: clamp(1.25rem, 3vh, 2rem);
 }
 
+/* Left-aligned and held to a reading measure: three centred lines of display
+   serif made every line start somewhere new. */
 .pd-outcome__text {
+  max-width: 36ch;
   font-family: var(--font-serif);
-  font-size: clamp(1.25rem, 2.1vw, 1.85rem);
-  line-height: 1.55;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1.5;
   color: var(--charcoal);
   text-wrap: pretty;
 }
 
-.pd-outcome__divider {
-  display: block;
-  width: min(420px, 70%);
-  height: 1px;
-  margin: clamp(2.5rem, 6vh, 4rem) auto;
-  transform-origin: center;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+/* ── Release card ── */
+
+.pd-release {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--pd-r-lg);
+  background: color-mix(in srgb, var(--accent) 7%, var(--pd-glass-hi));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    var(--pd-shadow-lift);
+}
+:root[data-theme='dark'] .pd-release {
+  box-shadow:
+    0 1px 0 rgba(245, 240, 232, 0.07) inset,
+    var(--pd-shadow-card);
 }
 
-.pd-tools__label {
-  display: block;
-  margin-bottom: 1.1rem;
-  font-family: var(--font-ui);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+.pd-release__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* The hero's tile, at icon size: same surface per image type. */
+.pd-release__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  box-shadow:
+    0 16px 28px -16px color-mix(in srgb, var(--accent) 75%, transparent),
+    inset 0 0 0 1px rgba(13, 13, 13, 0.06);
+}
+.pd-release__mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pd-release__mark--web {
+  background: #fff;
+}
+.pd-release__mark--web img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.pd-release__name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.pd-release__title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.pd-release__meta {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
   color: var(--stone);
 }
 
-.pd-tools__list {
+.pd-release__status {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.55rem;
-  list-style: none;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--charcoal);
+}
+/* Green, not the accent: "live" should read the same on every project. */
+.pd-release__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3c9a5f;
+  box-shadow: 0 0 0 4px rgba(60, 154, 95, 0.18);
 }
 
-.pd-chip {
-  position: relative;
-  padding: 0.6rem 1.15rem;
-  border-radius: 999px;
+.pd-release__tools {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.pd-release__label {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--stone);
+}
+
+/* Labels, not buttons: flat, squarer than the pill CTA, and no hover. */
+.pd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+}
+.pd-tag {
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
   font-family: var(--font-ui);
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
   color: var(--charcoal);
-  background: var(--pd-glass);
-  border: 1px solid var(--pd-hair-strong);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition:
-    color 0.35s,
-    transform 0.5s var(--ease-back),
-    box-shadow 0.5s var(--ease-expo);
-  cursor: none;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
-/* Gradient hairline that only exists on hover - masked so the fill stays clear. */
-.pd-chip__ring {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  opacity: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    120deg,
-    var(--accent),
-    transparent 38%,
-    transparent 62%,
-    var(--accent)
-  );
-  background-size: 240% 240%;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  transition: opacity 0.4s;
-}
-
-.pd-chip:hover {
-  color: var(--ink);
-  transform: translateY(-3px);
-  box-shadow: 0 14px 26px -16px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-.pd-chip:hover .pd-chip__ring {
-  opacity: 1;
-  animation: pd-ring 3.4s linear infinite;
-}
-
-@keyframes pd-ring {
-  from {
-    background-position: 0% 50%;
+/* From 1280px the chapter rail is fixed at the right edge and its label reaches
+   ~180px in; the card would sit under it, so the split stops short of it. */
+@media (min-width: 1280px) {
+  .pd-outcome__inner {
+    padding-right: calc(var(--gutter) + 4.5rem);
   }
-  to {
-    background-position: 240% 50%;
+}
+
+@media (max-width: 900px) {
+  .pd-outcome__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-release {
+    width: 100%;
+    max-width: 520px;
+  }
+  .pd-outcome__aura {
+    top: 30%;
+    left: 50%;
   }
 }
 
@@ -1212,8 +1253,6 @@
   border-radius: var(--pd-r-md);
   background: var(--pd-glass);
   border: 1px solid var(--pd-hair);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
   cursor: none;
   transition:
     transform 0.55s var(--ease-expo),
@@ -1434,9 +1473,7 @@
   right: calc(100% + 0.35rem);
   padding: 0.38rem 0.7rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--cream) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--cream) 95%, transparent);
   box-shadow:
     0 6px 18px -10px rgba(13, 13, 13, 0.35),
     inset 0 0 0 1px var(--pd-hair);
@@ -1649,7 +1686,6 @@
   .pd-eyebrow {
     letter-spacing: 0.16em;
   }
-  .pd-tools__label,
   .pd-pager__dir {
     font-size: 0.7rem;
   }

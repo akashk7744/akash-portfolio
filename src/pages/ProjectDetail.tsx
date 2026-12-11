@@ -32,7 +32,7 @@ import { PROJECT_DETAILS } from '@/data/projectDetails';
 import { PROJECTS } from '@/data/projects';
 import { useCardOrigin, type CardReturn } from '@/hooks/useCardReturn';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { getLenis } from '@/hooks/useSmoothScroll';
+import { observeReveal } from '@/hooks/useReveal';
 import Footer from '@/components/Footer';
 import Lightbox from '@/components/Lightbox';
 import './ProjectDetail.css';
@@ -106,32 +106,41 @@ function MaskWords({
 /**
  * Long-form reveal: words brighten in sequence as the block enters. Opacity only
  * - a per-word blur or transform on a 60-word paragraph is what turns a reveal
- * into a stutter.
+ * into a stutter. The words are plain spans: one shared observer marks the
+ * paragraph once, and a CSS transition staggered by each word's --i does the
+ * rest, so a paragraph costs one observed element instead of a component and
+ * an observer per word.
  */
 function FadeWords({ text, className }: { text: string; className?: string }) {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduce) return;
+    return observeReveal(el);
+  }, [reduce]);
+
   if (reduce) return <p className={className}>{text}</p>;
 
   return (
-    <p className={className} aria-label={text}>
+    <p ref={ref} className={`pd-fadewords ${className ?? ''}`} aria-label={text}>
       {text.split(' ').map((word, i) => (
-        <motion.span
+        <span
           className="pd-fadeword"
           key={`${word}-${i}`}
           aria-hidden="true"
-          initial={{ opacity: 0.12 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5, ease: 'linear', delay: i * 0.016 }}
+          style={{ '--i': i } as React.CSSProperties}
         >
           {word}{' '}
-        </motion.span>
+        </span>
       ))}
     </p>
   );
 }
 
-/** Blur-and-lift entrance for whole blocks. */
+/** Fade-and-lift entrance for whole blocks. No blur: animating `filter`
+    repaints the block's text on every frame, where opacity and y composite. */
 function Reveal({
   children,
   className,
@@ -148,8 +157,8 @@ function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? undefined : { opacity: 0, y, filter: 'blur(6px)' }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduce ? undefined : { opacity: 0, y }}
+      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
@@ -218,9 +227,10 @@ function ChapterRail({ chapters }: { chapters: Chapter[] }) {
   const jump = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(el, { offset: -80, duration: 1.2 });
-    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // 80px clears the fixed nav
+    const top = el.getBoundingClientRect().top + window.scrollY - 80;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   }, []);
 
   if (!wide) return null;
@@ -327,7 +337,9 @@ function ProjectHero({ detail, back, index }: { detail: Detail; back: BackTarget
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      if (reduce) return;
+      /* Mouse only: on a touchscreen there is no hover to follow, and a finger
+         dragging to scroll would otherwise swing the card and the light around. */
+      if (reduce || e.pointerType !== 'mouse') return;
       pointer.current.x = e.clientX;
       pointer.current.y = e.clientY;
       if (glowFrame.current) return;
@@ -909,50 +921,72 @@ function ProcessSection({ steps }: { steps: { title: string; desc: string }[] })
    Outcome + tools
    ──────────────────────────────────────────────────────────────────────────── */
 
-function OutcomeSection({ outcome, tools }: { outcome: string; tools: string[] }) {
-  const reduce = useReducedMotion();
+/** Where the live product sits, read from its link rather than kept as copy. */
+function liveWhere(link: string) {
+  let host = '';
+  try {
+    host = new URL(link).hostname;
+  } catch {
+    return 'Live';
+  }
+  if (host === 'apps.apple.com') return 'Live on the App Store';
+  if (host === 'play.google.com') return 'Live on Google Play';
+  return 'Live on the web';
+}
 
+/**
+ * The case study's last word: what shipped, and where to see it. The statement
+ * reads on the left; on the right the product's own mark returns from the hero
+ * as a release card - so the page closes on the thing itself, where it lives
+ * and what it was made with. One entrance for the card, the words fade
+ * as the statement is read; the tags are labels, so they hold still.
+ */
+function OutcomeSection({ detail }: { detail: Detail }) {
   return (
     <section className="pd-outcome" id="outcome">
       <span className="pd-outcome__aura" aria-hidden="true" />
       <div className="pd-outcome__inner">
-        <Reveal className="pd-outcome__head">
-          <Eyebrow>The Impact</Eyebrow>
-          <h2 className="pd-outcome__title">
-            <MaskWords text="Outcome" />
-          </h2>
-        </Reveal>
-
-        <FadeWords text={outcome} className="pd-outcome__text" />
-
-        <motion.span
-          className="pd-outcome__divider"
-          aria-hidden="true"
-          initial={reduce ? undefined : { scaleX: 0 }}
-          whileInView={reduce ? undefined : { scaleX: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 1.1, ease: EASE }}
-        />
-
-        <div className="pd-tools">
-          <span className="pd-tools__label">Tools Used</span>
-          <ul className="pd-tools__list">
-            {tools.map((tool, i) => (
-              <motion.li
-                className="pd-chip"
-                key={tool}
-                initial={reduce ? undefined : { opacity: 0, y: 14, scale: 0.94 }}
-                whileInView={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.6 }}
-                transition={{ duration: 0.6, ease: EASE, delay: i * 0.06 }}
-                data-cursor
-              >
-                <span className="pd-chip__ring" aria-hidden="true" />
-                {tool}
-              </motion.li>
-            ))}
-          </ul>
+        <div className="pd-outcome__story">
+          <Reveal>
+            <Eyebrow>The Impact</Eyebrow>
+            <h2 className="pd-outcome__title">
+              <MaskWords text="Outcome" />
+            </h2>
+          </Reveal>
+          <FadeWords text={detail.outcome} className="pd-outcome__text" />
         </div>
+
+        <Reveal className="pd-release" delay={0.15}>
+          <div className="pd-release__head">
+            <span className={`pd-release__mark pd-release__mark--${detail.imageType}`}>
+              <img src={detail.image} alt="" loading="lazy" decoding="async" />
+            </span>
+            <span className="pd-release__name">
+              <span className="pd-release__title">{detail.title}</span>
+              <span className="pd-release__meta">
+                {detail.category} · {detail.year}
+              </span>
+            </span>
+          </div>
+
+          {detail.link && (
+            <p className="pd-release__status">
+              <span className="pd-release__dot" aria-hidden="true" />
+              {liveWhere(detail.link)}
+            </p>
+          )}
+
+          <div className="pd-release__tools">
+            <h3 className="pd-release__label">Made with</h3>
+            <ul className="pd-tags">
+              {detail.tools.map((tool) => (
+                <li className="pd-tag" key={tool}>
+                  {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -1124,7 +1158,6 @@ export default function ProjectDetail() {
       </Helmet>
 
       <main id="main" tabIndex={-1} className="pd" style={{ '--accent': detail.color } as React.CSSProperties}>
-        <div className="pd__grain" aria-hidden="true" />
         <ChapterRail chapters={chapters} />
 
         <ProjectHero detail={detail} back={back} index={issue} />
@@ -1155,7 +1188,7 @@ export default function ProjectDetail() {
 
         <ProcessSection steps={detail.process} />
 
-        <OutcomeSection outcome={detail.outcome} tools={detail.tools} />
+        <OutcomeSection detail={detail} />
 
         <ProjectPager slug={detail.slug} />
       </main>
