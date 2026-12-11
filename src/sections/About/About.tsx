@@ -80,6 +80,7 @@ export default function About() {
             data-reveal
             data-cursor
           >
+            Resume
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path
                 d="M9 3v9M5 8l4 4 4-4M4 14h10"
@@ -89,7 +90,6 @@ export default function About() {
                 strokeLinejoin="round"
               />
             </svg>
-            Download Résumé
           </a>
           </div>
         </div>

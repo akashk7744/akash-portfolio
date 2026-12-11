@@ -431,18 +431,39 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--cream);
-  border: 1.5px solid rgba(245, 240, 232, 0.3);
+  /* a faint fill and a brighter edge lift it off the panel without making it
+     a second loud CTA; the rust arrow is what draws the eye */
+  background: rgba(245, 240, 232, 0.06);
+  border: 1.5px solid rgba(245, 240, 232, 0.45);
   padding: 0.8rem 1.6rem;
   border-radius: 2px;
   transition:
+    background-color 0.25s var(--ease-expo),
     border-color 0.25s var(--ease-expo),
     color 0.25s var(--ease-expo);
   cursor: none;
 }
+.about__resume svg {
+  color: var(--rust);
+  transition:
+    color 0.25s var(--ease-expo),
+    transform 0.3s var(--ease-expo);
+}
 
 .about__resume:hover {
+  background: var(--rust);
   border-color: var(--rust);
-  color: var(--rust);
+  /* white, not cream: cream on rust is ~4.1:1, under AA for text this size */
+  color: #fff;
+}
+.about__resume:hover svg {
+  color: currentColor;
+  /* the arrow dips toward the tray: a download, not a link */
+  transform: translateY(2px);
+}
+.about__resume:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
 }
 
 /* honour reduced-motion: hold the photo and cards still, keep the tonal grade */
@@ -460,6 +481,9 @@
   .about__portrait:hover .about__photo {
     filter: brightness(0.95) contrast(1.05);
     transform: scale(1);
+  }
+  .about__resume:hover svg {
+    transform: none;
   }
 }
 
