@@ -126,11 +126,13 @@ export default function ScrollDrawnPath() {
        threshold ignores sub-pixel jitter that would otherwise flip it. */
     let lastTop = document.documentElement.scrollTop;
     let goingUp = false;
+    // read in the event, written in the frame - see ScrollProgress
+    let scrollTop = lastTop;
 
     let raf = 0;
     const update = () => {
       raf = 0;
-      const top = document.documentElement.scrollTop;
+      const top = scrollTop;
 
       const delta = top - lastTop;
       if (Math.abs(delta) > 1) {
@@ -175,6 +177,7 @@ export default function ScrollDrawnPath() {
       }
     };
     function onScroll() {
+      scrollTop = document.documentElement.scrollTop;
       if (!raf) raf = requestAnimationFrame(update);
     }
     // a resize can change the viewport without changing the body's size

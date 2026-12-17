@@ -11,18 +11,21 @@ export function useScrollPosition(threshold = 60): boolean {
 
   useEffect(() => {
     let raf = 0;
-    let last = window.scrollY > threshold;
+    let y = window.scrollY;
+    let last = y > threshold;
     setScrolled(last);
 
+    // read in the event, written in the frame - see ScrollProgress
     const update = () => {
       raf = 0;
-      const next = window.scrollY > threshold;
+      const next = y > threshold;
       if (next !== last) {
         last = next;
         setScrolled(next);
       }
     };
     const onScroll = () => {
+      y = window.scrollY;
       if (!raf) raf = requestAnimationFrame(update);
     };
 

@@ -15,7 +15,7 @@
   text-decoration: none;
   color: inherit;
   cursor: none;
-  perspective: 1200px;
+  perspective: 75rem;
 }
 
 .folder-card__inner {
@@ -44,7 +44,7 @@
   display: flex;
   align-items: center;
   padding: 0 1.1rem 0.6rem;
-  border-radius: 12px 12px 0 0;
+  border-radius: 0.75rem 0.75rem 0 0;
   background: color-mix(in srgb, var(--accent) 80%, #000 20%);
   font-family: var(--font-ui);
   font-size: 0.66rem;
@@ -62,7 +62,7 @@
   right: 6%;
   top: 14%;
   bottom: 5%;
-  border-radius: 16px;
+  border-radius: 1rem;
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--accent) 88%, #fff 12%) 0%,
@@ -71,7 +71,7 @@
   /* Only the band above the front is ever visible here, so this is just the lip
      of the folder casting onto the sheet behind it. The card's own drop shadow
      is on the front, which is the outermost silhouette. */
-  box-shadow: 0 10px 22px -14px rgba(13, 13, 13, 0.45);
+  box-shadow: 0 0.625rem 1.375rem -0.875rem rgba(13, 13, 13, 0.45);
 }
 
 /* ---- papers ---------------------------------------------------------- */
@@ -93,7 +93,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 1rem;
   /* The project's own colour rather than a white mount, kept to a light tint so
      the darker wordmarks in the set still have something to sit against. A mark
      that needs its own ground sets logoBg in the project data and wins here. */
@@ -113,8 +113,8 @@
      stays underneath to keep it weighted rather than floating. */
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.65),
-    0 0 30px 6px rgba(255, 255, 255, 0.5),
-    0 18px 34px -16px rgba(13, 13, 13, 0.4);
+    0 0 1.875rem 0.375rem rgba(255, 255, 255, 0.5),
+    0 1.125rem 2.125rem -1rem rgba(13, 13, 13, 0.4);
   transition: transform 0.55s var(--ease-expo);
 }
 
@@ -136,7 +136,7 @@
   height: 82%;
   width: auto;
   object-fit: contain;
-  border-radius: 14px;
+  border-radius: 0.875rem;
 }
 
 /* Wordmarks get the tile's width, which is the point of the rectangle - the
@@ -162,7 +162,7 @@
   display: flex;
   flex-direction: column;
   padding: clamp(1.25rem, 3%, 2rem);
-  border-radius: 18px;
+  border-radius: 1.125rem;
 
   background: linear-gradient(
     155deg,
@@ -170,8 +170,8 @@
     color-mix(in srgb, var(--accent) 30%, transparent) 55%,
     color-mix(in srgb, var(--accent) 48%, transparent) 100%
   );
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(0.875rem) saturate(180%);
+  backdrop-filter: blur(0.875rem) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.42);
   /* The card's whole drop shadow lives here, not on the back panel. The front is
      both wider and lower than the back, so anything cast from behind is covered
@@ -180,12 +180,12 @@
      Three layers: contact, body, and a broad accent-tinted pool. The old single
      `-20px` spread cancelled most of its own blur, which is why nothing read. */
   box-shadow:
-    0 3px 6px -3px rgba(13, 13, 13, 0.2),
-    0 16px 28px -12px rgba(13, 13, 13, 0.22),
-    0 40px 64px -26px color-mix(in srgb, var(--accent) 68%, transparent),
+    0 0.1875rem 0.375rem -0.1875rem rgba(13, 13, 13, 0.2),
+    0 1rem 1.75rem -0.75rem rgba(13, 13, 13, 0.22),
+    0 2.5rem 4rem -1.625rem color-mix(in srgb, var(--accent) 68%, transparent),
     inset 0 1px 1px rgba(255, 255, 255, 0.6),
     inset 0 -1px 1px rgba(255, 255, 255, 0.2),
-    inset 0 0 30px rgba(255, 255, 255, 0.08);
+    inset 0 0 1.875rem rgba(255, 255, 255, 0.08);
   transition:
     transform 0.55s var(--ease-expo),
     box-shadow 0.4s var(--ease-expo);
@@ -195,12 +195,12 @@
 .folder-card:hover .folder-card__front {
   transform: translateY(2%);
   box-shadow:
-    0 5px 10px -4px rgba(13, 13, 13, 0.18),
-    0 24px 40px -14px rgba(13, 13, 13, 0.24),
-    0 56px 86px -28px color-mix(in srgb, var(--accent) 74%, transparent),
+    0 0.3125rem 0.625rem -0.25rem rgba(13, 13, 13, 0.18),
+    0 1.5rem 2.5rem -0.875rem rgba(13, 13, 13, 0.24),
+    0 3.5rem 5.375rem -1.75rem color-mix(in srgb, var(--accent) 74%, transparent),
     inset 0 1px 1px rgba(255, 255, 255, 0.75),
     inset 0 -1px 1px rgba(255, 255, 255, 0.25),
-    inset 0 0 30px rgba(255, 255, 255, 0.12);
+    inset 0 0 1.875rem rgba(255, 255, 255, 0.12);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -270,8 +270,8 @@
 
 .folder-card__arrow {
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
+  width: 2.625rem;
+  height: 2.625rem;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -289,7 +289,7 @@
   background: #fff;
   border-color: #fff;
   color: var(--accent);
-  transform: translate(3px, -3px);
+  transform: translate(0.1875rem, -0.1875rem);
 }
 
 @media (max-width: 600px) {
@@ -297,7 +297,7 @@
     -webkit-line-clamp: 2;
   }
   .folder-card__arrow {
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }

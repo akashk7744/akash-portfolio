@@ -45,7 +45,7 @@
 .about__portrait {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 28.75rem;
   margin: 0 auto 0 0;
 }
 
@@ -58,7 +58,7 @@
     radial-gradient(circle at 30% 20%, rgba(200, 75, 47, 0.14), transparent 62%),
     rgba(245, 240, 232, 0.05);
   border: 1px solid rgba(245, 240, 232, 0.14);
-  border-radius: 10px;
+  border-radius: 0.625rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,18 +119,18 @@
 /* offset accent frame peeking behind the photo */
 .about__portrait-frame {
   position: absolute;
-  inset: 22px -22px -22px 22px;
+  inset: 1.375rem -1.375rem -1.375rem 1.375rem;
   z-index: 0;
   border: 1.5px solid var(--rust);
-  border-radius: 10px;
+  border-radius: 0.625rem;
   opacity: 0.45;
 }
 
 /* name/role badge overlapping the bottom-left corner */
 .about__portrait-badge {
   position: absolute;
-  left: -10px;
-  bottom: 26px;
+  left: -0.625rem;
+  bottom: 1.625rem;
   z-index: 2;
   font-family: var(--font-ui);
   font-size: 0.68rem;
@@ -141,7 +141,7 @@
   background: var(--rust);
   padding: 0.55rem 1.1rem;
   border-radius: 2px;
-  box-shadow: 0 8px 24px rgba(13, 13, 13, 0.35);
+  box-shadow: 0 0.5rem 1.5rem rgba(13, 13, 13, 0.35);
   white-space: nowrap;
 }
 
@@ -189,7 +189,7 @@
    a rust index chip, a dotted panel framed by corner brackets, and the issuer /
    date / credential-ID footer. Hover inverts a card to a solid rust face. */
 .about__certs {
-  margin-top: 5.5rem;
+  margin-top: 4.5rem;
 }
 
 .about__certs-heading {
@@ -216,8 +216,29 @@
 .about__certs-list {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15.625rem, 1fr));
   gap: 1.25rem;
+}
+
+/* Four across from a landscape tablet up, on a twelve-track grid so a short last row can
+   share the full width instead of leaving empty cells: seven certificates came
+   out as four plus three with a card-sized hole at the end. Three left over
+   take a third each, two take half; a full row is untouched. */
+@media (min-width: 1000px) {
+  .about__certs-list {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .cert-card-item {
+    grid-column: span 3;
+  }
+  .cert-card-item:nth-child(4n + 1):nth-last-child(3),
+  .cert-card-item:nth-child(4n + 1):nth-last-child(3) ~ .cert-card-item {
+    grid-column: span 4;
+  }
+  .cert-card-item:nth-child(4n + 1):nth-last-child(2),
+  .cert-card-item:nth-child(4n + 1):nth-last-child(2) ~ .cert-card-item {
+    grid-column: span 6;
+  }
 }
 
 .cert-card-item {
@@ -231,7 +252,7 @@
   --cert-accent: var(--rust);
   --cert-dot: rgba(13, 13, 13, 0.16);
   --cert-rule: rgba(13, 13, 13, 0.16);
-  --notch: 14px;
+  --notch: 0.875rem;
 
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -263,7 +284,7 @@
   --cert-accent: var(--cream);
   --cert-dot: rgba(245, 240, 232, 0.42);
   --cert-rule: rgba(245, 240, 232, 0.4);
-  transform: translateY(-5px);
+  transform: translateY(-0.3125rem);
 }
 
 /* clip-path would crop a normal outline, so ring the focus state inside */
@@ -309,12 +330,12 @@
 
 /* ── dotted panel with corner brackets ── */
 .cert-card__panel {
-  --bracket: 13px;
+  --bracket: 0.8125rem;
   --hairline: 1.5px;
 
   display: grid;
   place-items: center;
-  min-height: 104px;
+  min-height: 6.5rem;
   padding: 0.9rem;
   color: var(--cert-accent);
   /* eight bars draw the four L brackets; the dot field sits on the last layer,
@@ -333,7 +354,7 @@
     var(--hairline) var(--bracket),
     var(--bracket) var(--hairline),
     var(--hairline) var(--bracket),
-    7px 7px;
+    0.4375rem 0.4375rem;
   background-position:
     left top,
     left top,
@@ -463,7 +484,7 @@
 }
 .about__resume:focus-visible {
   outline: 2px solid var(--rust);
-  outline-offset: 3px;
+  outline-offset: 0.1875rem;
 }
 
 /* honour reduced-motion: hold the photo and cards still, keep the tonal grade */
@@ -496,7 +517,7 @@
     padding-top: 0;
   }
   .about__portrait {
-    max-width: 360px;
+    max-width: 22.5rem;
     margin: 0.5rem auto 0.5rem 0;
   }
   .about__header {
@@ -512,14 +533,14 @@
 
 @media (max-width: 768px) {
   .about__certs-list {
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(13.4375rem, 1fr));
     gap: 1rem;
   }
   .about__portrait {
-    max-width: 300px;
+    max-width: 18.75rem;
   }
   .about__portrait-frame {
-    inset: 16px -16px -16px 16px;
+    inset: 1rem -1rem -1rem 1rem;
   }
   .about__certs-heading {
     font-size: 0.72rem;
@@ -545,7 +566,7 @@
     gap: 0.75rem;
   }
   .cert-card {
-    grid-template-columns: 76px 1fr;
+    grid-template-columns: 4.75rem 1fr;
     grid-template-rows: auto auto;
     grid-template-areas:
       'panel head'
@@ -553,7 +574,7 @@
     column-gap: 1rem;
     row-gap: 0.7rem;
     padding: 1rem;
-    --notch: 12px;
+    --notch: 0.75rem;
   }
   .cert-card__head {
     grid-area: head;
@@ -564,9 +585,9 @@
   }
   .cert-card__panel {
     grid-area: panel;
-    min-height: 76px;
+    min-height: 4.75rem;
     padding: 0.5rem;
-    --bracket: 10px;
+    --bracket: 0.625rem;
   }
   .cert-card__mark {
     width: 2.4rem;

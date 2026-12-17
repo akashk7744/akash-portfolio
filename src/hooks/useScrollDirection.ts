@@ -9,10 +9,11 @@ export function useScrollDirection(revealAbove = 80): boolean {
 
   useEffect(() => {
     let lastY = window.scrollY;
+    let y = lastY;
     let ticking = false;
 
+    // read in the event, written in the frame - see ScrollProgress
     const update = () => {
-      const y = window.scrollY;
       // ignore tiny jitters
       if (Math.abs(y - lastY) > 6) {
         setHidden(y > lastY && y > revealAbove);
@@ -22,6 +23,7 @@ export function useScrollDirection(revealAbove = 80): boolean {
     };
 
     const onScroll = () => {
+      y = window.scrollY;
       if (!ticking) {
         ticking = true;
         window.requestAnimationFrame(update);

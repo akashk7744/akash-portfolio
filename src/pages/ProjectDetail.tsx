@@ -45,12 +45,6 @@ const SCRUB_SPRING = { stiffness: 140, damping: 30, mass: 0.4 } as const;
 
 const WIDE = '(min-width: 1280px)';
 
-/* Chapter rail geometry, in px: the arc's radius, how much of a circle it
-   spans (degrees), and the square hit target centred on each dot. */
-const RAIL_R = 64;
-const RAIL_SPAN = 150;
-const RAIL_HIT = 26;
-
 type Detail = (typeof PROJECT_DETAILS)[string];
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -235,49 +229,18 @@ function ChapterRail({ chapters }: { chapters: Chapter[] }) {
 
   if (!wide) return null;
 
-  /* The chapters sit on a half-circle arc that bulges in from the screen edge,
-     evenly spaced along it, with a thin track drawn through them that fills to
-     the chapter being read - so the rail doubles as a progress meter. Every
-     position comes from the chapter count, so any case study gets an even arc. */
-  const n = chapters.length;
+  /* A short ruler against the screen edge: one tick per chapter. The chapter
+     being read stretches out in the accent, the ones already passed keep a
+     tint of it - so the rail still reads as progress - and only the current
+     label shows, beside its tick. */
   const activeIndex = Math.max(0, chapters.findIndex((c) => c.id === active));
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const half = RAIL_SPAN / 2;
-  const angleAt = (i: number) => (n > 1 ? -half + (RAIL_SPAN * i) / (n - 1) : 0);
-  const width = RAIL_R + RAIL_HIT;
-  const height = Math.ceil(2 * RAIL_R * Math.sin(toRad(half))) + RAIL_HIT;
-  const cx = width - RAIL_HIT / 2;
-  const cy = height / 2;
-  const at = (deg: number) => ({
-    x: cx - RAIL_R * Math.cos(toRad(deg)),
-    y: cy + RAIL_R * Math.sin(toRad(deg)),
-  });
-  const start = at(-half);
-  const end = at(half);
-  // sweep 0: from the top round through the left to the bottom
-  const arc = `M ${start.x} ${start.y} A ${RAIL_R} ${RAIL_R} 0 0 0 ${end.x} ${end.y}`;
-  const progress = n > 1 ? activeIndex / (n - 1) : 1;
 
   return (
-    <nav
-      className={`pd-rail ${atFooter ? 'is-hidden' : ''}`}
-      aria-label="Case study sections"
-      style={{ width, height }}
-    >
-      <svg className="pd-rail__arc" width={width} height={height} aria-hidden="true">
-        <path className="pd-rail__track" d={arc} pathLength={1} />
-        <path
-          className="pd-rail__fill"
-          d={arc}
-          pathLength={1}
-          style={{ strokeDashoffset: 1 - progress }}
-        />
-      </svg>
+    <nav className={`pd-rail ${atFooter ? 'is-hidden' : ''}`} aria-label="Case study sections">
       <ul>
         {chapters.map((c, i) => {
-          const p = at(angleAt(i));
           return (
-            <li key={c.id} style={{ left: p.x - RAIL_HIT / 2, top: p.y - RAIL_HIT / 2 }}>
+            <li key={c.id}>
               <button
                 type="button"
                 className={`pd-rail__item ${active === c.id ? 'is-active' : ''} ${
@@ -287,7 +250,7 @@ function ChapterRail({ chapters }: { chapters: Chapter[] }) {
                 aria-current={active === c.id ? 'true' : undefined}
                 data-cursor
               >
-                <span className="pd-rail__dot" aria-hidden="true" />
+                <span className="pd-rail__tick" aria-hidden="true" />
                 <span className="pd-rail__label">{c.label}</span>
               </button>
             </li>
@@ -1157,7 +1120,7 @@ export default function ProjectDetail() {
         <meta name="description" content={detail.heroDesc} />
       </Helmet>
 
-      <main id="main" tabIndex={-1} className="pd" style={{ '--accent': detail.color } as React.CSSProperties}>
+      <main id="main" tabIndex={-1} className={`pd pd--${detail.slug}`} style={{ '--accent': detail.color } as React.CSSProperties}>
         <ChapterRail chapters={chapters} />
 
         <ProjectHero detail={detail} back={back} index={issue} />

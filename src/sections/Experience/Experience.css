@@ -5,13 +5,23 @@
   margin-inline: auto;
 }
 
+/* Work sits directly above on the same cream ground, with no band or colour
+   change to mark the join - so its bottom pad is already the gap, and a full
+   pad here as well doubled it. Half keeps the hand-off readable. The scroll
+   margin gives the nav jump back the room the padding no longer provides, so
+   the eyebrow does not land under the floating header. */
+.work + .exp-home {
+  padding-top: calc(var(--section-y) / 2);
+  scroll-margin-top: calc(var(--section-y) / 2);
+}
+
 .exp-home__header {
   margin-bottom: 2.5rem;
 }
 
 /* Stats row - light variant of the standalone page's dark stats bar */
 .exp-home__stats {
-  margin-bottom: 5rem;
+  margin-bottom: 3.5rem;
 }
 
 .exp-home__stats-inner {
@@ -58,7 +68,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--stone);
-  margin-bottom: 4rem;
+  margin-bottom: 2.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;

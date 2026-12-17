@@ -15,7 +15,7 @@
    sits on the same horizontal centre line as the heading beside it. */
 .testimonials__quote-wrap {
   position: relative;
-  min-height: 320px;
+  min-height: 20rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -98,7 +98,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: 3px;
+  width: 0.1875rem;
   background: var(--accent);
   transform: scaleY(0);
   transform-origin: top;
@@ -140,7 +140,7 @@
   align-items: center;
   gap: 1rem;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(0.75rem);
   transition:
     opacity 0.25s linear,
     transform 0.35s cubic-bezier(0.4, 0, 1, 1);
@@ -155,9 +155,9 @@
 }
 
 .testimonials__avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -199,8 +199,8 @@
 }
 
 .testimonials__dot {
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: rgba(140, 130, 114, 0.4);
   position: relative;
@@ -230,8 +230,8 @@
 }
 
 .testimonials__dot.active {
-  width: 28px;
-  border-radius: 4px;
+  width: 1.75rem;
+  border-radius: 0.25rem;
   background: var(--rust);
 }
 

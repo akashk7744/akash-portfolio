@@ -12,6 +12,10 @@
      instead of clipping it. */
   min-height: 100vh;
   min-height: 100dvh;
+  /* ...up to 90rem. Past that - a 4K screen at 100%, or any screen zoomed far
+     out - a full-height hero was mostly empty ground around copy that does not
+     grow with it, and the next section never showed on the first screen. */
+  min-height: min(100dvh, 90rem);
   display: flex;
   /* Centred in the space the section has, so a tall screen spreads the copy
      evenly instead of stranding it at the top. The nav clearance is padding on
@@ -158,7 +162,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: clamp(56px, 9vh, 120px);
+  height: clamp(3.5rem, 9vh, 7.5rem);
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(to top, var(--cream) 0%, transparent 100%);
@@ -171,7 +175,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  --hero-gap: calc(46px - 14px * var(--hero-scroll));
+  --hero-gap: calc(2.875rem - 0.875rem * var(--hero-scroll));
   background-image: radial-gradient(circle, rgba(140, 130, 114, 0.5) 1px, transparent 1px);
   background-size: var(--hero-gap) var(--hero-gap);
   opacity: calc(0.06 + 0.24 * var(--hero-scroll));
@@ -204,7 +208,13 @@
 
 .hero__content {
   position: relative;
-  z-index: 2;
+  /* No z-index here: one would wrap everything inside in its own stacking
+     context at level 2, under the badge canvas (3), and the z-index: 4 that
+     .hero__actions sets to lift the buttons past the canvas would only count
+     inside that context - leaving them unclickable under it. Each block of
+     copy takes level 2 itself instead (below), which keeps the type over the
+     dot grid and the bottom fade (1) and under a dragged card, while the
+     buttons' 4 now reaches the hero's own stacking level. */
   /* Breathing room between the underside of the nav pill and the eyebrow. The
      top padding used to be a flat clamp that knew nothing about the bar, so on
      short viewports the two met - and at 1512x700 the eyebrow actually sat
@@ -214,7 +224,7 @@
   --hero-gap-under-nav: clamp(1.5rem, 4vh, 3.5rem);
   padding: calc(var(--nav-clearance) + var(--hero-gap-under-nav))
     clamp(1.5rem, 4vw, 3rem) 3rem;
-  max-width: 900px;
+  max-width: 56.25rem;
   /* A flex item will not shrink below its content by default; at 320px the
      stats row held it 5px wider than the screen. */
   min-width: 0;
@@ -224,6 +234,13 @@
      centre by puts the headline back on the shared edge. max() means this is
      exactly 0 below the cap, so narrower screens are untouched. */
   margin-inline-start: max(0px, calc((100% - var(--container) - var(--gutter) * 2) / 2));
+}
+
+/* The copy's level, set per block (see .hero__content). .hero__actions comes
+   later and overrides this with 4. */
+.hero__content > * {
+  position: relative;
+  z-index: 2;
 }
 
 .hero__eyebrow {
@@ -250,15 +267,15 @@
 
 .hero__eyebrow-line {
   display: block;
-  width: 40px;
+  width: 2.5rem;
   height: 1px;
   background: var(--rust);
 }
 
 .hero__eyebrow-dot {
   display: block;
-  width: 5px;
-  height: 5px;
+  width: 0.3125rem;
+  height: 0.3125rem;
   background: var(--rust);
   border-radius: 50%;
 }
@@ -276,11 +293,11 @@
     letter-spacing: 0.1em;
   }
   .hero__eyebrow-line {
-    width: 20px;
+    width: 1.25rem;
   }
   .hero__eyebrow-dot {
-    width: 4px;
-    height: 4px;
+    width: 0.25rem;
+    height: 0.25rem;
   }
 }
 
@@ -326,8 +343,8 @@
      than the empty width beside it. */
   width: fit-content;
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(28px);
+  filter: blur(0.625rem);
+  transform: translateY(1.75rem);
   transition:
     opacity 0.9s var(--ease-expo),
     filter 0.9s var(--ease-expo),
@@ -373,7 +390,7 @@
   color: var(--charcoal);
   /* Wide enough that the authored break after "problems" is the only one on
      desktop; narrower viewports still rewrap on their own. */
-  max-width: 900px;
+  max-width: 56.25rem;
   line-height: 1.7;
   opacity: 0;
   animation: fadeUp 0.8s var(--ease-expo) 0.7s forwards;
@@ -471,7 +488,7 @@
      centred) instead of the screen corner - on a 3440 or 5120 ultrawide the
      corner left it ~1,000-1,900px away from everything else. Below ~1376px
      this resolves to the same 3rem as before. */
-  right: max(3rem, calc((100% - 1280px) / 2));
+  right: max(3rem, calc((100% - 80rem) / 2));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -483,8 +500,8 @@
 }
 
 .hero__scroll-btn {
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,8 +544,8 @@
 @keyframes fadeUp {
   from {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(30px);
+    filter: blur(0.375rem);
+    transform: translateY(1.875rem);
   }
   to {
     opacity: 1;
@@ -692,7 +709,7 @@
     margin-bottom: 2.5rem;
   }
   .hero__btn {
-    min-height: 52px;
+    min-height: 3.25rem;
   }
   .hero__stats {
     padding-top: 1.5rem;
@@ -751,7 +768,7 @@
    screens - an unfolded Pixel Fold is 1080x1028 - get the same treatment. */
 @media (min-width: 601px) and (max-width: 1279px) and (max-aspect-ratio: 6/5) {
   .hero__content {
-    max-width: 960px;
+    max-width: 60rem;
   }
   .hero__eyebrow {
     font-size: 0.85rem;
@@ -783,7 +800,7 @@
   .hero__btn {
     font-size: 0.95rem;
     padding: 1.1rem 2.4rem;
-    min-height: 56px;
+    min-height: 3.5rem;
   }
   .hero__actions {
     margin-bottom: 3.5rem;
@@ -798,5 +815,31 @@
   .hero__stat-label {
     font-size: 0.8rem;
     margin-top: 0.5rem;
+  }
+}
+
+/* Portrait phones and tablets: the hero ends where its copy ends.
+
+   A full-screen floor only pays off when the screen is about as tall as the
+   copy. On a tall portrait screen the copy is top-anchored (see the 539px
+   block), so every pixel of height past it pooled under the stats as one
+   empty band before the wave - 198px on a 440x956 iPhone 16 Pro Max, 160px on
+   a portrait iPad Pro - and it grew with every taller device. Sized to its
+   content, the wave follows the stats by the same distance on every phone and
+   the next section starts on the first screen, which is the cue to scroll.
+   Landscape tablets and desktops keep the full-screen hero: there the copy
+   nearly fills the height already. */
+@media (max-width: 1279px) and (max-aspect-ratio: 6/5) {
+  .hero {
+    min-height: 0;
+  }
+}
+
+/* The fluid 3-5rem bottom pad below 1280px was there to keep the copy off the
+   floor of a full-screen hero. With no spare height to share, a portrait
+   tablet only needs the same gap a phone gets before the wave. */
+@media (min-width: 540px) and (max-width: 1279px) and (max-aspect-ratio: 6/5) {
+  .hero__content {
+    padding-bottom: 3rem;
   }
 }

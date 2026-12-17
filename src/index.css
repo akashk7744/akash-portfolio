@@ -43,25 +43,42 @@
      dots, icon buttons, inline links - keep their exact visual size and grow an
      invisible pseudo-element to this instead, so a finger has something to land
      on without the design changing. */
-  --tap: 44px;
+  --tap: 2.75rem;
 
   /* Layout grid. Every content section resolves to the same content edge:
      capped sections use calc(--container + --gutter * 2) on the padded element,
      sections with their own background cap an inner wrapper instead so the
      background still runs edge to edge. */
-  --container: 1200px;
-  --container-wide: 1400px;
+  --container: 75rem;
+  --container-wide: 87.5rem;
   --gutter: 3rem;
   /* Fluid rather than one 5rem/8rem step at 768px, which put a 48px cliff
      between a large phone and a small tablet and left every tablet - where the
-     step never fired - carrying full desktop spacing. Reaches the same 8rem on
-     a real desktop, so wide layouts are unchanged. */
-  --section-y: clamp(4rem, 9vw, 8rem);
+     step never fired - carrying full desktop spacing.
+
+     Capped at 6rem rather than 8rem: two neighbours each spending 8rem put up
+     to 256px of empty page between a section's last line and the next
+     eyebrow, which read as the page ending rather than turning over. Phones
+     keep the same 4rem floor. */
+  --section-y: clamp(4rem, 7vw, 6rem);
 }
 
 @media (max-width: 768px) {
   :root {
     --gutter: 1.5rem;
+  }
+}
+
+/* Past a 1920px-wide window the page scales up with it instead of staying a
+   1200px column in a sea of cream. The root size grows in step with the width
+   (16px at 1920), and the two columns are restated in rem, so type, spacing and
+   the columns all grow together - a 4K screen, or any screen zoomed far out,
+   shows the same composition as a 1920 one, just larger. Up to 1920 nothing
+   changes. Capped at 4x, the 25%-zoom view of a 1920 screen. */
+@media (min-width: 1921px) {
+  :root {
+    --container: 75rem;
+    --container-wide: 87.5rem;
   }
 }
 
@@ -270,6 +287,58 @@ html {
   font-size: 16px;
 }
 
+/* See the 1921px block in :root above - this half lives here so it comes
+   after the 16px base it overrides. */
+@media (min-width: 1921px) {
+  html {
+    font-size: min(calc(100vw / 120), 64px);
+  }
+
+  /* Icons are sized by attribute (lucide's size prop, or width/height on an
+     inline svg), which CSS units do not reach - restate each size in rem so
+     they grow with everything else. Same size as the attribute up to 1920. */
+  svg[width="12"][height="12"] {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  svg[width="13"][height="13"] {
+    width: 0.8125rem;
+    height: 0.8125rem;
+  }
+  svg[width="14"][height="14"] {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  svg[width="15"][height="15"] {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+  svg[width="16"][height="16"] {
+    width: 1rem;
+    height: 1rem;
+  }
+  svg[width="18"][height="18"] {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  svg[width="20"][height="20"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  svg[width="24"][height="24"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  svg[width="32"][height="32"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  svg[width="16"][height="24"] {
+    width: 1rem;
+    height: 1.5rem;
+  }
+}
+
 body {
   background: var(--cream);
   color: var(--ink);
@@ -300,7 +369,7 @@ body {
 .skip-link:focus-visible {
   transform: none;
   outline: 2px solid var(--rust);
-  outline-offset: 3px;
+  outline-offset: 0.1875rem;
 }
 main:focus {
   outline: none;
@@ -312,7 +381,7 @@ main:focus {
 }
 
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 0.25rem;
 }
 ::-webkit-scrollbar-track {
   background: var(--cream);
@@ -368,12 +437,12 @@ button {
 @keyframes reveal-up {
   from {
     opacity: 0;
-    translate: 0 28px;
+    translate: 0 1.75rem;
   }
 }
 @keyframes reveal-left {
   from {
     opacity: 0;
-    translate: -24px 0;
+    translate: -1.5rem 0;
   }
 }

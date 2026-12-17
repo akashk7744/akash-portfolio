@@ -6,7 +6,12 @@
    chose while CSS lays the band out at the real one. Giving them a <length>
    syntax makes the computed value a resolved pixel figure, so the two agree.
 
-   Not decorative: delete these and the band quietly goes back to being wrong. */
+   Not decorative: delete these and the band quietly goes back to being wrong.
+   --marquee-ribbon inherits: the stroke on .marquee__ribbon reads it from
+   inside the SVG, and without inheritance it got the 44px initial value at
+   every width while the geometry was laid out for the real one.
+   The initial values must stay in px: a registered property only accepts a
+   computationally independent value there, and rem is not one. */
 @property --marquee-amp {
   syntax: '<length>';
   inherits: false;
@@ -14,7 +19,7 @@
 }
 @property --marquee-ribbon {
   syntax: '<length>';
-  inherits: false;
+  inherits: true;
   initial-value: 44px;
 }
 
@@ -32,10 +37,10 @@
      is what the eye actually reads as "how wavy" - stays around 8 degrees at
      every width. A fixed pixel amplitude would be a gentle roll on a desktop
      and a rollercoaster on a phone. */
-  --marquee-amp: clamp(14px, 2.8vw, 42px);
+  --marquee-amp: clamp(0.875rem, 2.8vw, 2.625rem);
   /* Ribbon thickness. Wide enough to carry the type with air above and below,
      narrow enough that the curve still reads as a curve rather than a slab. */
-  --marquee-ribbon: clamp(34px, 4.4vw, 54px);
+  --marquee-ribbon: clamp(2.125rem, 4.4vw, 3.375rem);
   --marquee-font: clamp(0.95rem, 1.3vw, 1.35rem);
 
   /* The ribbon is a brand object, not a page surface: deep rust carrying cream
@@ -63,7 +68,8 @@
   overflow: hidden;
   /* Holds the band's height for the one frame before the measurement lands, so
      the page below does not jump when the SVG appears. Same arithmetic the
-     component uses, plus the padding, since box-sizing is border-box. */
+     component uses, plus the padding, since box-sizing is border-box. The 12px is
+     BLEED * 2 from Marquee.tsx - a px constant there, so px here, not rem. */
   min-height: calc(
     var(--marquee-amp) * 2 + var(--marquee-ribbon) + 12px + var(--marquee-pad) * 2
   );
@@ -107,9 +113,9 @@ section:not(.hero):has(+ .marquee--divider) {
 .marquee__probe {
   position: absolute;
   top: 0;
-  left: -9999px;
-  width: 10px;
-  height: 10px;
+  left: -624.9375rem;
+  width: 0.625rem;
+  height: 0.625rem;
   overflow: visible;
   pointer-events: none;
 }

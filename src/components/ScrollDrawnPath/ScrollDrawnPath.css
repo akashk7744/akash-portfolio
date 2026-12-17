@@ -1,8 +1,10 @@
 .scroll-drawn-path {
   position: fixed;
   top: 0;
-  left: 0;
-  width: 60px;
+  /* The left edge, until the screen is wide enough that the edge is far from
+     the content; then it keeps within ~360px of the column. */
+  left: max(0px, calc(50vw - var(--container) / 2 - 22.5rem));
+  width: 3.75rem;
   height: 100vh;
   z-index: 90;
   pointer-events: none;

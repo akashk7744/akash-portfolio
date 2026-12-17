@@ -87,8 +87,88 @@ function rapierWasmAsset(): Plugin {
   }
 }
 
+/* The routes other than Home are lazy chunks, which the browser only learns
+   about once the entry bundle and the framework have downloaded and run: on a
+   slow phone a deep link to a case study sat for two seconds before its own
+   code was even requested. This writes a tiny script into index.html that
+   reads the path and, for a split route, starts that route's chunk, its
+   imports and its stylesheet alongside the entry bundle. It only hints
+   downloads - React still loads and renders the route exactly as before - and
+   the files are the same ones the lazy import fetches, so nothing loads twice.
+   Build only; the dev server serves modules unbundled. */
+function preloadRouteChunks(routes: Record<string, string>): Plugin {
+  let base = '/'
+  return {
+    name: 'preload-route-chunks',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle
+        if (!bundle) return
+        const chunks = Object.values(bundle).filter((c) => c.type === 'chunk')
+        const entry = chunks.find((c) => c.isEntry)
+        // what the entry already pulls in statically needs no second hint
+        const loaded = new Set<string>()
+        const walk = (file: string) => {
+          if (loaded.has(file)) return
+          loaded.add(file)
+          const c = bundle[file]
+          if (c?.type === 'chunk') c.imports.forEach(walk)
+        }
+        if (entry) walk(entry.fileName)
+
+        const map: Record<string, { js: string[]; css: string[] }> = {}
+        for (const [prefix, page] of Object.entries(routes)) {
+          const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(page))
+          if (!chunk) {
+            this.warn?.(`preload-route-chunks: no chunk for ${page}`)
+            continue
+          }
+          const js: string[] = []
+          const css = new Set<string>()
+          const seen = new Set<string>()
+          const add = (file: string) => {
+            if (seen.has(file) || loaded.has(file)) return
+            seen.add(file)
+            const c = bundle[file]
+            if (c?.type !== 'chunk') return
+            js.push(base + file)
+            c.viteMetadata?.importedCss.forEach((f) => css.add(base + f))
+            c.imports.forEach(add)
+          }
+          add(chunk.fileName)
+          map[prefix] = { js, css: [...css] }
+        }
+        if (!Object.keys(map).length) return
+        const script =
+          `<script>(function(m,p){for(var k in m)if(p===k||p.indexOf(k+'/')===0){var r=m[k],h=document.head;` +
+          `r.js.forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=u;h.appendChild(l)});` +
+          `r.css.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='style';l.crossOrigin='';l.href=u;h.appendChild(l)});` +
+          `break}})(${JSON.stringify(map)},location.pathname)</script>`
+        /* Straight after the viewport tag: past <meta charset>, which has to
+           sit in the first 1024 bytes, and ahead of the stylesheets, which
+           would hold an inline script back until they had downloaded. */
+        const anchor = /<meta name="viewport"[^>]*>/
+        if (!anchor.test(html)) {
+          this.warn?.('preload-route-chunks: no viewport meta, hint skipped')
+          return
+        }
+        return html.replace(anchor, (m) => `${m}\n    ${script}`)
+      },
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), rapierWasmAsset()],
+  plugins: [
+    react(),
+    rapierWasmAsset(),
+    preloadRouteChunks({ '/project': 'src/pages/ProjectDetail.tsx', '/projects': 'src/pages/Projects.tsx' }),
+  ],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

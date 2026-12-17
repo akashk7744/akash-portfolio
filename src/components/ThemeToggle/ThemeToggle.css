@@ -15,9 +15,9 @@
 .theme-toggle {
   /* Height matches the 32px social circles beside it exactly - the pill is
      wider, but the row keeps one baseline and one rhythm. */
-  --tt-h: 32px;
-  --tt-w: 62px;
-  --tt-pad: 3px;
+  --tt-h: 2rem;
+  --tt-w: 3.875rem;
+  --tt-pad: 0.1875rem;
   --tt-thumb: calc(var(--tt-h) - var(--tt-pad) * 2);
   --tt-travel: calc(var(--tt-w) - var(--tt-h));
 
@@ -47,7 +47,7 @@
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   cursor: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 300ms var(--tt-ease);
@@ -92,7 +92,7 @@
   box-shadow:
     0 1px 2px rgba(13, 13, 13, 0.18),
     inset 0 -1px 1px rgba(255, 255, 255, 0.18),
-    inset 0 2px 5px rgba(13, 13, 13, 0.32);
+    inset 0 2px 0.3125rem rgba(13, 13, 13, 0.32);
   transition:
     background 420ms var(--tt-ease),
     box-shadow 300ms var(--tt-ease);
@@ -123,20 +123,20 @@
 }
 
 .theme-toggle__arc--1 {
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   opacity: 0.55;
   transition-delay: 0ms;
 }
 .theme-toggle__arc--2 {
-  width: 66px;
-  height: 66px;
+  width: 4.125rem;
+  height: 4.125rem;
   opacity: 0.38;
   transition-delay: 55ms;
 }
 .theme-toggle__arc--3 {
-  width: 90px;
-  height: 90px;
+  width: 5.625rem;
+  height: 5.625rem;
   opacity: 0.22;
   transition-delay: 105ms;
 }
@@ -164,7 +164,7 @@
    cross-fades would read as a dissolve; this reads as weather. */
 .theme-toggle__scene--night {
   opacity: 0;
-  translate: 0 -4px;
+  translate: 0 -0.25rem;
   scale: 0.86;
 }
 .theme-toggle__scene--day {
@@ -180,7 +180,7 @@
 }
 :root[data-theme='dark'] .theme-toggle__scene--day {
   opacity: 0;
-  translate: 0 7px;
+  translate: 0 0.4375rem;
   scale: 1;
 }
 
@@ -197,9 +197,9 @@
   /* Contact shadow plus a lit top edge: the disc sits *in* the track rather
      than floating over it, which is what the reference's sun and moon both do. */
   box-shadow:
-    0 2px 4px rgba(13, 13, 13, 0.4),
+    0 2px 0.25rem rgba(13, 13, 13, 0.4),
     inset 0 1px 1px rgba(255, 255, 255, 0.32),
-    inset 0 -2px 3px rgba(13, 13, 13, 0.16);
+    inset 0 -2px 0.1875rem rgba(13, 13, 13, 0.16);
   /* The one piece of motion the eye actually tracks, so it gets its own layer.
      Crossfading the page palette costs a full-document repaint per frame and
      holds the main thread near 30fps; a composited translate is unaffected by
@@ -232,22 +232,22 @@
 }
 
 .theme-toggle__crater--1 {
-  width: 7px;
-  height: 7px;
-  left: 4.5px;
-  bottom: 4.5px;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  left: 0.2813rem;
+  bottom: 0.2813rem;
 }
 .theme-toggle__crater--2 {
-  width: 5px;
-  height: 5px;
-  right: 4.5px;
-  bottom: 6px;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  right: 0.2813rem;
+  bottom: 0.375rem;
 }
 .theme-toggle__crater--3 {
-  width: 3.5px;
-  height: 3.5px;
-  right: 7.5px;
-  top: 4.5px;
+  width: 0.2188rem;
+  height: 0.2188rem;
+  right: 0.4688rem;
+  top: 0.2813rem;
 }
 
 /* Late in, early out. Going dark they arrive after the disc has set off, so the
@@ -269,9 +269,9 @@
 
 .theme-toggle:hover .theme-toggle__track {
   box-shadow:
-    0 2px 6px rgba(13, 13, 13, 0.24),
+    0 2px 0.375rem rgba(13, 13, 13, 0.24),
     inset 0 -1px 1px rgba(255, 255, 255, 0.22),
-    inset 0 2px 5px rgba(13, 13, 13, 0.32);
+    inset 0 2px 0.3125rem rgba(13, 13, 13, 0.32);
 }
 
 /* Press compresses the control and the thumb a little further, so the feedback
@@ -289,7 +289,7 @@
 
 .theme-toggle:focus-visible {
   outline: 2px solid var(--rust);
-  outline-offset: 3px;
+  outline-offset: 0.1875rem;
 }
 
 /* ── reduced motion ───────────────────────────────────────────────────── */

@@ -163,7 +163,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--stone);
-  width: 70px;
+  width: 4.375rem;
   flex-shrink: 0;
 }
 
@@ -187,7 +187,7 @@
 }
 
 .contact__link:hover svg {
-  transform: translateX(4px) translateY(-4px);
+  transform: translateX(0.25rem) translateY(-0.25rem);
 }
 
 /* Was a 4% cream wash, which worked over flat charcoal but let the banner
@@ -196,10 +196,10 @@
    is supported. */
 .contact__form-wrap {
   background: rgba(18, 18, 18, 0.72);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(0.875rem);
+  backdrop-filter: blur(0.875rem);
   border: 1px solid rgba(245, 240, 232, 0.1);
-  border-radius: 6px;
+  border-radius: 0.375rem;
   padding: 3rem;
 }
 
@@ -235,7 +235,7 @@
 .contact__field textarea {
   background: rgba(245, 240, 232, 0.05);
   border: 1px solid rgba(245, 240, 232, 0.12);
-  border-radius: 3px;
+  border-radius: 0.1875rem;
   padding: 0.85rem 1rem;
   font-family: var(--font-body);
   font-size: 0.9rem;
@@ -272,7 +272,7 @@
 }
 .contact__field textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 7.5rem;
 }
 
 .contact__submit {
@@ -288,7 +288,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 1rem 2rem;
-  border-radius: 3px;
+  border-radius: 0.1875rem;
   transition-property: color, background-color, border-color, box-shadow, transform, opacity;
   transition-duration: 0.3s;
   transition-timing-function: var(--ease-expo);
@@ -300,7 +300,7 @@
    still trip it while nobody else can reach it. */
 .contact__botcheck {
   position: absolute;
-  left: -9999px;
+  left: -624.9375rem;
   width: 1px;
   height: 1px;
   opacity: 0;
@@ -314,7 +314,7 @@
   color: #ffb4a2;
   background: rgba(200, 75, 47, 0.12);
   border: 1px solid rgba(200, 75, 47, 0.35);
-  border-radius: 4px;
+  border-radius: 0.25rem;
   padding: 0.75rem 0.9rem;
 }
 
@@ -334,14 +334,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 300px;
+  min-height: 18.75rem;
   text-align: center;
   gap: 1rem;
 }
 
 .contact__success-icon {
-  width: 64px;
-  height: 64px;
+  width: 4rem;
+  height: 4rem;
   border-radius: 50%;
   background: var(--sage);
   color: var(--cream);

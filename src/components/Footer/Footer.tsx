@@ -1,5 +1,5 @@
-import { memo, useCallback, type ReactNode } from 'react';
-import { Mail, Phone } from 'lucide-react';
+import { memo, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { CONTACT_LINKS } from '@/data/contact';
 import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './Footer.css';
@@ -12,9 +12,35 @@ const CONTACT_GLYPHS: Record<string, ReactNode> = {
   LinkedIn: <span className="footer__link-monogram">in</span>,
 };
 
+/* A computer has nothing to dial a tel: link with - Windows asks which app to
+   open, or opens none - so there a click copies the number instead and the
+   label says so. Phones and tablets (no fine hover pointer) keep the call. If
+   the clipboard is refused, the link carries on to tel: as before. */
+const DESKTOP = '(hover: hover) and (pointer: fine)';
+const COPIED_FOR = 2000;
+
 const Footer = memo(function Footer() {
   const year = new Date().getFullYear();
   const footerRef = useOffscreenPause<HTMLElement>();
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
+  const copyPhone = useCallback((e: MouseEvent<HTMLAnchorElement>, value: string, href: string) => {
+    if (!window.matchMedia(DESKTOP).matches || !navigator.clipboard?.writeText) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(value).then(
+      () => {
+        setCopied(true);
+        window.clearTimeout(copiedTimer.current);
+        copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_FOR);
+      },
+      () => {
+        window.location.href = href;
+      },
+    );
+  }, []);
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -22,23 +48,6 @@ const Footer = memo(function Footer() {
 
   return (
     <footer ref={footerRef} className="footer" id="footer">
-      <button
-        className="footer__top"
-        onClick={scrollToTop}
-        aria-label="Scroll up to top"
-        data-cursor
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path
-            d="M9 15V3M4 8l5-5 5 5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-
       {/* Decorative: the pen tool drawing a bézier, on a loop. The path `d` is
           mirrored into an offset-path in the stylesheet so the nib rides the same
           curve - the two have to be edited together. */}
@@ -81,40 +90,43 @@ const Footer = memo(function Footer() {
       </svg>
 
       <div className="footer__inner">
-        <div className="footer__left">
-          <div className="footer__logo">
-            {/* Same portrait and availability signal the header carries. The
-                "available" wording is not repeated here - the bar below already
-                states it, so this one is decorative to a screen reader. */}
-            <span className="footer__logo-portrait">
-              <img
-                className="footer__logo-avatar"
-                src="/avatar.webp"
-                alt="Akash Khangare"
-                loading="lazy"
-              />
-              <span className="footer__logo-status" aria-hidden="true" />
-            </span>
-            <span>Akash Khangare</span>
+        <div className="footer__identity">
+          {/* Same portrait and availability signal the header carries. The dot
+              is decorative to a screen reader - the pill beside it says it. */}
+          <span className="footer__logo-portrait">
+            <img className="footer__logo-avatar" src="/avatar.webp" alt="" loading="lazy" />
+            <span className="footer__logo-status" aria-hidden="true" />
+          </span>
+          <div className="footer__intro">
+            <p className="footer__name">Akash Khangare</p>
+            <p className="footer__tagline">Designing with intention. Shipping with care.</p>
+            <p className="footer__available">
+              <span className="footer__dot" aria-hidden="true" />
+              Available for freelance projects
+            </p>
           </div>
-          <p className="footer__tagline">Designing with intention. Shipping with care.</p>
         </div>
 
         <div className="footer__links">
-          {CONTACT_LINKS.map(({ label, href }) => {
+          {CONTACT_LINKS.map(({ label, value, href }) => {
             const external = href.startsWith('http');
+            const phone = href.startsWith('tel:');
             return (
               <a
                 key={label}
                 href={href}
                 className="footer__link"
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                {...(phone ? { title: value, onClick: (e: MouseEvent<HTMLAnchorElement>) => copyPhone(e, value, href) } : {})}
                 data-cursor
               >
                 <span className="footer__link-glyph" aria-hidden="true">
                   {CONTACT_GLYPHS[label]}
                 </span>
-                <span className="footer__link-label">{label}</span>
+                <span className="footer__link-label" {...(phone ? { 'aria-live': 'polite' as const } : {})}>
+                  {phone && copied ? 'Number copied' : label}
+                </span>
+                <ArrowUpRight className="footer__link-arrow" size={18} strokeWidth={1.6} aria-hidden="true" />
               </a>
             );
           })}
@@ -122,13 +134,23 @@ const Footer = memo(function Footer() {
       </div>
 
       <div className="footer__bar">
-        <p className="footer__copy">
-          &copy; {year} Akash Khangare. All rights reserved.
-          <span className="footer__available">
-            <span className="footer__dot" />
-            Available for freelance projects
-          </span>
-        </p>
+        <p className="footer__copy">&copy; {year} Akash Khangare. All rights reserved.</p>
+        <button
+          className="footer__top"
+          onClick={scrollToTop}
+          aria-label="Scroll up to top"
+          data-cursor
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M9 15V3M4 8l5-5 5 5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
     </footer>
   );

@@ -453,6 +453,14 @@ export default function PortraitScene({
       orthographic
       camera={{ position: [0, 0, 1], zoom: 1 }}
       frameloop={compiled ? 'demand' : 'never'}
+      /* r3f re-measures the canvas on every scroll by default to keep its
+         page offset (size.top/left) current. Nothing here reads that offset -
+         the scene uses only width and height, and the pointer is measured by
+         the wrapper from its own rect - but each new offset is a store update
+         that re-renders <Quad> and draws a frame, which made scrolling past
+         About do React and WebGL work on every step. Resizes are still
+         followed. */
+      resize={{ scroll: false }}
       dpr={[1, 1.75]}
       gl={{ antialias: false, alpha: true }}
     >

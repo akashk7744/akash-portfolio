@@ -52,10 +52,10 @@
 /* ripple ping dropped at the tip on click */
 .cursor-ping {
   position: fixed;
-  top: -7px;
-  left: -7px;
-  width: 14px;
-  height: 14px;
+  top: -0.4375rem;
+  left: -0.4375rem;
+  width: 0.875rem;
+  height: 0.875rem;
   border: 2px solid var(--rust);
   border-radius: 50%;
   pointer-events: none;

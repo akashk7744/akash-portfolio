@@ -6,7 +6,7 @@
 }
 
 .work__header {
-  margin-bottom: 5rem;
+  margin-bottom: 4rem;
 }
 
 .section-eyebrow {
@@ -24,7 +24,7 @@
 
 .eyebrow-line {
   display: block;
-  width: 36px;
+  width: 2.25rem;
   height: 1px;
   background: var(--rust);
 }
@@ -58,7 +58,7 @@
    square block and leave the offset looking like a mistake at the bottom.
    align-items: start keeps the shorter card from stretching to match its row. */
 .work__grid > :nth-child(even) {
-  margin-top: clamp(2.5rem, 7vw, 6rem);
+  margin-top: clamp(2rem, 4.5vw, 4rem);
 }
 
 .work__more {
@@ -67,7 +67,7 @@
   align-items: center;
   gap: 1.25rem;
   flex-wrap: wrap;
-  margin-top: 5rem;
+  margin-top: 3.5rem;
 }
 
 .work__more-btn {

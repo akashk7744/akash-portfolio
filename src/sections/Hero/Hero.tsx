@@ -177,14 +177,19 @@ export default function Hero() {
        nothing. */
     let last = '';
     let raf = 0;
+    let y = window.scrollY;
+    let vh = window.innerHeight;
+    // read in the event, written in the frame - see ScrollProgress
     const update = () => {
       raf = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight)).toFixed(3);
+      const p = Math.min(1, Math.max(0, y / vh)).toFixed(3);
       if (p === last) return;
       last = p;
       section.style.setProperty('--hero-scroll', p);
     };
     const onScroll = () => {
+      y = window.scrollY;
+      vh = window.innerHeight;
       if (!raf) raf = requestAnimationFrame(update);
     };
 

@@ -27,11 +27,11 @@
   --pd-glass-hi: rgba(255, 255, 255, 0.8);
 
   /* Radii */
-  --pd-r-xs: 4px;
-  --pd-r-sm: 12px;
-  --pd-r-md: 18px;
-  --pd-r-lg: 22px;
-  --pd-r-xl: 34px;
+  --pd-r-xs: 0.25rem;
+  --pd-r-sm: 0.75rem;
+  --pd-r-md: 1.125rem;
+  --pd-r-lg: 1.375rem;
+  --pd-r-xl: 2.125rem;
 
   /* Spacing scale */
   --pd-s1: 0.5rem;
@@ -43,8 +43,8 @@
   --pd-s7: clamp(4rem, 9vh, 7rem);
   --pd-s8: clamp(5rem, 12vh, 9rem);
 
-  --pd-shadow-card: 0 20px 40px -32px rgba(13, 13, 13, 0.55);
-  --pd-shadow-lift: 0 34px 60px -34px color-mix(in srgb, var(--accent) 60%, transparent);
+  --pd-shadow-card: 0 1.25rem 2.5rem -2rem rgba(13, 13, 13, 0.55);
+  --pd-shadow-lift: 0 2.125rem 3.75rem -2.125rem color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 /* Dark theme. The page is built on four surface tokens plus a shadow, so it
@@ -64,7 +64,7 @@
   --pd-glass-hi: rgba(245, 240, 232, 0.12);
   /* A shadow tuned against cream is invisible on black; deepen it so the cards
      still sit above the page rather than floating flat on it. */
-  --pd-shadow-card: 0 20px 40px -30px rgba(0, 0, 0, 0.9);
+  --pd-shadow-card: 0 1.25rem 2.5rem -1.875rem rgba(0, 0, 0, 0.9);
 }
 
 /* A bright inset top rim reads as glass catching light from above. Over a dark
@@ -104,7 +104,7 @@
 
 .pd-eyebrow__line {
   display: block;
-  width: 34px;
+  width: 2.125rem;
   height: 1px;
   background: var(--accent);
 }
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.55rem 1.1rem 0.55rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   border: 1px solid var(--pd-hair);
   background: var(--pd-glass);
   font-family: var(--font-ui);
@@ -166,8 +166,8 @@
 .pd-back__icon {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 50%;
   background: var(--ink);
   color: var(--cream);
@@ -182,7 +182,7 @@
   background: var(--pd-glass-hi);
 }
 .pd-back:hover .pd-back__icon {
-  transform: translateX(-3px);
+  transform: translateX(-0.1875rem);
   background: var(--accent);
 }
 
@@ -194,7 +194,7 @@
   align-items: center;
   gap: 0.8rem;
   padding: 1.05rem 1.3rem 1.05rem 1.7rem;
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   overflow: hidden;
   isolation: isolate;
   background: var(--ink);
@@ -204,7 +204,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 0 18px 34px -22px rgba(13, 13, 13, 0.7);
+  box-shadow: 0 1.125rem 2.125rem -1.375rem rgba(13, 13, 13, 0.7);
   cursor: none;
 }
 
@@ -229,21 +229,23 @@
 .pd-cta__arrow {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
   border-radius: 50%;
   background: rgba(245, 240, 232, 0.14);
   transition: transform 0.5s var(--ease-back);
 }
 .pd-cta:hover .pd-cta__arrow {
-  transform: translate(3px, -3px);
+  transform: translate(0.1875rem, -0.1875rem);
 }
 
 /* ═══ 1 · Hero ═══════════════════════════════════════════════════════════ */
 
 .pd-hero {
   position: relative;
-  min-height: 100svh;
+  /* A screen tall, up to 75rem: on a very tall window the copy and tile sat in
+     the middle of a mostly empty screen, far below the way-back link. */
+  min-height: min(100svh, 75rem);
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   /* Three named slots rather than two columns: the way-out link keeps its own
@@ -268,9 +270,13 @@
   top: 0;
   left: 0;
   z-index: -2;
-  width: 62vmax;
+  /* Sized and parked against the hero, not the window: in viewport units alone
+     it grew past the hero on a wide screen and rested off in the far corner,
+     away from the content it lights. */
+  --light: min(62vmax, 90rem);
+  width: var(--light);
   aspect-ratio: 1;
-  margin: -31vmax 0 0 -31vmax;
+  margin: calc(var(--light) / -2) 0 0 calc(var(--light) / -2);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
@@ -280,7 +286,11 @@
     color-mix(in srgb, var(--accent) 6%, transparent) 46%,
     transparent 68%
   );
-  transform: translate3d(var(--mx, 62vw), var(--my, 38vh), 0);
+  transform: translate3d(
+    var(--mx, calc(min(100vw, var(--container-wide) + var(--gutter) * 2) * 0.62)),
+    var(--my, calc(min(100svh, 75rem) * 0.38)),
+    0
+  );
   transition: transform 0.6s var(--ease-expo);
 }
 
@@ -335,7 +345,7 @@
 }
 
 .pd-hero__rule {
-  width: 26px;
+  width: 1.625rem;
   height: 1px;
   background: var(--pd-hair-strong);
 }
@@ -377,12 +387,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 1400px;
+  perspective: 87.5rem;
 }
 
 .pd-hero__tilt {
   position: relative;
-  width: min(100%, 360px);
+  width: min(100%, 22.5rem);
   transform-style: preserve-3d;
 }
 
@@ -409,10 +419,10 @@
   justify-content: center;
   background: color-mix(in srgb, var(--accent) 12%, #fff);
   box-shadow:
-    0 40px 80px -30px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 2.5rem 5rem -1.875rem color-mix(in srgb, var(--accent) 70%, transparent),
     0 2px 0 rgba(255, 255, 255, 0.5) inset,
     inset 0 0 0 1px rgba(13, 13, 13, 0.06);
-  transform: translateZ(30px);
+  transform: translateZ(1.875rem);
 }
 
 .pd-hero__tile--app img {
@@ -431,13 +441,34 @@
   object-fit: contain;
 }
 
+/* Two app icons arrive with their own rounded corners baked into the file:
+   SailorsHUB on white (a ~14% radius), Clinical Compass MD inside a soft pale
+   rim (~2.5% wide, ~17% radius). The tile's 34px corner is tighter than
+   either, so their light corners showed through. Zooming the image a touch
+   and rounding the tile past the icon's own radius clips them away; the
+   outcome card's 64px mark gets the same zoom. */
+.pd--sailorshub .pd-hero__tile {
+  border-radius: 18%;
+}
+.pd--sailorshub .pd-hero__tile img,
+.pd--sailorshub .pd-release__mark img {
+  scale: 1.08;
+}
+.pd--clinical-compass-md .pd-hero__tile {
+  border-radius: 21%;
+}
+.pd--clinical-compass-md .pd-hero__tile img,
+.pd--clinical-compass-md .pd-release__mark img {
+  scale: 1.12;
+}
+
 /* Soft contact shadow so the tile reads as floating above the paper. */
 .pd-hero__plinth {
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: calc(-9% - 28px);
-  height: 96px;
+  bottom: calc(-9% - 1.75rem);
+  height: 6rem;
   z-index: -1;
   background: radial-gradient(
     closest-side,
@@ -474,7 +505,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(4px);
+    transform: translateY(0.25rem);
   }
 }
 
@@ -494,7 +525,7 @@
 
 .pd-facts__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11.875rem, 1fr));
   gap: 1rem;
   margin-top: var(--pd-s3);
   list-style: none;
@@ -520,7 +551,7 @@
 }
 
 .pd-fact:hover {
-  transform: translateY(-6px);
+  transform: translateY(-0.375rem);
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: var(--pd-shadow-lift);
 }
@@ -533,7 +564,7 @@
   pointer-events: none;
   transition: opacity 0.45s var(--ease-expo);
   background: radial-gradient(
-    260px circle at var(--gx, 50%) var(--gy, 0%),
+    16.25rem circle at var(--gx, 50%) var(--gy, 0%),
     color-mix(in srgb, var(--accent) 22%, transparent),
     transparent 62%
   );
@@ -551,9 +582,9 @@
 .pd-fact__icon {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5625rem;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   transition: transform 0.5s var(--ease-back);
@@ -761,10 +792,10 @@
 .pd-gallery__line {
   /* --shot-ar (image width ÷ height) is measured from the artwork in the TSX. */
   --shot-gap: clamp(0.6rem, 1.5vw, 1.5rem);
-  --shot-h: clamp(280px, 52vh, 560px);
-  --shot-h-min: 200px;
-  --shot-sway: clamp(5px, 0.9vw, 14px);
-  --shot-w-min: max(96px, calc(var(--shot-h-min) * var(--shot-ar)));
+  --shot-h: clamp(17.5rem, 52vh, 35rem);
+  --shot-h-min: 12.5rem;
+  --shot-sway: clamp(0.3125rem, 0.9vw, 0.875rem);
+  --shot-w-min: max(6rem, calc(var(--shot-h-min) * var(--shot-ar)));
   --shot-w: max(
     var(--shot-w-min),
     min(
@@ -776,7 +807,7 @@
   width: 100%;
   /* The imagery is allowed to breathe a little wider than the text column, so
      a line of seven or eight still lands at a readable size on a big display. */
-  max-width: calc(1600px + var(--gutter) * 2);
+  max-width: calc(100rem + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex;
@@ -815,7 +846,7 @@
   overflow: hidden;
   background: #fff;
   box-shadow:
-    0 26px 52px -30px rgba(13, 13, 13, 0.5),
+    0 1.625rem 3.25rem -1.875rem rgba(13, 13, 13, 0.5),
     inset 0 0 0 1px rgba(13, 13, 13, 0.08);
   transition:
     transform 0.6s var(--ease-expo),
@@ -833,9 +864,9 @@
 
 .pd-shot__btn:hover,
 .pd-shot__btn:focus-visible {
-  transform: translateY(-10px);
+  transform: translateY(-0.625rem);
   box-shadow:
-    0 44px 74px -34px color-mix(in srgb, var(--accent) 65%, rgba(13, 13, 13, 0.5)),
+    0 2.75rem 4.625rem -2.125rem color-mix(in srgb, var(--accent) 65%, rgba(13, 13, 13, 0.5)),
     inset 0 0 0 1px rgba(13, 13, 13, 0.08);
 }
 .pd-shot__btn:hover img,
@@ -886,7 +917,7 @@
 
 .pd-process__inner {
   width: 100%;
-  max-width: calc(var(--container) + var(--gutter) * 2);
+  max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -903,7 +934,7 @@
   position: absolute;
   top: 1.9rem;
   bottom: 1.9rem;
-  left: 7px;
+  left: 0.4375rem;
   width: 2px;
   border-radius: 2px;
   background: var(--pd-hair);
@@ -933,8 +964,8 @@
   top: 1.55rem;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: var(--cream);
   border: 2px solid var(--pd-hair-strong);
@@ -944,8 +975,8 @@
 }
 
 .pd-step__node-core {
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 50%;
   background: var(--accent);
   opacity: 0.35;
@@ -975,7 +1006,7 @@
 }
 
 .pd-step:hover .pd-step__card {
-  transform: translateY(-5px);
+  transform: translateY(-0.3125rem);
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   box-shadow: var(--pd-shadow-lift);
 }
@@ -1029,11 +1060,14 @@
 .pd-outcome__aura {
   position: absolute;
   top: -18%;
-  left: 70%;
+  /* Behind the release card wherever the column sits - 70% of the section on
+     a laptop, but held near the card rather than the window edge when wide. */
+  left: calc(50% + min(20%, 26rem));
   z-index: -1;
-  width: 64vmax;
+  --aura: min(64vmax, 90rem);
+  width: var(--aura);
   aspect-ratio: 1;
-  margin-left: -32vmax;
+  margin-left: calc(var(--aura) / -2);
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
@@ -1046,11 +1080,11 @@
 
 .pd-outcome__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(18.75rem, 0.85fr);
   align-items: center;
   gap: clamp(2.5rem, 6vw, 6rem);
   width: 100%;
-  max-width: calc(var(--container) + var(--gutter) * 2);
+  max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -1106,13 +1140,13 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
   overflow: hidden;
   background: color-mix(in srgb, var(--accent) 12%, #fff);
   box-shadow:
-    0 16px 28px -16px color-mix(in srgb, var(--accent) 75%, transparent),
+    0 1rem 1.75rem -1rem color-mix(in srgb, var(--accent) 75%, transparent),
     inset 0 0 0 1px rgba(13, 13, 13, 0.06);
 }
 .pd-release__mark img {
@@ -1159,11 +1193,11 @@
 /* Green, not the accent: "live" should read the same on every project. */
 .pd-release__dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: #3c9a5f;
-  box-shadow: 0 0 0 4px rgba(60, 154, 95, 0.18);
+  box-shadow: 0 0 0 0.25rem rgba(60, 154, 95, 0.18);
 }
 
 .pd-release__tools {
@@ -1187,7 +1221,7 @@
 }
 .pd-tag {
   padding: 0.4rem 0.7rem;
-  border-radius: 6px;
+  border-radius: 0.375rem;
   font-family: var(--font-ui);
   font-size: 0.74rem;
   font-weight: 600;
@@ -1209,7 +1243,7 @@
   }
   .pd-release {
     width: 100%;
-    max-width: 520px;
+    max-width: 32.5rem;
   }
   .pd-outcome__aura {
     top: 30%;
@@ -1228,7 +1262,7 @@
    is set inline per link: hovering shows you the colour of the case study you
    are about to open, not the colour of the one you are leaving. */
 .pd-pager {
-  max-width: calc(var(--container) + var(--gutter) * 2);
+  max-width: calc(var(--container-wide) + var(--gutter) * 2);
   margin-inline: auto;
   padding: 0 var(--gutter) var(--pd-s7);
 }
@@ -1268,14 +1302,14 @@
 }
 
 .pd-pager__link:hover {
-  transform: translateY(-6px);
+  transform: translateY(-0.375rem);
   border-color: color-mix(in srgb, var(--pager-accent) 45%, transparent);
-  box-shadow: 0 34px 60px -34px color-mix(in srgb, var(--pager-accent) 60%, transparent);
+  box-shadow: 0 2.125rem 3.75rem -2.125rem color-mix(in srgb, var(--pager-accent) 60%, transparent);
 }
 
 .pd-pager__link:focus-visible {
   outline: 2px solid var(--pager-accent);
-  outline-offset: 3px;
+  outline-offset: 0.1875rem;
 }
 
 /* Accent wash, anchored to the edge the link points at. */
@@ -1287,7 +1321,7 @@
   pointer-events: none;
   transition: opacity 0.45s var(--ease-expo);
   background: radial-gradient(
-    340px circle at 0% 50%,
+    21.25rem circle at 0% 50%,
     color-mix(in srgb, var(--pager-accent) 20%, transparent),
     transparent 68%
   );
@@ -1295,7 +1329,7 @@
 
 .pd-pager__link--next .pd-pager__glow {
   background: radial-gradient(
-    340px circle at 100% 50%,
+    21.25rem circle at 100% 50%,
     color-mix(in srgb, var(--pager-accent) 20%, transparent),
     transparent 68%
   );
@@ -1334,10 +1368,10 @@
 }
 
 .pd-pager__link--prev:hover .pd-pager__arrow {
-  transform: translateX(-4px);
+  transform: translateX(-0.25rem);
 }
 .pd-pager__link--next:hover .pd-pager__arrow {
-  transform: translateX(4px);
+  transform: translateX(0.25rem);
 }
 
 .pd-pager__title {
@@ -1371,21 +1405,22 @@
 /* ═══ Chapter rail ═══════════════════════════════════════════════════════ */
 
 /* Wherever the rail shows (1280px up - see WIDE in ProjectDetail.tsx), the
-   page's side margins widen to clear it. The arc reaches ~120px in from the
-   screen edge; with the standard 48px gutter the text column ran underneath
-   it on every screen up to ~1650px wide. Every section on this page pads and
-   caps itself with --gutter, so overriding it here moves them all together,
-   and symmetrically, so the layout stays centred. */
+   page's side margins widen a little to clear it: the ruler stands ~3.5rem in
+   from the screen edge, against the standard 3rem gutter. Every section on
+   this page pads and caps itself with --gutter, so overriding it here moves
+   them all together, and symmetrically, so the layout stays centred. */
 @media (min-width: 1280px) {
   .pd {
-    --gutter: 7.75rem;
+    --gutter: 4.5rem;
   }
 }
 
 .pd-rail {
   position: fixed;
   top: 50%;
-  right: clamp(1rem, 2.2vw, 2.25rem);
+  /* At the screen edge, but no further than ~200px past the content column:
+     on a very wide screen the edge is thousands of pixels from the text. */
+  right: max(clamp(1rem, 1.6vw, 1.75rem), calc(50vw - var(--container-wide) / 2 - 15rem));
   z-index: 40;
   transform: translateY(-50%);
   transition:
@@ -1398,106 +1433,78 @@
   visibility: hidden;
 }
 
-/* Half-circle rail: the box is sized in ProjectDetail.tsx from the arc's
-   radius, and every dot is placed on the arc there. The SVG draws the track
-   through them and a fill that runs along it to the chapter being read. */
-.pd-rail__arc {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.pd-rail__track,
-.pd-rail__fill {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.pd-rail__track {
-  stroke: var(--pd-hair-strong);
-  stroke-width: 1;
-  stroke-dasharray: 0.012 0.018;
-}
-
-.pd-rail__fill {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-dasharray: 1 1;
-  transition: stroke-dashoffset 0.7s var(--ease-expo);
-}
-
 .pd-rail ul {
+  display: flex;
+  flex-direction: column;
   list-style: none;
 }
 
-.pd-rail li {
-  position: absolute;
-}
-
-/* A square hit target centred on its dot; the label hangs off its left side. */
+/* Each row is the hit target; the tick hangs off its right edge, so ticks of
+   every length line up against the same edge. */
 .pd-rail__item {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 1.75rem;
+  height: 1.125rem;
   cursor: none;
 }
 
-/* Ringed in the page colour, so a dot stays distinct where the track passes
-   behind it or a line of text runs underneath. */
-.pd-rail__dot {
+.pd-rail__tick {
   display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 1px;
   background: var(--pd-hair-strong);
-  box-shadow: 0 0 0 3px var(--cream);
   transition:
-    background 0.4s,
-    box-shadow 0.4s,
-    transform 0.4s var(--ease-back);
+    width 0.45s var(--ease-expo),
+    background-color 0.3s;
 }
 
-.pd-rail__item.is-read .pd-rail__dot {
-  background: color-mix(in srgb, var(--accent) 55%, transparent);
+.pd-rail__item.is-read .pd-rail__tick {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
-/* A small frosted pill, so the label reads cleanly even where it lands on top
-   of a paragraph - the rail sits in the page's right margin, which at laptop
-   widths is narrower than the text column's reach. */
+.pd-rail__item:hover .pd-rail__tick {
+  width: 1.125rem;
+  background: var(--accent);
+}
+
+.pd-rail__item.is-active .pd-rail__tick {
+  width: 1.75rem;
+  background: var(--accent);
+}
+
+/* A small label pill, so it reads cleanly even where it lands on top of a
+   paragraph; only the chapter being read (or hovered) shows one. */
 .pd-rail__label {
   position: absolute;
   top: 50%;
-  right: calc(100% + 0.35rem);
-  padding: 0.38rem 0.7rem;
-  border-radius: 999px;
+  right: calc(100% + 0.4rem);
+  padding: 0.3rem 0.55rem;
+  border-radius: 62.4375rem;
   background: color-mix(in srgb, var(--cream) 95%, transparent);
   box-shadow:
-    0 6px 18px -10px rgba(13, 13, 13, 0.35),
+    0 0.25rem 0.75rem -0.5rem rgba(13, 13, 13, 0.3),
     inset 0 0 0 1px var(--pd-hair);
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   line-height: 1;
   text-transform: uppercase;
   color: var(--stone);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(8px, -50%);
+  transform: translate(0.375rem, -50%);
   transition:
-    opacity 0.4s var(--ease-expo),
-    transform 0.4s var(--ease-expo),
+    opacity 0.35s var(--ease-expo),
+    transform 0.35s var(--ease-expo),
     color 0.3s;
 }
 
-.pd-rail__item:hover .pd-rail__dot {
-  transform: scale(1.35);
-  background: var(--accent);
-}
 .pd-rail__item:hover .pd-rail__label,
 .pd-rail__item.is-active .pd-rail__label {
   opacity: 1;
@@ -1506,12 +1513,9 @@
 .pd-rail__item.is-active .pd-rail__label {
   color: var(--ink);
 }
-.pd-rail__item.is-active .pd-rail__dot {
-  background: var(--accent);
-  transform: scale(1.25);
-  box-shadow:
-    0 0 0 3px var(--cream),
-    0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
+/* While another chapter is hovered, its label takes over from the active one. */
+.pd-rail ul:has(.pd-rail__item:hover) .pd-rail__item.is-active:not(:hover) .pd-rail__label {
+  opacity: 0;
 }
 
 /* ═══ Not found ══════════════════════════════════════════════════════════ */
@@ -1541,7 +1545,7 @@
   padding: 0.95rem 2rem;
   background: var(--ink);
   color: var(--cream);
-  border-radius: 999px;
+  border-radius: 62.4375rem;
   transition: background 0.3s var(--ease-expo);
   cursor: none;
 }
@@ -1555,8 +1559,8 @@
 .pd a:focus-visible,
 .pd button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline-offset: 0.1875rem;
+  border-radius: 0.375rem;
 }
 
 /* ═══ Responsive ═════════════════════════════════════════════════════════ */
@@ -1577,7 +1581,7 @@
     justify-content: flex-start;
   }
   .pd-hero__tilt {
-    width: min(100%, 300px);
+    width: min(100%, 18.75rem);
   }
   .pd-hero__cue {
     display: none;
@@ -1635,13 +1639,13 @@
   }
   .pd-step:nth-of-type(odd) .pd-step__node {
     left: auto;
-    right: calc(-3rem - 8px);
+    right: calc(-3rem - 0.5rem);
   }
   .pd-step:nth-of-type(even) {
     margin-left: calc(50% + 3rem);
   }
   .pd-step:nth-of-type(even) .pd-step__node {
-    left: calc(-3rem - 8px);
+    left: calc(-3rem - 0.5rem);
   }
   .pd-step:nth-of-type(odd) .pd-step__num {
     right: auto;
@@ -1658,7 +1662,7 @@
    still opens the lightbox exactly as before. */
 @media (max-width: 600px) {
   .pd-gallery__line {
-    --shot-phone-h: min(440px, 58vh);
+    --shot-phone-h: min(27.5rem, 58vh);
     justify-content: flex-start;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
@@ -1676,7 +1680,7 @@
   /* the hero mark was 300px - with the name under it, the title fell below
      the fold; this keeps name, category and summary on the first screen */
   .pd-hero__tilt {
-    width: min(58vw, 220px);
+    width: min(58vw, 13.75rem);
   }
   /* tracked caps labels: 0.6-0.68rem is ~10px on a phone - lift the floor */
   .pd-eyebrow,

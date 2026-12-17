@@ -84,7 +84,7 @@ html.intro-open body {
 }
 
 .intro__bar {
-  width: min(330px, 60vw);
+  width: min(20.625rem, 60vw);
   height: 2px;
   margin: 2.6rem auto 0;
   background: rgba(245, 240, 232, 0.14);
