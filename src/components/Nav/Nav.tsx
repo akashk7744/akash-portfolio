@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, memo, type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { FileText, Mail } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { useActiveSection } from '@/hooks/useActiveSection';
@@ -16,15 +16,26 @@ const SECTION_IDS = ['hero', 'about', 'work', 'experience', 'process', 'contact'
 
 /* Header socials are derived from the existing social/contact data rather than a new
    list, so there's one place to edit a handle. Anything without a glyph is skipped.
-   LinkedIn is set as a monogram in the UI font - lucide carries no brand marks. */
+   LinkedIn is set as a monogram in the UI font - lucide carries no brand marks.
+   The résumé leads the row: the same PDF the About section links to. */
 const SOCIAL_GLYPHS: Record<string, ReactNode> = {
   LinkedIn: <span className="nav__social-monogram">in</span>,
   Email: <Mail size={15} strokeWidth={2} />,
+  Resume: <FileText size={15} strokeWidth={2} />,
 };
 
-const HEADER_SOCIALS = [...SOCIAL_LINKS, ...CONTACT_LINKS.filter((l) => l.label === 'Email')]
+const RESUME_LINK = { label: 'Resume', href: '/akash-khangare-resume.pdf' };
+
+const HEADER_SOCIALS = [
+  RESUME_LINK,
+  ...SOCIAL_LINKS,
+  ...CONTACT_LINKS.filter((l) => l.label === 'Email'),
+]
   .map(({ label, href }) => ({ label, href, glyph: SOCIAL_GLYPHS[label] }))
   .filter((link) => link.glyph);
+
+/* External profiles and the PDF open in a new tab; mailto stays put. */
+const opensNewTab = (href: string) => href.startsWith('http') || href.endsWith('.pdf');
 
 /* Real hrefs so middle-click, open-in-new-tab and the status-bar preview work.
    A plain left click is still handled in-app, without a page load. */
@@ -168,8 +179,8 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
                 key={label}
                 className="nav__social"
                 href={href}
-                target={href.startsWith('http') ? '_blank' : undefined}
-                rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                target={opensNewTab(href) ? '_blank' : undefined}
+                rel={opensNewTab(href) ? 'noreferrer' : undefined}
                 aria-label={label}
                 data-cursor
               >
@@ -223,8 +234,8 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
               key={label}
               className="nav__social nav__social--mobile"
               href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noreferrer' : undefined}
+              target={opensNewTab(href) ? '_blank' : undefined}
+              rel={opensNewTab(href) ? 'noreferrer' : undefined}
               aria-label={label}
               onClick={() => setMenuOpen(false)}
               data-cursor
