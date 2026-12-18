@@ -4,20 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Theme, resolved before the first paint. A stored choice wins; failing
-         that the OS preference decides. Stamping the attribute here rather than
-         from React is what keeps a dark-mode visitor from taking a cream flash
-         to the face. Inline and dependency-free, so it costs no round trip. -->
+    <!-- Theme, resolved before the first paint. A stored choice (made with the
+         toggle) wins; otherwise every visitor starts in light, whatever their
+         OS is set to. Stamping the attribute here rather than from React is
+         what keeps a returning dark-mode visitor from taking a cream flash to
+         the face. Inline and dependency-free, so it costs no round trip. -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('akx-theme');
-          var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          var theme = saved === 'dark' ? 'dark' : 'light';
           document.documentElement.dataset.theme = theme;
           document.documentElement.style.colorScheme = theme;
           var meta = document.querySelector('meta[name="theme-color"]');

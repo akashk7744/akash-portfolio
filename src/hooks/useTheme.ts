@@ -77,27 +77,8 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/* Follow the OS while - and only while - the visitor has never picked a side.
-   Once they have, their choice outranks the system for good. */
-if (typeof window !== 'undefined' && window.matchMedia) {
-  const query = window.matchMedia('(prefers-color-scheme: dark)');
-  query.addEventListener?.('change', (e) => {
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {
-      /* treated as "no stored choice" */
-    }
-    if (stored === 'light' || stored === 'dark') return;
-
-    const next: Theme = e.matches ? 'dark' : 'light';
-    if (next === current) return;
-    current = next;
-    beginShift();
-    paint(next);
-    listeners.forEach((notify) => notify());
-  });
-}
+/* The OS colour scheme is deliberately not followed: every visitor starts in
+   light (see index.html) and only the toggle changes it. */
 
 export function useTheme(): Theme {
   return useSyncExternalStore(
