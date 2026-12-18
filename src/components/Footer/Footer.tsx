@@ -98,15 +98,16 @@ const Footer = memo(function Footer() {
             <span className="footer__logo-status" aria-hidden="true" />
           </span>
           <div className="footer__intro">
-            <p className="footer__name">Akash Khangare</p>
-            <p className="footer__tagline">Designing with intention. Shipping with care.</p>
-            <p className="footer__available">
-              <span className="footer__dot" aria-hidden="true" />
-              Available for freelance projects
+            <p className="footer__tagline">
+              Designing with intention.
+              <br />
+              Shipping with care.
             </p>
           </div>
         </div>
 
+        {/* The contact channels sit between the identity and the top button,
+            on the same line. */}
         <div className="footer__links">
           {CONTACT_LINKS.map(({ label, value, href }) => {
             const external = href.startsWith('http');
@@ -131,10 +132,7 @@ const Footer = memo(function Footer() {
             );
           })}
         </div>
-      </div>
 
-      <div className="footer__bar">
-        <p className="footer__copy">&copy; {year} Akash Khangare. All rights reserved.</p>
         <button
           className="footer__top"
           onClick={scrollToTop}
@@ -151,6 +149,24 @@ const Footer = memo(function Footer() {
             />
           </svg>
         </button>
+      </div>
+
+      {/* The foot of the page: the name as a wordmark, set like the contact
+          headline and cut off by the footer's bottom edge, with the copyright
+          and availability in the corners beside it. The wordmark is
+          decorative and hidden from screen readers; the name is already in
+          the page header. */}
+      <div className="footer__base">
+        <div className="footer__base-row">
+          <p className="footer__copy">&copy; {year}. All rights reserved.</p>
+          <p className="footer__wordmark" aria-hidden="true">
+            A<span className="footer__wordmark-accent">k</span>ash
+          </p>
+          <p className="footer__available">
+            <span className="footer__dot" aria-hidden="true" />
+            Available for freelance projects
+          </p>
+        </div>
       </div>
     </footer>
   );

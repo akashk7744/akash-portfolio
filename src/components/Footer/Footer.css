@@ -1,9 +1,10 @@
 .footer {
   position: relative;
   background: var(--ink);
-  padding: clamp(4rem, 6vw, 5rem) var(--gutter) 1.75rem;
-  /* The pen-tool motif and the bar's full-bleed rule may reach past the
-     footer; clip rather than let them extend the page below it. */
+  /* No bottom padding: the wordmark at the foot runs off the bottom edge. */
+  padding: clamp(2rem, 3vw, 2.5rem) var(--gutter) 0;
+  /* The pen-tool motif may reach past the footer, and the wordmark is cut by
+     its bottom edge; clip rather than let either extend the page. */
   overflow: clip;
 }
 
@@ -156,30 +157,51 @@
    own rather than the motif being pushed to a negative index, which would drop
    it behind the footer's own background. */
 .footer__inner,
-.footer__bar {
+.footer__base {
   position: relative;
   z-index: 1;
   /* The ink ground runs edge to edge, so per the layout note in index.css the
-     cap belongs on these wrappers rather than on .footer. */
-  max-width: var(--container);
+     cap belongs on these wrappers rather than on .footer. The wide column, so
+     the footer's content reaches further toward the page edges. */
+  max-width: var(--container-wide);
   margin-inline: auto;
   width: 100%;
 }
 
+/* One straight line: portrait and tagline on the left, the contact channels in
+   the middle, the back-to-top button on the right. Equal outer tracks keep the
+   channels on the page's centre line; the portrait is sized to the button so
+   the two ends match. */
 .footer__inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 3rem;
-  flex-wrap: wrap;
-  padding-bottom: 4rem;
+  gap: 2rem;
+  padding-bottom: 0;
+}
+
+.footer__top {
+  justify-self: end;
+}
+
+/* Not room for all three on one line: identity and button keep the top line,
+   the channels take a centred line of their own beneath. */
+@media (max-width: 1100px) {
+  .footer__inner {
+    grid-template-columns: 1fr auto;
+    row-gap: 2.5rem;
+  }
+  .footer__links {
+    grid-column: 1 / -1;
+    order: 1;
+  }
 }
 
 /* ---- identity: portrait, name, line, availability ---------------------- */
 
 .footer__identity {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: clamp(0.85rem, 1.5vw, 1.2rem);
   min-width: 0;
 }
@@ -192,7 +214,7 @@
 }
 
 .footer__logo-avatar {
-  width: clamp(3.25rem, 4.4vw, 4rem);
+  width: 3rem;
   aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
@@ -244,38 +266,56 @@
   padding-top: 0.1rem;
 }
 
-.footer__name {
-  font-family: var(--font-ui);
-  font-size: clamp(1rem, 1.45vw, 1.3rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--cream);
-}
-
 .footer__tagline {
-  margin-top: 0.35rem;
   font-size: clamp(0.82rem, 0.95vw, 0.9rem);
   font-style: italic;
   color: rgba(245, 240, 232, 0.78);
 }
 
 .footer__available {
+  /* The availability green: the design system's sage, taken a step deeper and
+     more saturated so it reads as a live signal against the ink. */
+  --live: color-mix(in oklab, var(--sage) 70%, #1f7a34);
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  margin-top: 1rem;
+  position: relative;
   padding: 0.42rem 0.9rem 0.42rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--sage) 50%, transparent);
+  border: 1px solid var(--live);
   border-radius: 62.4375rem;
-  background: color-mix(in srgb, var(--sage) 7%, transparent);
+  background: color-mix(in srgb, var(--live) 24%, transparent);
   font-family: var(--font-ui);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(245, 240, 232, 0.88);
+  color: var(--cream);
+}
+
+/* A green halo around the pill that breathes in time with the dot. The glow is
+   drawn once on the pseudo-element and only its opacity moves, so it stays on
+   the compositor. */
+.footer__available::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--live) 60%, transparent),
+    0 0 1.4rem color-mix(in srgb, var(--live) 70%, transparent);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: footerPillGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes footerPillGlow {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* The status dot and its breathing ring: a disc behind the dot that scales and
@@ -298,69 +338,78 @@
   border-radius: 50%;
 }
 
+/* The ring pings out from the dot and fades; the dot itself blinks on the same
+   1.6s beat as the pill's halo. */
 .footer__dot::before {
-  background: rgb(122, 158, 126);
-  transform: scale(1.75);
-  opacity: 0.25;
-  animation: pulse 2s ease-in-out infinite;
+  background: var(--live);
+  opacity: 0;
+  animation: footerDotPing 1.6s ease-out infinite;
 }
 
 .footer__dot::after {
-  background: var(--sage);
+  background: var(--live);
+  box-shadow: 0 0 0.6rem var(--live);
+  animation: footerDotBlink 1.6s ease-in-out infinite;
 }
 
-@keyframes pulse {
+@keyframes footerDotPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+@keyframes footerDotBlink {
   0%,
   100% {
-    transform: scale(1.75);
-    opacity: 0.25;
+    opacity: 1;
   }
   50% {
-    transform: scale(3);
-    opacity: 0.1;
+    opacity: 0.6;
   }
 }
 
+/* Still: the halo and dot rest fully lit, with no ring. */
 @media (prefers-reduced-motion: reduce) {
   .footer__logo-status::after,
-  .footer__dot::before {
+  .footer__dot::before,
+  .footer__dot::after,
+  .footer__available::before {
     animation: none;
+  }
+  .footer__available::before {
+    opacity: 0.8;
   }
 }
 
 /* ---- contact rows ------------------------------------------------------ */
 
-/* Every row takes the block's width, so the rules come out the same length
-   and the glyphs, labels and arrows each fall into one vertical line. */
+/* A row of channels, centred. The hover no longer nudges a link sideways - in
+   a row that would shove the neighbours - so the glyph fill and the arrow
+   carry it. */
 .footer__links {
   display: flex;
-  flex-direction: column;
-  flex: 0 0 auto;
-  width: clamp(17.5rem, 30vw, 23.75rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem clamp(2rem, 3.5vw, 3.5rem);
 }
 
 .footer__link {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid rgba(245, 240, 232, 0.1);
+  gap: 0.9rem;
   color: var(--cream);
-  transition: padding-left 0.3s var(--ease-expo);
   cursor: none;
-}
-
-.footer__link:first-child {
-  padding-top: 0;
-}
-
-.footer__link:hover {
-  padding-left: 0.5rem;
 }
 
 .footer__link-label {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.84rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -422,27 +471,150 @@
   transform: translate(2px, -2px);
 }
 
-/* ---- bottom bar: copyright, back to top ------------------------------- */
+/* ---- wordmark: the name, large, cut off by the footer's edge ------------ */
 
-/* The rule over the bar runs the full width of the footer, like the ink
-   ground; the copy under it stays on the content column. */
-.footer__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding-top: 1.75rem;
+/* Set like the contact section's headline - Anton, uppercase, cream - sized
+   off the viewport, and cropped: the box is cut short and clips, and as the
+   last thing in the footer its cut is the footer's bottom edge.
+
+   At line-height 1 Anton's caps run from 0.065em to 0.924em of the line box
+   (cap height 0.859em), so a 0.72em box shows the top ~76% of them. Raise the
+   height to show more of the letters, lower it to show less. */
+.footer__wordmark {
+  grid-area: mark;
+  justify-self: center;
+  height: 0.72em;
+  overflow: hidden;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(5rem, 18vw, 22rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  user-select: none;
+  position: relative;
+  color: var(--cream);
+  /* Fades up out of the ground: a mask over the whole word, from barely there
+     at the top to 85% at the cut. Masking the element rather than filling the
+     glyphs lets each letter keep a plain colour - the accent K included - and
+     still fade in step. */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0.18) 30%,
+    rgba(0, 0, 0, 0.58) 70%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0.18) 30%,
+    rgba(0, 0, 0, 0.58) 70%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
 }
 
-.footer__bar::before {
-  content: '';
+/* Fine grain over the letters: fractal noise in the ink's own colour, drawn
+   once as an SVG tile and clipped to a copy of the word set exactly over the
+   real one (same font, size, tracking and centring), so it lands on the
+   glyphs only. Inside the mask, so it fades with the word. Keep the content
+   in step with the markup. */
+.footer__wordmark::after {
+  content: 'Akash';
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 100vw;
-  height: 1px;
-  translate: -50% 0;
-  background: rgba(245, 240, 232, 0.1);
+  inset: 0;
+  color: transparent;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.06 0 0 0 0 0.06 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat;
+  background-size: 160px 160px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+}
+
+/* The K picks up the accent, as BRILLIANT does in the contact headline. */
+.footer__wordmark-accent {
+  color: var(--rust);
+}
+
+/* ---- foot: copyright, wordmark, availability --------------------------- */
+
+/* The foot is a size container on the content column, so its layout and the
+   wordmark's size answer to the room the column actually has. */
+.footer__base {
+  container: footer-base / inline-size;
+  margin-top: clamp(1.25rem, 2vw, 2rem);
+}
+
+/* Default (a column too narrow to fit all three across): copyright and pill
+   share a line, the wordmark takes the full width beneath and runs off the
+   footer's bottom edge. */
+.footer__base-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'copy pill'
+    'mark mark';
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+}
+
+.footer__copy {
+  grid-area: copy;
+  white-space: nowrap;
+}
+
+.footer__available {
+  grid-area: pill;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+/* Phones (a column under 37rem, about a 640px screen): pill, then the
+   copyright, all centred, then the wordmark at full width - cut off by the
+   footer's bottom edge, as on the desktop. It is sized off the column -
+   "AKASH" is 2.48em wide with this tracking, so 39cqi fills it with a hair
+   to spare. */
+@container footer-base (max-width: 37rem) {
+  .footer__base-row {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'pill'
+      'copy'
+      'mark';
+    justify-items: center;
+    row-gap: 1.25rem;
+  }
+  .footer__available {
+    justify-self: center;
+  }
+  .footer__wordmark {
+    font-size: 39cqi;
+    margin-top: 0.75rem;
+  }
+  .footer__copy {
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* Wide enough: copyright in the bottom-left corner, pill in the bottom-right,
+   the wordmark between them. The corners are given 23.5rem each (the pill's
+   width, with room to spare) plus a 2rem gap, and the wordmark - 2.42em wide -
+   is held to whatever is left, never larger than its usual size. */
+@container footer-base (min-width: 80rem) {
+  .footer__base-row {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'copy mark pill';
+    align-items: end;
+    column-gap: 2rem;
+  }
+  .footer__wordmark {
+    font-size: min(clamp(5rem, 18vw, 22rem), calc((100cqi - 51rem) / 2.42));
+  }
+  .footer__copy,
+  .footer__available {
+    margin-bottom: clamp(1.25rem, 2vw, 1.75rem);
+  }
 }
 
 .footer__copy {
@@ -482,24 +654,11 @@
   outline-offset: 0.25rem;
 }
 
-@media (max-width: 900px) {
-  .footer__inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2.5rem;
-    padding-bottom: 3rem;
-  }
-  .footer__links {
-    width: 100%;
-  }
-}
-
 @media (max-width: 768px) {
   .footer {
-    padding: 3.5rem var(--gutter) 1.5rem;
+    padding: 2rem var(--gutter) 0;
   }
   .footer__available {
-    margin-top: 1.1rem;
     font-size: 0.62rem;
     letter-spacing: 0.1em;
   }
@@ -508,12 +667,59 @@
   }
 }
 
-@media (max-width: 420px) {
-  .footer__identity {
-    flex-direction: column;
-    gap: 1rem;
+/* ---- phones ------------------------------------------------------------- */
+
+/* The phone footer: identity and the top button on the first line; the three
+   channels as equal columns split by hairlines, glyph over label and arrow;
+   then the foot (see the footer-base container query above). The breakpoint
+   matches that query's 37rem column plus the 1.5rem gutters. */
+@media (max-width: 640px) {
+  .footer__inner {
+    gap: 2.25rem 1rem;
   }
-  .footer__intro {
-    padding-top: 0;
+  .footer__base {
+    margin-top: 2.25rem;
+  }
+  .footer__tagline {
+    font-size: clamp(0.82rem, 3.7vw, 0.95rem);
+    line-height: 1.45;
+  }
+  .footer__links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .footer__link {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0.85rem 0.4rem;
+    padding-block: 0.25rem;
+  }
+  .footer__link + .footer__link {
+    border-left: 1px solid rgba(245, 240, 232, 0.18);
+  }
+  .footer__link-glyph {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .footer__link-label {
+    font-size: clamp(0.62rem, 2.9vw, 0.72rem);
+    letter-spacing: 0.14em;
+  }
+  .footer__link-arrow {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-left: 0;
+  }
+  .footer__available {
+    gap: 0.8rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.95rem;
+    font-size: clamp(0.6rem, 2.75vw, 0.7rem);
+    letter-spacing: 0.12em;
+  }
+  .footer__copy {
+    font-size: 0.85rem;
   }
 }
