@@ -158,7 +158,10 @@ const Footer = memo(function Footer() {
           the page header. */}
       <div className="footer__base">
         <div className="footer__base-row">
-          <p className="footer__copy">&copy; {year}. All rights reserved.</p>
+          <p className="footer__copy">
+            &copy; {year} Akash Khangare.{' '}
+            <span className="footer__copy-rights">All rights reserved.</span>
+          </p>
           <p className="footer__wordmark" aria-hidden="true">
             A<span className="footer__wordmark-accent">k</span>ash
           </p>

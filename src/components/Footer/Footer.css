@@ -595,6 +595,11 @@
     text-align: center;
     white-space: normal;
   }
+  /* Two deliberate lines - the name, then the rights - rather than wherever
+     the width happens to break it. */
+  .footer__copy-rights {
+    display: block;
+  }
 }
 
 /* Wide enough: copyright in the bottom-left corner, pill in the bottom-right,
@@ -611,8 +616,12 @@
   .footer__wordmark {
     font-size: min(clamp(5rem, 18vw, 22rem), calc((100cqi - 51rem) / 2.42));
   }
+  /* Sharing a baseline rather than a bottom edge puts the copyright on the
+     pill's centre line: the pill's padding is even above and below its text,
+     so their text lines - and so their middles - match. */
   .footer__copy,
   .footer__available {
+    align-self: last baseline;
     margin-bottom: clamp(1.25rem, 2vw, 1.75rem);
   }
 }
@@ -670,9 +679,9 @@
 /* ---- phones ------------------------------------------------------------- */
 
 /* The phone footer: identity and the top button on the first line; the three
-   channels as equal columns split by hairlines, glyph over label and arrow;
-   then the foot (see the footer-base container query above). The breakpoint
-   matches that query's 37rem column plus the 1.5rem gutters. */
+   channels as equal columns split by hairlines, glyph centred over label (no
+   arrow); then the foot (see the footer-base container query above). The
+   breakpoint matches that query's 37rem column plus the 1.5rem gutters. */
 @media (max-width: 640px) {
   .footer__inner {
     gap: 2.25rem 1rem;
@@ -691,27 +700,19 @@
   }
   .footer__link {
     display: grid;
-    grid-template-columns: auto auto;
-    justify-content: center;
-    align-items: center;
-    gap: 0.85rem 0.4rem;
+    justify-items: center;
+    gap: 0.85rem;
     padding-block: 0.25rem;
   }
   .footer__link + .footer__link {
     border-left: 1px solid rgba(245, 240, 232, 0.18);
-  }
-  .footer__link-glyph {
-    grid-column: 1 / -1;
-    justify-self: center;
   }
   .footer__link-label {
     font-size: clamp(0.62rem, 2.9vw, 0.72rem);
     letter-spacing: 0.14em;
   }
   .footer__link-arrow {
-    width: 0.9rem;
-    height: 0.9rem;
-    margin-left: 0;
+    display: none;
   }
   .footer__available {
     gap: 0.8rem;
