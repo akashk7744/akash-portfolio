@@ -164,3 +164,21 @@
     padding: 3rem var(--gutter) 5rem;
   }
 }
+
+/* Phone held sideways: two columns rather than one card wider than the screen
+   is tall - see the same rule in Work.css. The odd last card is centred under
+   the pair, as on a desktop. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .projects-grid > :nth-child(even) {
+    margin-top: clamp(2rem, 4.5vw, 4rem);
+  }
+  .projects-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - clamp(1.5rem, 3vw, 3rem) / 2);
+  }
+}
+

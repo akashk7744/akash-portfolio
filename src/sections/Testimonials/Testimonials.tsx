@@ -96,6 +96,26 @@ export default function Testimonials() {
     setActive(i);
   }, []);
 
+  /* On touch the quote swipes, like any carousel on a phone: a deliberate,
+     mostly horizontal flick moves one quote either way, a vertical drag stays
+     the page's scroll. Touch only - mouse and keyboard keep the dots. Setting
+     `active` restarts the autoplay timer, the same as a dot does. */
+  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const onSwipeStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onSwipeEnd = (e: React.PointerEvent) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const n = TESTIMONIALS.length;
+    setActive((prev) => (prev + (dx < 0 ? 1 : -1) + n) % n);
+  };
+
   // Auto-advance once in view; resets when `active` changes (e.g. on manual dot click)
   // and holds while the reader is hovering or tabbing through the block.
   useEffect(() => {
@@ -128,7 +148,12 @@ export default function Testimonials() {
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <div className="testimonials__quote-wrap">
+        <div
+          className="testimonials__quote-wrap"
+          onPointerDown={onSwipeStart}
+          onPointerUp={onSwipeEnd}
+          onPointerCancel={() => (swipeRef.current = null)}
+        >
           {TESTIMONIALS.map((t, i) => (
             <Quote key={i} testimonial={t} active={i === active} />
           ))}

@@ -417,6 +417,12 @@
   transition: color 0.3s;
 }
 
+/* "Number copied" replaces the label in place, as it always has; the resting
+   text only steps aside. The phone layout overlays it instead (below). */
+.footer__link-text.is-hidden {
+  display: none;
+}
+
 .footer__link:hover .footer__link-label {
   color: var(--cream);
 }
@@ -710,6 +716,29 @@
   .footer__link-label {
     font-size: clamp(0.62rem, 2.9vw, 0.72rem);
     letter-spacing: 0.14em;
+    /* Resting label and confirmation share one cell, both centred. */
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  /* "Number copied" is wider than a third of a phone screen, so it used to
+     wrap onto two left-aligned lines, grow the column and knock the glyph and
+     the hairlines out of line with the other two channels. Now the resting
+     label keeps its slot (hidden, not removed) and the confirmation is laid
+     over it, two lines centred under the glyph. Zero height, so the second
+     line runs into the empty margin above the foot instead of pushing the row
+     down: nothing beside or below it moves. */
+  .footer__link-text,
+  .footer__link-copied {
+    grid-area: 1 / 1;
+  }
+  .footer__link-text.is-hidden {
+    display: inline;
+    visibility: hidden;
+  }
+  .footer__link-copied {
+    height: 0;
+    overflow: visible;
   }
   .footer__link-arrow {
     display: none;

@@ -51,7 +51,18 @@
      background still runs edge to edge. */
   --container: 75rem;
   --container-wide: 87.5rem;
-  --gutter: 3rem;
+  /* Safe areas. index.html opts into viewport-fit=cover, so backgrounds run
+     under the notch, the rounded corners and the home indicator the way an
+     installed app's do; these give content its distance back. Every inset is
+     0 on a desktop, a laptop or any screen without a cutout, which leaves
+     every value built on them exactly what it was there. A phone held
+     sideways reports the notch on both sides, so the gutter grows to clear
+     it. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --gutter: max(3rem, var(--safe-left), var(--safe-right));
   /* Fluid rather than one 5rem/8rem step at 768px, which put a 48px cliff
      between a large phone and a small tablet and left every tablet - where the
      step never fired - carrying full desktop spacing.
@@ -65,7 +76,7 @@
 
 @media (max-width: 768px) {
   :root {
-    --gutter: 1.5rem;
+    --gutter: max(1.5rem, var(--safe-left), var(--safe-right));
   }
 }
 
@@ -285,6 +296,36 @@ html.theme-shifting {
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  /* Touch only, inert under a mouse. No grey flash painted over whatever is
+     tapped (the :active rule below is the feedback instead), and no font
+     inflation when an iPhone turns to landscape. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Taps fire at once: nothing here double-tap-zooms, so the browser has no
+   reason to wait and see whether a second tap is coming. Pinch zoom is
+   untouched. */
+:where(a[href], button, label, summary, select, [role='button'], [role='tab'], [role='switch']) {
+  touch-action: manipulation;
+}
+
+/* Native controls answer the moment a finger lands, not when it lifts. Hover
+   styles are gated to mouse and trackpad at build time (vite.config.ts), so on
+   touch this is the press state: a brief dim, the way a system button
+   responds. :where() keeps it at zero specificity, so a control that styles
+   its own opacity keeps it. A control's label isn't text to copy, so a long
+   press neither selects it nor raises the callout. */
+@media (hover: none) {
+  :where(a[href], button:not(:disabled), [role='button'], [role='tab'], [role='switch']):active {
+    opacity: 0.7;
+  }
+  :where(button, [role='button'], [role='tab'], [role='switch']) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 /* See the 1921px block in :root above - this half lives here so it comes

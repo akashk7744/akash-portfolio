@@ -403,3 +403,53 @@
     padding: 2rem 1.5rem;
   }
 }
+
+/* 901-1079px (small laptops, an iPad on its side): the two columns stay, as
+   on any wider screen, but the form no longer overflows them. Name and email
+   side by side gave the form a ~600px minimum width, and a bare 1fr track
+   can't go below its content's minimum - so the form ran up to 160px past
+   the right edge, labels and button cut off. Tracks that may shrink, plus the
+   two fields stacked (each would be ~150px wide side by side here), keep the
+   form inside its column at the 1 : 1.3 split the layout asks for. From
+   1080px the form fits as designed and this block no longer applies. */
+@media (min-width: 901px) and (max-width: 1079px) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .contact__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: let the one stacked column be narrower than the form's natural
+   minimum. A bare 1fr can't shrink below the widest field's intrinsic size
+   (~299px here), so on a 320px screen the column, the heading and the form all
+   ran 5px past the right edge. The fields stretch to the column either way. */
+@media (max-width: 599px) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone held sideways. Between 901 and ~950px wide (a Pro Max on its side)
+   the two-column layout took over, and the heading's minimum width pushed the
+   form ~33px past the right edge, its labels and button cut off. Stacked as
+   below 900px instead - but name and email share a row where there is room
+   (below), since a sideways phone has width to spare and is short on height. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  .contact__left .contact__title {
+    margin-bottom: 3rem;
+  }
+}
+/* ...from 700px across: on an SE-size phone (568px) two fields side by side
+   left the email label too narrow to fit. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) and (max-width: 950px) {
+  .contact__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+

@@ -2,7 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets backgrounds run under the notch and the home
+         indicator, as an installed app's do; content is padded back out with
+         env(safe-area-inset-*) - see --gutter and --safe-* in src/index.css.
+         Without it every env() inset resolves to 0. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Declared before the theme script below, which re-values it: placed any
+         later, the script's lookup found nothing and a returning dark-mode
+         visitor got a cream browser bar over a dark page. -->
+    <meta name="theme-color" content="#f5f0e8" />
 
     <!-- Theme, resolved before the first paint. A stored choice (made with the
          toggle) wins; otherwise every visitor starts in light, whatever their
@@ -43,7 +52,6 @@
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#f5f0e8" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />

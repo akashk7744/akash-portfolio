@@ -124,8 +124,13 @@ const Footer = memo(function Footer() {
                 <span className="footer__link-glyph" aria-hidden="true">
                   {CONTACT_GLYPHS[label]}
                 </span>
+                {/* The resting label keeps its place while the confirmation is
+                    up (hidden, not removed), so in the phone layout the
+                    confirmation can sit over it without moving the row - see
+                    .footer__link-copied. */}
                 <span className="footer__link-label" {...(phone ? { 'aria-live': 'polite' as const } : {})}>
-                  {phone && copied ? 'Number copied' : label}
+                  <span className={`footer__link-text${phone && copied ? ' is-hidden' : ''}`}>{label}</span>
+                  {phone && copied && <span className="footer__link-copied">Number copied</span>}
                 </span>
                 <ArrowUpRight className="footer__link-arrow" size={18} strokeWidth={1.6} aria-hidden="true" />
               </a>

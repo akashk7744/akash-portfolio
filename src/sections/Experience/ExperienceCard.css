@@ -156,6 +156,15 @@
   transition: color 0.25s var(--ease-expo);
 }
 
+/* At phone sizes the heading's type is smaller and 0.4rem left the box 40px
+   tall; a little more brings it to the 44px a thumb needs. Still inline
+   padding, so nothing moves. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .exp-card__company-link {
+    padding-block: 0.65rem;
+  }
+}
+
 .exp-card__company-link:hover {
   color: var(--accent, var(--rust));
 }

@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'fs'
+import type { AtRule as AtRuleNode, Plugin as PostcssPlugin, Rule } from 'postcss'
 import { dirname, join, resolve } from 'path'
 
 /* @dimforge/rapier3d-compat (the physics engine behind the hero's lanyard)
@@ -163,7 +164,74 @@ function preloadRouteChunks(routes: Record<string, string>): Plugin {
   }
 }
 
+/* Hover effects only where a pointer can hover.
+
+   A touch screen has no hover, so browsers fake one: the first tap on an
+   element applies :hover and leaves it applied until the next tap elsewhere -
+   a button that lifts or fills on hover stays lifted after being tapped, which
+   reads as a stuck selected state. Every rule selecting :hover is moved behind
+   @media (hover: hover) and (pointer: fine), at build time, so the stylesheets
+   can keep their hover rules beside the rest of each component.
+
+   On a mouse or trackpad the query matches and the cascade is exactly what was
+   written: a mixed list such as `.a:hover, .a:focus-visible` is split, and the
+   hover half is placed straight after the rule it came from, so source order
+   and specificity are unchanged. Only selectors where :hover is a positive
+   condition move - `:not(:hover)` means "at rest", which a touch screen always
+   is, so those rules stay put. Rules already inside a hover/pointer query are
+   left alone. Touch feedback comes from :active instead (src/index.css). */
+const HOVER_QUERY = '(hover: hover) and (pointer: fine)'
+function gateHover(): PostcssPlugin {
+  // `:not(...)` groups removed first, so a hover inside one doesn't count
+  const positiveHover = (sel: string) => {
+    let out = ''
+    for (let i = 0; i < sel.length; i++) {
+      if (sel.startsWith(':not(', i)) {
+        let depth = 0
+        for (let j = i + 4; j < sel.length; j++) {
+          if (sel[j] === '(') depth++
+          else if (sel[j] === ')' && --depth === 0) {
+            i = j
+            break
+          }
+        }
+        continue
+      }
+      out += sel[i]
+    }
+    return /:hover\b/.test(out)
+  }
+  const gated = (rule: Rule) => {
+    for (let p = rule.parent; p; p = p.parent as typeof p)
+      if (p.type === 'atrule' && /hover|pointer/.test((p as AtRuleNode).params)) return true
+    return false
+  }
+  return {
+    postcssPlugin: 'gate-hover',
+    OnceExit(root, { AtRule }) {
+      root.walkRules((rule) => {
+        if (!rule.selector.includes(':hover') || gated(rule)) return
+        const hover = rule.selectors.filter(positiveHover)
+        if (!hover.length) return
+        const rest = rule.selectors.filter((s) => !positiveHover(s))
+        const media = new AtRule({ name: 'media', params: HOVER_QUERY })
+        if (!rest.length) {
+          rule.replaceWith(media)
+          media.append(rule)
+        } else {
+          media.append(rule.clone({ selectors: hover }))
+          rule.selectors = rest
+          rule.after(media)
+        }
+      })
+    },
+  }
+}
+
 export default defineConfig({
+  css: {
+    postcss: { plugins: [gateHover()] },
+  },
   plugins: [
     react(),
     rapierWasmAsset(),

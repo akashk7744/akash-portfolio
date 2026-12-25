@@ -843,3 +843,45 @@
     padding-bottom: 3rem;
   }
 }
+
+/* Phone held sideways: the small viewport height rather than the dynamic one.
+   100dvh follows the address bar as it collapses, so the hero grew by the
+   bar's height mid-scroll and shoved every section below it down while the
+   reader was looking at them. 100svh is the screen with the bar showing, fixed
+   for the visit, so the first screen still opens full and nothing moves later.
+   Upright phones size the hero to its copy instead (the max-aspect-ratio rule
+   above) and never had the problem; desktop browsers have no collapsing
+   bar. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .hero {
+    min-height: 100svh;
+  }
+}
+
+/* Phone held sideways: "That Matter" shares one line, as it does upright.
+   Five stacked lines left the column tall and thin - MATTER dropped alone onto
+   a fifth line and pushed the buttons toward the fold of a 390px-tall
+   screen. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .hero__word:nth-child(4),
+  .hero__word:nth-child(5) {
+    display: inline-block;
+  }
+  .hero__word:nth-child(4) {
+    margin-right: 0.26em;
+  }
+}
+
+/* Under 360px "Certifications" - one unbreakable word in the third stat - ran
+   2px past the screen edge and lost its last letter. A tighter gap and a
+   little less tracking and size on the labels fit all three back inside the
+   gutter; the numbers are untouched. */
+@media (max-width: 359px) {
+  .hero__stats {
+    gap: 0.5rem;
+  }
+  .hero__stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+}

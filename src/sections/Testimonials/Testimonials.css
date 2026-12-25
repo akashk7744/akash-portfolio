@@ -270,3 +270,21 @@
     transition: opacity 0.3s linear;
   }
 }
+
+/* The quote swipes on touch (Testimonials.tsx): sideways moves are the
+   carousel's, vertical ones stay the page's scroll. */
+.testimonials__quote-wrap {
+  touch-action: pan-y;
+}
+
+/* Phones: the dots' targets grow sideways only as far as the gap, and 1.5rem
+   left the resting 8px dot a 32px-wide target. 2.25rem brings each to the full
+   44px without neighbours overlapping; the row is still only ~160px. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .testimonials__nav {
+    gap: 2.25rem;
+  }
+  .testimonials__dot {
+    --dot-gap: 2.25rem;
+  }
+}

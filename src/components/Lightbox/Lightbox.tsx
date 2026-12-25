@@ -26,6 +26,7 @@ export default function Lightbox({ images, index, alt, onClose, onNavigate }: Li
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
 
   const step = useCallback(
     (delta: number) => {
@@ -34,6 +35,24 @@ export default function Lightbox({ images, index, alt, onClose, onNavigate }: Li
     },
     [index, images.length, onNavigate],
   );
+
+  /* Swipe between screenshots, as a phone's photo viewer does. Touch only - a
+     mouse drag still selects and the arrows and keys are unchanged - and only
+     a deliberate, mostly horizontal flick counts, so a wobble on the way to a
+     tap or a vertical drag does nothing. While the page is pinch-zoomed the
+     finger is panning the zoom, not asking for the next image. */
+  const onSwipeStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const onSwipeEnd = (e: React.PointerEvent) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || e.pointerId !== start.id || (window.visualViewport?.scale ?? 1) > 1.01) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  };
 
   /* Remember the trigger so focus can return to the exact thumbnail on close. */
   useEffect(() => {
@@ -111,7 +130,14 @@ export default function Lightbox({ images, index, alt, onClose, onNavigate }: Li
           transition={{ duration: 0.3, ease: EASE }}
           onClick={onClose}
         >
-          <div className="lightbox__panel" ref={panelRef} onClick={(e) => e.stopPropagation()}>
+          <div
+            className="lightbox__panel"
+            ref={panelRef}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={onSwipeStart}
+            onPointerUp={onSwipeEnd}
+            onPointerCancel={() => (swipeRef.current = null)}
+          >
             <motion.img
               key={images[index]}
               className="lightbox__img"

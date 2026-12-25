@@ -182,6 +182,9 @@ export default function Contact() {
                     onChange={handleChange}
                     placeholder="Rahul Kumar"
                     required
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
                   />
                 </div>
                 <div className="contact__field">
@@ -194,6 +197,12 @@ export default function Contact() {
                     onChange={handleChange}
                     placeholder="rahul@company.com"
                     required
+                    autoComplete="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="next"
                   />
                 </div>
               </div>
@@ -224,6 +233,7 @@ export default function Contact() {
                   rows={5}
                   placeholder="Share your vision, timeline, and goals..."
                   required
+                  autoCapitalize="sentences"
                 />
               </div>
               {/* off-canvas rather than display:none - a bot reading the DOM

@@ -20,7 +20,9 @@
    the tallest thing in the row. Change any of those and the clearance follows,
    so the two cannot drift apart. */
 :root {
-  --nav-inset: clamp(0.75rem, 1.6vh, 1.25rem);
+  /* Plus the status bar's height where the page runs under it (an installed
+     web app, or a notched phone in some browsers): 0 everywhere else. */
+  --nav-inset: calc(clamp(0.75rem, 1.6vh, 1.25rem) + var(--safe-top));
   --nav-pad-y: 0.6rem;
   --nav-avatar: 2.25rem;
   --nav-h: calc(var(--nav-pad-y) * 2 + 2px + var(--nav-avatar));
@@ -610,7 +612,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: clamp(4.5rem, 12vh, 6rem) var(--gutter) clamp(1.5rem, 5vh, 3rem);
+  /* Top: never less than the pill's own clearance plus a breath, which the
+     12vh alone fell short of on a landscape phone (HOME sat 6px under the bar).
+     On any taller screen the clamp is the larger and wins, as before. Bottom:
+     clear of the home indicator. */
+  padding: max(clamp(4.5rem, 12vh, 6rem), calc(var(--nav-clearance) + 1rem)) var(--gutter)
+    calc(clamp(1.5rem, 5vh, 3rem) + var(--safe-bottom));
   transform: translateX(100%);
   /* visibility flips after the slide-out ends, so a closed menu is out of the
      tab order and the accessibility tree instead of sitting off-screen. */
@@ -728,3 +735,41 @@
     border-radius: 1.625rem;
   }
 }
+
+/* Phone held sideways: ~390px of height for six display-size links and the
+   socials, which stacked into one column that overran the screen - the links
+   shrank to their floor and the socials needed a scroll to reach. Laid out
+   for the width there actually is instead: the links in two columns of three,
+   still on the logo's gutter, and the socials as a column on the right edge,
+   under the thumb that holds a phone that way. Everything fits on one screen.
+   Keyed to the viewport's shape alone; no tablet or desktop is this short. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .nav__mobile {
+    display: grid;
+    grid-template-columns: repeat(2, max-content) 1fr;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    align-content: center;
+    column-gap: clamp(2.5rem, 8vw, 5rem);
+    row-gap: 0;
+    padding-top: calc(var(--nav-clearance) + 0.75rem);
+    padding-bottom: calc(0.75rem + var(--safe-bottom));
+  }
+  .nav__mobile-link {
+    font-size: clamp(1.75rem, 10vh, 2.5rem);
+  }
+  .nav__mobile-link:first-child {
+    margin-top: 0;
+  }
+  .nav__mobile-socials {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    flex-direction: column;
+    justify-self: end;
+    align-self: center;
+    gap: 0.85rem;
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+

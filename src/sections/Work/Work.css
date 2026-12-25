@@ -125,3 +125,18 @@
     margin-top: 0;
   }
 }
+
+/* A phone held sideways is ~850px wide but under 500px tall, so the
+   one-column stack above made every folder wider than the screen is tall - a
+   single card per screen, its foot below the fold. Two columns, as on a
+   desktop (zigzag included), put a whole card and the start of the next in
+   view; the cards size their copy to their own width, so nothing else needs
+   saying. Keyed to the viewport's shape: no tablet or desktop is this short. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+  .work__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .work__grid > :nth-child(even) {
+    margin-top: clamp(2rem, 4.5vw, 4rem);
+  }
+}
