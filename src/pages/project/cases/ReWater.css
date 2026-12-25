@@ -1,0 +1,319 @@
+/* Plataforma RE Water - the flow. Cool, airy, one continuous current. */
+
+.rw-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 0.9rem;
+}
+.rw-kicker__issue {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.rw-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ── The flow: story left, cascade right ───────────────────────────────── */
+
+.rw-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding-top: var(--pd-top);
+}
+
+.rw-hero__title {
+  margin: 0.4rem 0 1.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 6.4vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--pd-name);
+}
+.rw-hero .rw-kicker {
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.rw-hero__desc {
+  max-width: 46ch;
+  margin-bottom: 2rem;
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+  line-height: 1.8;
+  color: var(--charcoal);
+}
+
+/* Readouts: label over value, each on a ruled line like a meter's display. */
+.rw-readouts {
+  display: grid;
+  gap: 0;
+  max-width: 28rem;
+  margin-top: clamp(2.25rem, 6vh, 3.5rem);
+}
+.rw-readouts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.rw-readouts > div:first-child {
+  border-top: 1px solid var(--pd-hair);
+}
+.rw-readouts dt {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.rw-readouts dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* ── Gauge ─────────────────────────────────────────────────────────────── */
+
+.rw-gauge {
+  position: relative;
+  margin-top: clamp(5rem, 12vw, 9rem);
+  padding-left: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+/* A measuring cylinder: graduated tube, water rising with the reading. */
+.rw-gauge__tube {
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 0.7rem;
+  border-radius: 1rem;
+  border: 1px solid var(--pd-hair-strong);
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(2.5rem - 1px),
+    var(--pd-hair-strong) calc(2.5rem - 1px) 2.5rem
+  );
+}
+.rw-gauge__water {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent) 70%, #fff),
+    var(--accent)
+  );
+  transform: scaleY(var(--level, 1));
+  transform-origin: top;
+}
+
+.rw-passage + .rw-passage {
+  margin-top: clamp(4rem, 9vw, 6.5rem);
+}
+
+.rw-passage__text {
+  max-width: 54ch;
+  margin-top: 1.4rem;
+  font-size: clamp(1.03rem, 1.25vw, 1.18rem);
+  line-height: 1.85;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* ── Cascade ───────────────────────────────────────────────────────────── */
+
+.rw-cascade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.rw-stream {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  list-style: none;
+}
+/* The second stream starts lower, so the screens step down the page like
+   water down a weir. */
+.rw-stream--1 {
+  padding-top: clamp(6rem, 16vw, 14rem);
+}
+
+.rw-shot {
+  aspect-ratio: 1080 / 2341;
+  border-radius: 1.4rem;
+  box-shadow: 0 2rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+}
+
+/* ── Process ───────────────────────────────────────────────────────────── */
+
+.rw-process {
+  padding-top: var(--pd-section);
+}
+.rw-process__head {
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.rw-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  list-style: none;
+}
+
+/* A drop - circle with one pointed corner - that fills from the bottom. */
+.rw-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1.5rem;
+  border-radius: 50% 0 50% 50%;
+  rotate: -45deg;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  overflow: hidden;
+}
+.rw-drop::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: color-mix(in srgb, var(--accent) 22%, var(--cream));
+  rotate: 45deg;
+  transform-origin: bottom;
+  transition: transform 1.1s var(--ease-expo) var(--d, 0s);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rw-steps:not(.is-revealed) .rw-drop::before {
+    transform: scaleY(0);
+  }
+}
+.rw-drop__num {
+  position: relative;
+  rotate: 45deg;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+
+.rw-step__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+}
+.rw-step__desc {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.rw-outcome {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-section);
+  background: color-mix(in srgb, var(--accent) 10%, var(--cream));
+}
+
+.rw-outcome__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+  gap: clamp(2.5rem, 7vw, 7rem);
+  align-items: center;
+}
+
+.rw-outcome__text {
+  max-width: 34ch;
+  margin-top: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.rw-outcome__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+/* The RE Water logo file carries its own opaque white ground, so its plate
+   has to stay pure white in both themes - the softer dark-mode plate would
+   frame the image in a visible off-white band. */
+.pd--rewater {
+  --pd-plate: #fff;
+}
+
+.rw-outcome__mark .pd-mark {
+  aspect-ratio: 340 / 300;
+  border-radius: 1.5rem;
+  box-shadow: 0 2rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 70%, #000);
+}
+.rw-outcome__mark .pd-mark img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .rw-steps {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 3rem;
+  }
+}
+
+/* One column: the story first, then the cascade as a staggered pair, still
+   stepping down. */
+@media (max-width: 960px) {
+  .rw-flow {
+    grid-template-columns: 1fr;
+  }
+  .rw-cascade {
+    max-width: 36rem;
+  }
+  .rw-stream--1 {
+    padding-top: 5rem;
+  }
+  .rw-outcome__inner {
+    grid-template-columns: 1fr;
+  }
+  .rw-outcome__mark {
+    max-width: 12rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .rw-steps {
+    grid-template-columns: 1fr;
+  }
+  .rw-shot {
+    border-radius: 1rem;
+  }
+}

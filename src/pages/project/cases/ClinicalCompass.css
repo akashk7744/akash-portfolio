@@ -1,0 +1,516 @@
+/* Clinical Compass MD - the record. Precise grid, hairline rules, a navy
+   panel that matches the product's own screens. */
+
+/* The dark panels re-declare the palette to its dark values, the same way
+   the site's always-dark islands do - so the shared back pill, CTA and tags
+   render in their dark form inside them without a rule of their own, and the
+   panels look the same in either theme. The derived tokens are restated too:
+   they resolve where declared, so they would otherwise carry the page's. */
+/* Dark mode: the navy record panels would otherwise sit against the site's
+   warm near-black, a hue clash where light mode has a clean cream/navy
+   rhythm. The page ground turns a cool slate instead, so the panels read as
+   one lifted step of the same family. */
+:root[data-theme='dark'] .pd--clinical-compass-md {
+  --cream: #0c0f13;
+  --mist: #151a20;
+  background: var(--cream);
+}
+
+.cc-dark {
+  --cream: #0b1119;
+  --ink: #eef1f4;
+  --charcoal: #d4dbe2;
+  --mist: #121b26;
+  --stone: #8d9aa8;
+  --pd-hair: rgba(238, 241, 244, 0.12);
+  --pd-hair-strong: rgba(238, 241, 244, 0.24);
+  --pd-paper: rgba(238, 241, 244, 0.06);
+  --pd-muted: #a3afbb;
+  --pd-accent-text: color-mix(in srgb, var(--accent) 55%, #fff);
+  /* The app's own highlight blue (its "Simplified." / "Care" words), lifted
+     for the navy panel - the steel accent turns grey here. */
+  --pd-name: #5ea2fc;
+  background: color-mix(in srgb, var(--accent) 18%, #070b12);
+  color: var(--ink);
+}
+
+.cc-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 0.9rem;
+}
+.cc-kicker__issue {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.cc-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.cc-hero {
+  padding-top: var(--pd-top);
+  overflow: hidden;
+}
+
+.cc-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'back back'
+    'copy stack'
+    'record record';
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: clamp(2rem, 5vh, 3rem);
+  align-items: center;
+}
+.cc-hero__back {
+  grid-area: back;
+}
+.cc-hero__copy {
+  grid-area: copy;
+}
+
+.cc-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 6.4vw, 5.8rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--pd-name);
+  margin-bottom: 1.4rem;
+}
+
+.cc-hero__desc {
+  max-width: 46ch;
+  margin-bottom: 2rem;
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+  line-height: 1.8;
+  color: var(--charcoal);
+}
+
+/* Three screens in staged depth: front and centre, two set back either
+   side. Plain offsets and scale - no 3D. */
+.cc-stack {
+  grid-area: stack;
+  position: relative;
+  height: clamp(26rem, 58vh, 38rem);
+}
+.cc-stack__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1400 / 3029;
+  translate: -50% -50%;
+}
+.cc-stack__item--1,
+.cc-stack__item--2 {
+  height: 82%;
+  z-index: 0;
+  opacity: 0.75;
+  transition: opacity 0.4s var(--ease-expo);
+}
+.cc-stack__item--1 {
+  translate: calc(-50% - 62%) -50%;
+}
+.cc-stack__item--2 {
+  translate: calc(-50% + 62%) -50%;
+}
+.cc-stack__item--1:hover,
+.cc-stack__item--2:hover,
+.cc-stack__item:focus-within {
+  opacity: 1;
+}
+.cc-stack__item--0 {
+  z-index: 1;
+}
+.cc-stack__shot {
+  height: 100%;
+  border-radius: 1.25rem;
+  background: #0b1a33;
+  box-shadow:
+    0 2rem 4rem -1.5rem rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(238, 241, 244, 0.1);
+}
+
+/* The chart header: six facts, ruled, at the foot of the panel. */
+.cc-record {
+  grid-area: record;
+  margin-top: clamp(1rem, 4vh, 2.5rem);
+}
+.cc-record dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  border-top: 1px solid var(--pd-hair-strong);
+}
+.cc-record dl > div {
+  padding: 1.1rem 1.25rem 1.5rem 0;
+}
+.cc-record dl > div + div {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--pd-hair);
+}
+.cc-record dt {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  margin-bottom: 0.4rem;
+}
+.cc-record dd {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ── Brief ─────────────────────────────────────────────────────────────── */
+
+.cc-brief {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.32fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-top: var(--pd-section);
+}
+
+.cc-brief__index {
+  position: relative;
+}
+.cc-brief__index ol {
+  position: sticky;
+  top: 9rem;
+  list-style: none;
+  border-left: 1px solid var(--pd-hair-strong);
+}
+.cc-brief__index li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0 0.6rem 1.1rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.cc-brief__index li.is-active {
+  color: var(--ink);
+  border-left-color: var(--accent);
+}
+.cc-brief__num {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+
+.cc-brief__item + .cc-brief__item {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  padding-top: clamp(3.5rem, 8vw, 6rem);
+  border-top: 1px solid var(--pd-hair);
+}
+
+.cc-brief__text {
+  max-width: 62ch;
+  margin-top: 1.5rem;
+  font-size: clamp(1.05rem, 1.3vw, 1.22rem);
+  line-height: 1.85;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* ── Stepper ───────────────────────────────────────────────────────────── */
+
+.cc-process {
+  padding-block: var(--pd-section);
+}
+.cc-process__head {
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.cc-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.cc-step {
+  padding-right: clamp(0.75rem, 2vw, 2rem);
+}
+
+.cc-step__bar {
+  position: relative;
+  display: block;
+  height: 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--pd-hair);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+.cc-step__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-expo) var(--d, 0ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc-stepper:not(.is-revealed) .cc-step__bar::after {
+    transform: scaleX(0);
+  }
+}
+
+.cc-step__count {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 0.6rem;
+}
+.cc-step__title {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+.cc-step__desc {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+/* ── Strip ─────────────────────────────────────────────────────────────── */
+
+.cc-strip {
+  padding-block: var(--pd-section);
+}
+
+.cc-strip__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+.cc-strip__controls {
+  display: flex;
+  gap: 0.5rem;
+}
+.cc-strip__btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  border: 1px solid var(--pd-hair-strong);
+  color: var(--ink);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    opacity 0.3s;
+  cursor: none;
+}
+.cc-strip__btn:hover:not(:disabled) {
+  background: var(--pd-paper);
+  border-color: var(--pd-accent-text);
+}
+.cc-strip__btn:disabled {
+  opacity: 0.3;
+}
+
+/* Starts on the content edge and runs off the right of the page, so it
+   reads as continuing; each screen snaps to that same edge. */
+.cc-strip__track {
+  --inset: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--inset);
+  padding-inline: var(--inset);
+  padding-bottom: 1rem;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pd-hair-strong) transparent;
+}
+
+.cc-strip__item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.cc-strip__shot {
+  height: clamp(28rem, 72vh, 46rem);
+  width: auto;
+  aspect-ratio: 1400 / 3029;
+  border-radius: 1.25rem;
+  background: #0b1a33;
+  box-shadow: 0 0 0 1px rgba(238, 241, 244, 0.1);
+}
+.cc-strip__num {
+  display: block;
+  margin-top: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pd-muted);
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.cc-outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 0.7fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: end;
+  padding-top: var(--pd-section);
+}
+
+.cc-outcome__text {
+  max-width: 34ch;
+  margin-top: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.cc-outcome__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding-left: clamp(1.25rem, 3vw, 2.5rem);
+  border-left: 1px solid var(--pd-hair-strong);
+}
+.cc-outcome__label {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  margin-bottom: 0.6rem;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .cc-hero__inner {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'back'
+      'copy'
+      'stack'
+      'record';
+  }
+  .cc-stack {
+    height: clamp(22rem, 62vw, 30rem);
+  }
+  .cc-stepper {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.5rem;
+  }
+  .cc-outcome {
+    grid-template-columns: 1fr;
+  }
+  .cc-outcome__side {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--pd-hair-strong);
+  }
+}
+
+@media (max-width: 760px) {
+  .cc-brief {
+    grid-template-columns: 1fr;
+  }
+  .cc-brief__index {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .cc-stepper {
+    grid-template-columns: 1fr;
+  }
+  .cc-record dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cc-record dl > div,
+  .cc-record dl > div + div {
+    padding: 0.9rem 0.75rem 1rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--pd-hair);
+  }
+  .cc-stack__item--1 {
+    translate: calc(-50% - 52%) -50%;
+  }
+  .cc-stack__item--2 {
+    translate: calc(-50% + 52%) -50%;
+  }
+  .cc-strip__shot {
+    height: min(70vh, 30rem);
+  }
+}
+
+/* The app, named, at the head of the release column. The icon file carries
+   its own pale rounded rim, so it is zoomed and rounded past that radius to
+   clip the rim away. */
+.cc-outcome__app {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.cc-outcome__mark {
+  width: 4rem;
+  flex: none;
+  border-radius: 21%;
+}
+.cc-outcome__mark img {
+  scale: 1.12;
+}
+.cc-outcome__app > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.cc-outcome__name {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.cc-outcome__meta {
+  font-size: 0.85rem;
+  color: var(--pd-muted);
+}

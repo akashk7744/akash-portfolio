@@ -1,0 +1,414 @@
+/* IntrinsicValue.ai - the broadsheet. Rules, columns, figures, a ledger.
+   Serif for reading, tracked caps for the furniture, no radius on anything
+   printed. */
+
+.iv-section {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+/* ── Nameplate ─────────────────────────────────────────────────────────── */
+
+.iv-mast {
+  padding-top: var(--pd-top);
+}
+
+.iv-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+  padding-block: 0.65rem;
+  border-block: 1px solid var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+}
+.iv-dateline span:first-child {
+  color: var(--pd-accent-text);
+}
+
+/* The nameplate runs the full measure, centred, as a masthead does. */
+.iv-mast__title {
+  margin: clamp(1.25rem, 3vw, 2rem) 0 clamp(0.75rem, 2vw, 1.25rem);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 10.5vw, 10.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--pd-name);
+}
+
+/* On the smallest phones the nameplate - one word, about 6.6 times its font
+   size wide - outgrew the column at its 3rem floor; below that it scales
+   with the column instead. Above ~375px this resolves to the same 3rem. */
+@media (max-width: 420px) {
+  .iv-mast__title {
+    font-size: min(3rem, calc((100vw - 3.25rem) / 6.7));
+  }
+}
+
+/* Double rule under the nameplate. */
+.iv-mast__rule span {
+  display: block;
+  height: 5px;
+  border-block: 1px solid var(--ink);
+}
+
+.iv-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.iv-deck__text {
+  max-width: 40ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.5vw, 2.15rem);
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.iv-deck__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+.iv-deck__logo {
+  width: 9rem;
+  aspect-ratio: 162 / 85;
+  background: var(--pd-plate);
+  padding: 0.6rem;
+  outline: 1px solid var(--pd-hair);
+}
+.iv-deck__logo img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Figures ───────────────────────────────────────────────────────────── */
+
+.iv-lead {
+  margin-top: clamp(0.5rem, 2vw, 1rem);
+}
+
+.iv-fig__shot {
+  aspect-ratio: 1348 / 659;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pd-hair-strong);
+}
+.iv-fig__shot img {
+  object-position: top left;
+}
+
+.iv-fig__cap {
+  display: flex;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--pd-hair);
+  font-size: 0.88rem;
+  color: var(--charcoal);
+}
+.iv-fig__cap span {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  padding-top: 0.15rem;
+  white-space: nowrap;
+}
+
+/* ── Brief ─────────────────────────────────────────────────────────────── */
+
+.iv-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding-top: var(--pd-section);
+}
+
+/* Two ruled columns of reading text - the one place on the site set as
+   newspaper columns, because this is the one project that is a newspaper. */
+.iv-columns > div {
+  column-count: 2;
+  column-gap: clamp(2rem, 4vw, 3.5rem);
+  column-rule: 1px solid var(--pd-hair);
+}
+
+.iv-head {
+  break-inside: avoid;
+  break-after: avoid;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 0.9rem;
+  scroll-margin-top: 6rem;
+}
+.iv-columns__text + .iv-head {
+  margin-top: 2rem;
+}
+.iv-head__kicker {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+}
+
+.iv-columns__text {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--charcoal);
+  hyphens: auto;
+  text-wrap: pretty;
+}
+.iv-columns__text--lede::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 4.1em;
+  line-height: 0.82;
+  padding: 0.06em 0.1em 0 0;
+  color: var(--ink);
+}
+
+.iv-sidebar {
+  align-self: start;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
+}
+.iv-sidebar__title {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.iv-sidebar dl > div {
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.iv-sidebar dt {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  margin-bottom: 0.3rem;
+}
+.iv-sidebar dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.iv-sidebar .pd-tags {
+  margin-top: 0.25rem;
+}
+
+/* ── Pull quote ────────────────────────────────────────────────────────── */
+
+.iv-quote {
+  padding-top: var(--pd-section);
+}
+.iv-quote blockquote {
+  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+  border-block: 1px solid var(--ink);
+  text-align: center;
+}
+.iv-quote p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--pd-accent-text);
+}
+
+/* ── Figures grid ──────────────────────────────────────────────────────── */
+
+.iv-figures {
+  padding-top: var(--pd-section);
+}
+
+.iv-figures__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* An odd figure out closes the set across the full measure rather than
+   sitting alone in half of it. */
+.iv-fig:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ── Ledger ────────────────────────────────────────────────────────────── */
+
+.iv-ledger {
+  padding-top: var(--pd-section);
+}
+
+.iv-ledger__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.iv-ledger__table thead th {
+  padding: 0 1rem 0.6rem 0;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  border-bottom: 1px solid var(--pd-hair-strong);
+}
+.iv-ledger__table tbody tr {
+  border-bottom: 1px solid var(--pd-hair);
+  transition: background-color 0.3s;
+}
+.iv-ledger__table tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.iv-ledger__table td,
+.iv-ledger__table tbody th {
+  padding: 1.35rem 1rem 1.35rem 0;
+  vertical-align: baseline;
+  text-align: left;
+}
+.iv-ledger__no {
+  width: 5rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.iv-ledger__stage {
+  width: 32%;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.iv-ledger__desc {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--charcoal);
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.iv-outcome {
+  padding-top: var(--pd-section);
+}
+.iv-outcome__inner {
+  max-width: 52rem;
+}
+.iv-outcome__text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+/* The end mark a newspaper sets after a story's last word. */
+.iv-endmark {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.3em;
+  background: var(--accent);
+  vertical-align: 0.05em;
+}
+
+.iv-outcome__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: 2rem;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .iv-brief {
+    grid-template-columns: 1fr;
+  }
+  .iv-sidebar dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .iv-columns > div {
+    column-count: 1;
+  }
+  .iv-deck {
+    grid-template-columns: 1fr;
+  }
+  .iv-deck__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .iv-figures__grid {
+    grid-template-columns: 1fr;
+  }
+  .iv-dateline {
+    justify-content: flex-start;
+  }
+
+  /* The ledger becomes stacked entries: a three-column table at phone width
+     squeezes the description to a few words a line. */
+  .iv-ledger__table thead {
+    display: none;
+  }
+  .iv-ledger__table,
+  .iv-ledger__table tbody,
+  .iv-ledger__table tr,
+  .iv-ledger__table td,
+  .iv-ledger__table tbody th {
+    display: block;
+    width: auto;
+  }
+  .iv-ledger__table tbody tr {
+    padding-block: 1.25rem;
+  }
+  .iv-ledger__table td,
+  .iv-ledger__table tbody th {
+    padding: 0;
+  }
+  .iv-ledger__stage {
+    margin: 0.3rem 0 0.5rem;
+  }
+}

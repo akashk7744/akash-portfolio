@@ -1,0 +1,398 @@
+/* Yoke Yoga - the feed. Warm, rounded, scroll-first. */
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.yk-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  min-height: min(100svh, 62rem);
+  padding-top: var(--pd-top);
+  padding-bottom: clamp(3rem, 8vh, 6rem);
+}
+
+.yk-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.yk-hero__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+.yk-hero__issue {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--pd-accent-text);
+  margin-right: 0.25rem;
+}
+
+.yk-hero__title {
+  margin: 0.6rem 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(3.2rem, 7vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--pd-name);
+}
+
+.yk-hero__desc {
+  max-width: 42ch;
+  margin-bottom: 2rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+.yk-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(2.25rem, 6vh, 3.5rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.yk-facts dt {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  margin-bottom: 0.3rem;
+}
+.yk-facts dd {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The two store graphics are one illustration cut in half; joined with no
+   seam, rounded only on the outer corners. */
+.yk-pano {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 40rem;
+  justify-self: end;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  box-shadow: 0 2.5rem 4.5rem -2.75rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+}
+.yk-pano__half {
+  aspect-ratio: 1080 / 1920;
+  background: var(--accent);
+}
+/* One image, so one zoom: the halves must not scale apart at the seam. */
+.yk-pano__half:hover img,
+.yk-pano__half:focus-visible img {
+  transform: none;
+}
+
+/* ── The feed (desktop) ────────────────────────────────────────────────── */
+
+.yk-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(3rem, 7vw, 7rem);
+  padding-top: var(--pd-section);
+}
+
+.yk-feed__stage {
+  position: relative;
+}
+
+.yk-player {
+  position: sticky;
+  top: max(5.5rem, calc(50vh - min(36vh, 22rem) - 1.5rem));
+  width: min(100%, calc(min(72vh, 44rem) * 9 / 16));
+  margin-inline: auto;
+}
+
+.yk-player__bars {
+  display: flex;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+}
+.yk-player__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pd-hair-strong);
+  position: relative;
+  overflow: hidden;
+}
+.yk-player__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-expo);
+}
+.yk-player__bar.is-on::after {
+  transform: scaleX(1);
+}
+
+.yk-player__screen {
+  position: relative;
+  aspect-ratio: 1080 / 1920;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: var(--accent);
+  box-shadow: 0 2.5rem 4.5rem -2.75rem color-mix(in srgb, var(--pd-shadow-base) 85%, #000);
+}
+.yk-player__screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-expo);
+}
+.yk-player__screen img.is-active {
+  opacity: 1;
+}
+
+.yk-player__open {
+  position: absolute;
+  inset: 0;
+  cursor: none;
+}
+.yk-player__open:focus-visible {
+  outline-offset: -0.375rem;
+}
+
+.yk-player__caption {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin-top: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+.yk-player__caption span {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+
+.yk-feed__beats {
+  list-style: none;
+}
+
+/* Each beat holds the reader for most of a screen, so the frame beside it has
+   time to settle on its image. Beats not being read step back. */
+.yk-beat {
+  min-height: 66vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2rem;
+  opacity: 0.32;
+  transition: opacity 0.5s var(--ease-expo);
+}
+.yk-beat.is-active {
+  opacity: 1;
+}
+/* On near-black, light text faded to a third falls to under 2:1 - the beats
+   step back too far to be read at all. They dim less here: still clearly
+   behind the active beat, but every line keeps AA contrast. */
+:root[data-theme='dark'] .yk-beat:not(.is-active) {
+  opacity: 0.72;
+}
+.yk-beat:last-child {
+  min-height: 60vh;
+}
+
+.yk-beat__kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.yk-beat__count {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+
+.yk-beat__title {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  line-height: 1.05;
+  margin-bottom: 1.2rem;
+}
+.yk-beat__title--2 {
+  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  letter-spacing: -0.015em;
+}
+.yk-beat__title--3 {
+  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+}
+
+.yk-beat__body {
+  max-width: 50ch;
+  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+  line-height: 1.8;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* ── The feed (narrow) ─────────────────────────────────────────────────── */
+
+.yk-feed--narrow {
+  display: block;
+  padding-top: clamp(3rem, 8vw, 5rem);
+}
+.yk-feed--narrow .yk-feed__beats {
+  display: grid;
+  gap: clamp(3rem, 9vw, 4.5rem);
+}
+
+/* Screen and heading side by side, body full width beneath - a phone keeps a
+   readable measure and still sees each screen beside its story. */
+.yk-beat--narrow {
+  position: relative;
+  min-height: 0;
+  opacity: 1;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  gap: 1.25rem 1.5rem;
+  align-items: start;
+}
+.yk-beat__anchor {
+  position: absolute;
+  top: -5rem;
+}
+.yk-beat__shot {
+  aspect-ratio: 1080 / 1920;
+  border-radius: 1rem;
+}
+.yk-beat--narrow .yk-beat__text {
+  display: contents;
+}
+.yk-beat--narrow .yk-beat__kicker,
+.yk-beat--narrow .yk-beat__title {
+  grid-column: 2;
+}
+.yk-beat--narrow .yk-beat__kicker {
+  grid-row: 1;
+  align-self: end;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+.yk-beat--narrow .yk-beat__shot {
+  grid-row: 1 / span 2;
+}
+.yk-beat--narrow .yk-beat__title {
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+}
+.yk-beat--narrow .yk-beat__body {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.yk-outcome {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-section);
+  background: color-mix(in srgb, var(--accent) 13%, var(--cream));
+}
+
+.yk-outcome__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+}
+
+.yk-outcome__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.yk-outcome__text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.yk-outcome__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 2rem;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .yk-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .yk-pano {
+    justify-self: start;
+    max-width: 34rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .yk-outcome__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .yk-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .yk-pano {
+    border-radius: 1.25rem;
+  }
+}
+
+/* The app icon signs off the case study. */
+.yk-outcome__mark {
+  width: 4.5rem;
+  border-radius: 22%;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1rem 2rem -1.25rem color-mix(in srgb, var(--pd-shadow-base) 90%, #000);
+}

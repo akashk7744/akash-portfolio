@@ -1,0 +1,416 @@
+/* Culture Max - the game. Condensed display caps, chunky shapes, one deep
+   teal band. The deep teal is constant across themes: it is a surface with
+   its own light text, like the site's other dark panels. */
+
+.pd--culture-max {
+  --cm-deep: color-mix(in srgb, var(--accent) 48%, #03161a);
+  --cm-on-deep: #f5f0e8;
+}
+
+.cm-label {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 0.75rem;
+}
+
+.cm-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.cm-hero {
+  padding-top: var(--pd-top);
+}
+
+.cm-hero__stage {
+  position: relative;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+/* The title is the poster: set in the same condensed caps as the store art,
+   as wide as the column allows. */
+.cm-hero__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 17vw, 16rem);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--pd-name);
+  max-width: 9ch;
+}
+.cm-hero__title .pd-word {
+  padding-bottom: 0;
+}
+
+/* The app icon, set down on the title like a game piece. */
+.cm-hero__piece {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: clamp(8rem, 20vw, 17rem);
+  translate: 0 -50%;
+}
+.cm-hero__piece .pd-mark {
+  border-radius: 22%;
+  rotate: 8deg;
+  box-shadow: 0 2rem 3.5rem -2rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+  transition: rotate 0.6s var(--ease-back);
+}
+.cm-hero__piece:hover .pd-mark {
+  rotate: -4deg;
+}
+
+.cm-hero__foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+
+.cm-hero__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  white-space: nowrap;
+}
+.cm-hero__issue {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--pd-accent-text);
+}
+
+.cm-hero__desc {
+  max-width: 52ch;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--charcoal);
+}
+
+/* ── Scoreboard ────────────────────────────────────────────────────────── */
+
+.cm-score {
+  margin-top: clamp(3rem, 8vh, 5rem);
+}
+.cm-score dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.cm-score__cell {
+  padding: 1.1rem 1.35rem 1.25rem;
+  border-right: 2px solid var(--ink);
+  margin-right: -2px;
+}
+.cm-score dt {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+  margin-bottom: 0.35rem;
+}
+.cm-score dd {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ── The hand ──────────────────────────────────────────────────────────── */
+
+.cm-deal {
+  padding-top: var(--pd-section);
+  overflow: hidden;
+}
+
+.cm-deal__head {
+  text-align: center;
+}
+
+.cm-hand {
+  --card: clamp(8.5rem, 16vw, 15rem);
+  --spread: clamp(4rem, 8.4vw, 8.5rem);
+  --turn: 7deg;
+  position: relative;
+  height: calc(var(--card) * 800 / 480 + 10rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  list-style: none;
+}
+
+.cm-hand__card {
+  position: absolute;
+  left: 50%;
+  top: 2.5rem;
+  width: var(--card);
+  margin-left: calc(var(--card) / -2);
+  z-index: calc(10 + var(--i));
+  transform-origin: 50% 140%;
+  transform: translateX(calc(var(--o) * var(--spread) * (var(--count) - 1) / 2))
+    translateY(calc(var(--o2) * 1.75rem)) rotate(calc(var(--o) * var(--turn) * 3));
+  transition: transform 0.9s var(--ease-expo) calc(var(--i) * 55ms);
+}
+
+/* Undealt: the stack, before the hand scrolls in. */
+@media (prefers-reduced-motion: no-preference) {
+  .cm-hand:not(.is-revealed) .cm-hand__card {
+    transform: translateY(2rem) rotate(calc((var(--i) - 3) * 1deg));
+  }
+}
+
+.cm-hand__card:hover,
+.cm-hand__card:focus-within {
+  z-index: 30;
+}
+
+.cm-hand__shot {
+  aspect-ratio: 480 / 800;
+  border-radius: 1rem;
+  border: 0.3rem solid var(--pd-plate);
+  box-shadow: 0 1.5rem 2.5rem -1.5rem rgba(3, 22, 26, 0.6);
+  transition:
+    translate 0.5s var(--ease-expo),
+    box-shadow 0.5s var(--ease-expo);
+}
+.cm-hand__card:hover .cm-hand__shot,
+.cm-hand__shot:focus-visible {
+  translate: 0 -1.75rem;
+  box-shadow: 0 2.5rem 3.5rem -1.75rem rgba(3, 22, 26, 0.7);
+}
+
+/* ── Question and answer ───────────────────────────────────────────────── */
+
+.cm-qa {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding-top: var(--pd-section);
+}
+
+.cm-qa__card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  border-radius: 1.5rem;
+  border: 2px solid var(--ink);
+}
+
+.cm-qa__card--a {
+  background: var(--cm-deep);
+  border-color: var(--cm-deep);
+  color: var(--cm-on-deep);
+}
+.cm-qa__card--a .cm-label {
+  color: color-mix(in srgb, var(--accent) 45%, #fff);
+}
+
+.cm-qa__anchor {
+  position: absolute;
+  top: -6rem;
+}
+
+.cm-qa__glyph {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.5rem);
+  top: clamp(0.25rem, 1vw, 1rem);
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 9vw, 8rem);
+  line-height: 1;
+  color: color-mix(in srgb, var(--accent) 22%, transparent);
+  user-select: none;
+}
+/* At 22% the outlined card's glyph is a pale watermark on cream but all but
+   disappears on near-black; it needs more of the accent to read as the same
+   faint mark. */
+:root[data-theme='dark'] .cm-qa__glyph {
+  color: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.cm-qa__card--a .cm-qa__glyph {
+  color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cm-qa__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.cm-qa__text {
+  position: relative;
+  max-width: min(48ch, calc(100% - 4.5rem));
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.8;
+}
+.cm-qa__card--q .cm-qa__text {
+  color: var(--charcoal);
+}
+
+/* ── Levels ────────────────────────────────────────────────────────────── */
+
+.cm-levels {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-section);
+  background: var(--cm-deep);
+  color: var(--cm-on-deep);
+}
+.cm-levels .cm-heading {
+  color: var(--cm-on-deep);
+}
+.cm-levels .cm-label {
+  color: color-mix(in srgb, var(--accent) 45%, #fff);
+}
+
+.cm-levels__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  list-style: none;
+}
+
+.cm-level__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  line-height: 0.9;
+  color: color-mix(in srgb, var(--accent) 60%, #fff);
+}
+
+/* Progress through the levels, filling a quarter more at each. */
+.cm-level__bar {
+  display: block;
+  height: 0.4rem;
+  margin: 1rem 0 1.25rem;
+  border-radius: 1rem;
+  background: rgba(245, 240, 232, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+.cm-level__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 55%, #fff);
+  transform: scaleX(var(--fill));
+  transform-origin: left;
+}
+
+.cm-level__title {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.cm-level__desc {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(245, 240, 232, 0.82);
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.cm-outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  padding-top: var(--pd-section);
+}
+
+.cm-outcome__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+}
+
+.cm-outcome__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.cm-outcome__text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .cm-hero__foot {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 1.25rem;
+  }
+  .cm-levels__grid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 3rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .cm-qa,
+  .cm-outcome {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A phone holds the hand tighter: smaller cards, more overlap, a flatter fan -
+   all seven stay in view and the strip never scrolls. */
+@media (max-width: 600px) {
+  .cm-hero__piece {
+    position: relative;
+    top: auto;
+    translate: none;
+    width: 7rem;
+    margin: 1.5rem 0 0 auto;
+  }
+  .cm-hand {
+    --card: 34vw;
+    --spread: 9.5vw;
+    --turn: 4deg;
+  }
+  .cm-score dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cm-score__cell {
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: -2px;
+  }
+  .cm-levels__grid {
+    grid-template-columns: 1fr;
+  }
+}

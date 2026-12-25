@@ -1,0 +1,62 @@
+import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { PROJECTS } from '@/data/projects';
+import { PROJECT_DETAILS } from '@/data/projectDetails';
+import { CASES } from './cases';
+import { Reveal } from './shared';
+import { brandOf } from './utils';
+
+/* Ordered by the work grid - the sequence a reader steps through should be the
+   one they saw on the way in. Filtered to entries with a case study, so the
+   pager can never link to a "Project not found" page. */
+const CASE_STUDIES = PROJECTS.filter(
+  (project) => PROJECT_DETAILS[project.slug] && CASES[project.slug],
+);
+
+/**
+ * One end of the pager. The destination names itself - label, title and
+ * category - and carries its own accent, so hovering previews the colour of
+ * the case study you are about to open.
+ */
+function PagerLink({ project, dir }: { project: (typeof PROJECTS)[number]; dir: 'prev' | 'next' }) {
+  const isNext = dir === 'next';
+  const Arrow = isNext ? ArrowRight : ArrowLeft;
+
+  return (
+    <Link
+      to={`/project/${project.slug}`}
+      className={`pd-pager__link pd-pager__link--${dir}`}
+      style={{ '--pager-accent': brandOf(project.slug, project.color) } as CSSProperties}
+      rel={dir}
+      aria-label={`${isNext ? 'Next' : 'Previous'} project: ${project.title}`}
+      data-cursor
+    >
+      <span className="pd-pager__dir">
+        <Arrow className="pd-pager__arrow" size={13} strokeWidth={2.5} aria-hidden="true" />
+        {isNext ? 'Next project' : 'Previous project'}
+      </span>
+      <span className="pd-pager__title">{project.title}</span>
+      <span className="pd-pager__meta">{project.category}</span>
+    </Link>
+  );
+}
+
+/** Wraps at both ends: with nine case studies in a loop there is no last page. */
+export default function Pager({ slug }: { slug: string }) {
+  const here = CASE_STUDIES.findIndex((project) => project.slug === slug);
+  if (here === -1 || CASE_STUDIES.length < 2) return null;
+
+  const count = CASE_STUDIES.length;
+  const prev = CASE_STUDIES[(here - 1 + count) % count];
+  const next = CASE_STUDIES[(here + 1) % count];
+
+  return (
+    <nav className="pd-pager" aria-label="More projects">
+      <Reveal className="pd-pager__inner">
+        <PagerLink project={prev} dir="prev" />
+        <PagerLink project={next} dir="next" />
+      </Reveal>
+    </nav>
+  );
+}

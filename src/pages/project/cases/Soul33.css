@@ -1,0 +1,494 @@
+/* Soul33 - the beacon. A violet night that climbs into day. */
+
+/* Both skies resolve against the page's own tokens here, before the night
+   island re-declares them. */
+.pd--soul33 {
+  --sl-night: color-mix(in srgb, var(--accent) 12%, #0d070c);
+  --sl-dusk: color-mix(in srgb, var(--accent) 46%, var(--sl-night));
+  --sl-day: color-mix(in srgb, var(--accent) 10%, var(--cream));
+}
+/* Dark mode keeps the climb from dark to light inside a dark palette: the
+   page's own "day" is near-black there, nearly the night's colour, so the
+   night is taken deeper and the day is lifted to a dusk-rose surface. */
+:root[data-theme='dark'] .pd--soul33 {
+  --sl-night: color-mix(in srgb, var(--accent) 9%, #08050a);
+  --sl-dusk: color-mix(in srgb, var(--accent) 30%, #120b11);
+  --sl-day: color-mix(in srgb, var(--accent) 16%, #1b1519);
+}
+
+/* The night re-declares the palette the way the site's always-dark islands
+   do, so the shared pill, CTA and tags take their dark form inside it and
+   the night looks the same in either theme. */
+.sl-night {
+  --cream: #1a1018;
+  --ink: #f5edf2;
+  --charcoal: #ddd0d8;
+  --mist: #2a1b27;
+  --stone: #a08f9a;
+  --pd-hair: rgba(245, 237, 242, 0.12);
+  --pd-hair-strong: rgba(245, 237, 242, 0.26);
+  --pd-paper: rgba(245, 237, 242, 0.06);
+  --pd-muted: #b8a6b1;
+  --pd-accent-text: color-mix(in srgb, var(--accent) 60%, #fff);
+  --pd-name: color-mix(in srgb, var(--accent) 72%, #fff);
+  background: var(--sl-night);
+  color: var(--ink);
+}
+
+.sl-day {
+  background: var(--sl-day);
+}
+
+.sl-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 1rem;
+}
+
+.sl-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.sl-night dt,
+.sl-night .sl-rating__label {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.sl-hero {
+  padding-top: var(--pd-top);
+  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+}
+
+.sl-hero__back {
+  margin-bottom: clamp(2rem, 6vh, 3.5rem);
+}
+
+/* The name as wide as the night allows, the icon hung beside it. */
+.sl-hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(1rem, 3vw, 3rem);
+  align-items: start;
+}
+.sl-hero__top .sl-kicker {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+.sl-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(5rem, 21vw, 19rem);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  margin-left: -0.04em;
+  color: var(--pd-name);
+}
+
+.sl-hero__moon {
+  margin-top: clamp(0.5rem, 2.5vw, 2.5rem);
+}
+.sl-hero__mark {
+  width: clamp(4rem, 9vw, 8.5rem);
+  border-radius: 23%;
+  box-shadow: 0 0 0 1px var(--pd-hair-strong);
+}
+
+/* Copy, store art, facts. The art is pulled up to stand on the name's
+   baseline, so the two read as one object - without hiding any letter. */
+.sl-hero__body {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  align-items: start;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.sl-hero__intro,
+.sl-hero__facts {
+  padding-top: clamp(0.25rem, 1.5vw, 1.5rem);
+}
+
+.sl-hero__desc {
+  max-width: 36ch;
+  margin-bottom: 2rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+  line-height: 1.8;
+  color: var(--charcoal);
+}
+
+.sl-pano {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: calc(-1 * clamp(1.5rem, 3.8vw, 3.75rem));
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  overflow: hidden;
+}
+.sl-pano__half {
+  aspect-ratio: 1000 / 2167;
+}
+.sl-pano__half:hover img,
+.sl-pano__half:focus-visible img {
+  transform: none;
+}
+
+.sl-hero__facts dl {
+  display: grid;
+  gap: 1.1rem;
+}
+.sl-hero__facts dl > div {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.sl-hero__facts dd {
+  margin-top: 0.35rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ── Rating ────────────────────────────────────────────────────────────── */
+
+.sl-rating {
+  padding-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.sl-rating__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--pd-hair-strong);
+}
+
+.sl-rating__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+}
+.sl-rating__value {
+  font-family: var(--font-serif);
+  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  color: var(--pd-name);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-rating__facts {
+  display: flex;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+.sl-rating__facts dd {
+  margin-top: 0.35rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  color: var(--ink);
+}
+
+/* ── Challenge / Approach ──────────────────────────────────────────────── */
+
+/* Two voices: the answer starts lower and keeps a rule on its left, the way
+   a reply is indented under what it answers. */
+.sl-dialogue {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 6vw, 7rem);
+  align-items: start;
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(4rem, 9vw, 8rem);
+}
+
+.sl-voice .sl-h2 {
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.sl-voice--answer {
+  margin-top: clamp(8rem, 18vw, 16rem);
+  padding-left: clamp(2rem, 4vw, 4rem);
+  border-left: 1px solid var(--pd-hair-strong);
+}
+
+.sl-voice__text {
+  max-width: 34ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  line-height: 1.55;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* ── Screens ───────────────────────────────────────────────────────────── */
+
+/* Night holds for the heading, then the sky warms through dusk to the day
+   the rest of the page is set in. */
+.sl-horizon {
+  padding-bottom: clamp(5rem, 12vw, 10rem);
+  background: linear-gradient(
+    to bottom,
+    var(--sl-night) 0%,
+    var(--sl-night) 36%,
+    var(--sl-dusk) 72%,
+    var(--sl-day) 100%
+  );
+}
+
+.sl-horizon__head {
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Each screen a step higher than the last. */
+.sl-rise {
+  --rise: clamp(1.5rem, 4.5vw, 4.5rem);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  align-items: start;
+  width: 100%;
+  max-width: calc(70rem + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  list-style: none;
+}
+.sl-rise__item {
+  margin-top: calc(var(--step) * var(--rise));
+}
+.sl-rise__shot {
+  aspect-ratio: 1000 / 2167;
+  border-radius: clamp(0.9rem, 1.6vw, 1.5rem);
+}
+
+/* ── Process ───────────────────────────────────────────────────────────── */
+
+.sl-process {
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+}
+
+.sl-process__head {
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+/* The staircase carries on in daylight: each step's rule sits higher than
+   the one before it. */
+.sl-steps {
+  --rise: clamp(1.5rem, 3.5vw, 3.25rem);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  align-items: start;
+  list-style: none;
+}
+.sl-step {
+  margin-top: calc(var(--step) * var(--rise));
+}
+.sl-step__inner {
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--pd-accent-text);
+}
+
+.sl-step__num {
+  display: block;
+  margin-bottom: 1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  line-height: 1;
+  color: var(--pd-accent-text);
+}
+.sl-step__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1.9vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+}
+.sl-step__desc {
+  max-width: 32ch;
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+/* ── Outcome ───────────────────────────────────────────────────────────── */
+
+.sl-outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  padding-block: var(--pd-section);
+}
+
+.sl-outcome__badge {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+.sl-outcome__mark {
+  width: clamp(6rem, 12vw, 10rem);
+  border-radius: 23%;
+  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+}
+
+.sl-outcome__text {
+  max-width: 32ch;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.sl-outcome__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: 2.25rem;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+/* Tablet: the art takes the right half and still rises into the name;
+   copy and facts stack in the left half. */
+@media (max-width: 1024px) {
+  .sl-hero__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sl-pano {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .sl-hero__intro {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sl-hero__facts {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .sl-steps {
+    --rise: 0rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.75rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .sl-dialogue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sl-voice--answer {
+    margin-top: clamp(3rem, 10vw, 4.5rem);
+    padding-left: clamp(1.25rem, 4vw, 2rem);
+  }
+  .sl-outcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sl-outcome__badge {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+}
+
+/* Phone: one column, the art below the copy instead of inside the name, and
+   the staircase becomes a strip you swipe up its steps. */
+@media (max-width: 700px) {
+  .sl-hero__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sl-pano,
+  .sl-hero__intro,
+  .sl-hero__facts {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .sl-pano {
+    margin-top: 0.5rem;
+  }
+  .sl-hero__facts dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+  .sl-hero__facts dd {
+    margin-top: 0;
+    text-align: right;
+  }
+
+  .sl-rating__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sl-rise {
+    --rise: 1.75rem;
+    display: flex;
+    gap: 1rem;
+    max-width: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .sl-rise::-webkit-scrollbar {
+    display: none;
+  }
+  .sl-rise__item {
+    flex: 0 0 min(58vw, 15rem);
+    scroll-snap-align: start;
+  }
+}
+
+/* Smallest phones: the name and the icon beside it no longer fit one row -
+   the icon ran into the "33". It moves up beside the kicker instead and the
+   name takes the full width. */
+@media (max-width: 359px) {
+  .sl-hero__top .sl-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+  }
+  .sl-hero__moon {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 0 0.75rem;
+  }
+  .sl-hero__title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .sl-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
