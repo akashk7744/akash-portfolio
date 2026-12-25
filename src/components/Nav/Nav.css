@@ -773,3 +773,10 @@
   }
 }
 
+/* The drawer is held at its light-theme palette in dark mode (see index.css),
+   where the current page's link in panel rust measured 4.2:1 - large enough
+   to pass, but a duller red than every other accent on the dark site. */
+:root[data-theme='dark'] .nav__mobile-link--active,
+:root[data-theme='dark'] .nav__mobile-link:hover {
+  color: var(--rust-text);
+}

@@ -609,3 +609,49 @@
     padding-top: 0.5rem;
   }
 }
+
+/* ── Dark theme ──
+   .about keeps its light-theme palette in dark mode (see index.css); these
+   are the pieces of type that measured under AA on it. */
+:root[data-theme='dark'] .about__certs-heading,
+:root[data-theme='dark'] .about__bio .about__lead strong {
+  /* panel rust on #0d0d0d is 4.2:1 at sizes under 24px */
+  color: var(--rust-text);
+}
+
+/* The title's accent word clears the 3:1 large-text bar in panel rust, but
+   sat a visibly duller red than the name and the heading beside it once those
+   lifted; it takes the same accent so the panel carries one red for type. */
+:root[data-theme='dark'] .about .section-title em {
+  color: var(--rust-text);
+}
+
+/* Cream on the rust badge measured 4.1:1; white clears AA on the same fill. */
+:root[data-theme='dark'] .about__portrait-badge {
+  color: #fff;
+}
+
+/* The cert cards are cream faces. The issuer in plain rust (4.1:1) and the
+   date at 55% ink (4.2:1) were both under AA; the issuer deepens toward the
+   card's ink (6.1:1) and the meta lines come up to 70% (7.0:1). Mixing with
+   --cert-fg keeps the hover face right too, where both are cream. */
+:root[data-theme='dark'] .cert-card__issuer {
+  color: color-mix(in srgb, var(--cert-accent) 75%, var(--cert-fg));
+}
+:root[data-theme='dark'] .cert-card__date,
+:root[data-theme='dark'] .cert-card__id {
+  opacity: 0.7;
+}
+
+/* The hover face is rust, where cream type measures 4.1:1 at full strength
+   and under 3:1 at the 75% the meta lines faded to. White, at full strength,
+   clears AA. */
+:root[data-theme='dark'] .cert-card:hover,
+:root[data-theme='dark'] .cert-card:focus-visible {
+  --cert-fg: #fff;
+  --cert-accent: #fff;
+}
+:root[data-theme='dark'] .cert-card:hover :is(.cert-card__date, .cert-card__id),
+:root[data-theme='dark'] .cert-card:focus-visible :is(.cert-card__date, .cert-card__id) {
+  opacity: 1;
+}

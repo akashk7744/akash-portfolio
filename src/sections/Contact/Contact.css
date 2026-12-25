@@ -453,3 +453,38 @@
   }
 }
 
+/* ── Dark theme ──
+   The panel is held at its light-theme palette (see index.css), and in dark
+   mode a few of its small labels sat under AA on it. Each value below is
+   measured on the rendered panel. */
+:root[data-theme='dark'] .section-eyebrow.light {
+  /* 0.4 measured 3.5:1 */
+  color: rgba(245, 240, 232, 0.66);
+}
+
+:root[data-theme='dark'] .contact__field input::placeholder,
+:root[data-theme='dark'] .contact__field textarea::placeholder {
+  /* 0.55 measured 5.5:1 - a hint, but one a visitor is meant to read */
+  color: rgba(245, 240, 232, 0.64);
+}
+
+/* Cream on the rust fill measured 4.1:1; white on it clears AA without
+   moving the button's colour. On hover the face turns cream and the label
+   rust, 4.1:1 again - the label takes rust deepened toward the panel ink. */
+:root[data-theme='dark'] .contact__submit {
+  color: #fff;
+}
+:root[data-theme='dark'] .contact__submit:hover {
+  color: color-mix(in srgb, var(--rust) 75%, var(--ink));
+}
+
+/* The heading's accent line, and the colour each line takes on hover, are
+   type on the panel too: the same lifted accent as the About panel's, rather
+   than panel rust at 3.9:1. The hover em still trades to cream. */
+:root[data-theme='dark'] .contact__title em,
+:root[data-theme='dark'] .contact__word:hover {
+  color: var(--rust-text);
+}
+:root[data-theme='dark'] .contact__word:hover em {
+  color: var(--cream);
+}

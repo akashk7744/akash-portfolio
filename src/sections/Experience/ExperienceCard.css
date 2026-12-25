@@ -264,6 +264,15 @@
     inset 0 0 1.875rem rgba(245, 240, 232, 0.03);
 }
 
+/* Each card's role, and its company link on hover, wear the company's own
+   colour - picked for the light card. On the dark glass the blue measured
+   4.4:1 at 11.5px. Mixed 30% toward --ink it stays recognisably that blue (or
+   that green) and measures 6.4:1 and up. */
+:root[data-theme='dark'] .exp-card__role,
+:root[data-theme='dark'] .exp-card__company-link:hover {
+  color: color-mix(in srgb, var(--accent, var(--rust)) 70%, var(--ink));
+}
+
 :root[data-theme='dark'] .exp-card__content:hover {
   border-color: rgba(245, 240, 232, 0.24);
   box-shadow:

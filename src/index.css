@@ -126,7 +126,7 @@
 
    Contrast, measured against WCAG 2.1 relative luminance:
      body text  #f2ede4 on #12100e  16.3:1  (AAA)
-     muted      #948a79 on #12100e   5.3:1  (AA)
+     muted      #b3a997 on #12100e   8.2:1  (AAA), 7.5:1 on --mist
      accent     #e0654a on #12100e   5.5:1  (AA)
    The light theme's body pair measures 17.1:1 for comparison. */
 :root[data-theme='dark'] {
@@ -138,9 +138,13 @@
   --ink: #f2ede4;
   --charcoal: #e6e0d5;
   --mist: #1d1a16;
-  /* Nudged up a step - stone was tuned to sit *on* cream, and needs a little
-     more light to clear AA against a near-black one. */
-  --stone: #948a79;
+  /* Stone was tuned to sit *on* cream. On a near-black page it carries every
+     eyebrow, stat label, role, location and caption, all of it small, so it
+     is lifted to clear 7:1 on the raised --mist surfaces as well as the page,
+     and not merely AA: #948a79, the first pass, measured 5.1:1 on --mist and
+     read as faded. Same warm hue, and still well short of --ink (16.3:1), so
+     the hierarchy holds. */
+  --stone: #b3a997;
   /* Saturated reds lose contrast fastest on dark surfaces; rust at its light
      value measures 4.1:1 here, so both accents are lifted to clear AA. */
   --rust: #e0654a;
@@ -162,7 +166,11 @@
 :root[data-theme='dark'] .about,
 :root[data-theme='dark'] .contact,
 :root[data-theme='dark'] .footer,
-:root[data-theme='dark'] .projects-hero {
+:root[data-theme='dark'] .projects-hero,
+/* The screenshot viewer's scrim is a mix of --ink: near-black over a cream
+   page, but a pale wash over a dark one - the whole screen flashed bright to
+   show a picture, under controls drawn for a dark ground. */
+:root[data-theme='dark'] .lightbox {
   --cream: #f5f0e8;
   --ink: var(--panel-dark);
   --charcoal: #1a1a1a;
@@ -172,6 +180,24 @@
   --gold: #d4a843;
   --sage: #7a9e7e;
   --ghost: rgba(13, 13, 13, 0.06);
+}
+
+/* The one exception to "unchanged". These four panels are near-black, and
+   their light-theme stone measured 4.9-5.1:1 on them, reading dim beside a
+   dark-mode page whose own muted text now clears 7:1. Every --stone in them
+   sits on the panel itself (eyebrows, form labels, link labels, the hero's
+   back link), so the lifted value applies here too, and nowhere does it land
+   on a light surface. The nav, the intro and the lightbox keep theirs.
+
+   --rust-text is the page's own dark accent, for small rust *type* on these
+   panels: the panel rust measures 4.2:1 on #0d0d0d, short of AA under 24px,
+   and is kept for the fills (badge, button, rules) where it is the surface.
+   The mobile drawer is another such panel, for its current-page link. */
+:root[data-theme='dark'] :is(.about, .contact, .footer, .projects-hero) {
+  --stone: #b3a997;
+}
+:root[data-theme='dark'] :is(.about, .contact, .footer, .projects-hero, .nav__mobile) {
+  --rust-text: #e0654a;
 }
 
 /* ── Theme transition ──────────────────────────────────────────────────────
