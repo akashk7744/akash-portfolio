@@ -167,16 +167,14 @@
   cursor: none;
 }
 
-/* Phones: lifted over the hero type beneath it. A poster-size title's line box
-   reaches higher than its glyphs, and on a short screen (a phone on its side,
-   where the gap above the title bottoms out) it rose over the lower third of
-   this link - taps there went to the heading. Nothing moves; the link simply
-   wins the overlap. */
-@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
-  .pd-back {
-    position: relative;
-    z-index: 2;
-  }
+/* Lifted over the hero type beneath it, at every size. A poster-size title's
+   line box reaches higher than its glyphs and can rise over this link: Culture
+   Max's did on desktop, covering the lower two thirds, and clicks there went
+   to the heading, so the link seemed dead. Phones on their side hit the same
+   thing on other cases. Nothing moves; the link simply wins the overlap. */
+.pd-back {
+  position: relative;
+  z-index: 2;
 }
 
 .pd-back__icon {
