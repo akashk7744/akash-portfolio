@@ -13,6 +13,22 @@ import {
   ToolTags,
 } from '../shared';
 import { type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  ScreenNotes,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './Soul33.css';
 
 /* Soul33 - "the beacon".
@@ -40,6 +56,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
   const rating = detail.metrics.find((m) => isRating(m.label));
   const otherFacts = detail.metrics.filter((m) => !isRating(m.label));
   const steps = detail.process.length;
+  const cs = detail.caseStudy;
 
   return (
     <>
@@ -78,6 +95,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
                     title={detail.title}
                     open={open}
                     className="sl-pano__half"
+                    caption={cs?.captions?.[i]}
                     priority
                   />
                 ))}
@@ -125,6 +143,24 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
           </Reveal>
         </section>
 
+        {/* ── A companion between sessions: what it is, and my part ───── */}
+        {cs && (
+          <StudySection
+            id="role"
+            label="Overview & Role"
+            title="A companion between sessions"
+            className="sl-study"
+          >
+            <div className="st-intro">
+              <Overview cs={cs} />
+              <div>
+                <StudySub>My role</StudySub>
+                <Role cs={cs} />
+              </div>
+            </div>
+          </StudySection>
+        )}
+
         {/* ── Challenge / Approach: call and response ─────────────────── */}
         <section className="sl-dialogue pd-wrap">
           <article className="sl-voice" id="challenge">
@@ -135,6 +171,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
               </h2>
             </Reveal>
             <FadeWords text={detail.challenge} className="sl-voice__text" />
+            {cs && <Problems cs={cs} />}
           </article>
 
           <article className="sl-voice sl-voice--answer" id="approach">
@@ -147,6 +184,17 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
             <FadeWords text={detail.approach} className="sl-voice__text" />
           </article>
         </section>
+
+        {/* ── Intentions: goals, what shaped them, and who it serves ──── */}
+        {cs && (
+          <StudySection id="goals" label="Project Goals" title="Intentions" className="sl-study">
+            <Goals cs={cs} />
+            <StudySub id="research">Research &amp; discovery</StudySub>
+            <Discovery cs={cs} />
+            <StudySub id="audience">Who it’s for</StudySub>
+            <Audience cs={cs} />
+          </StudySection>
+        )}
 
         {/* ── Screens: a staircase into the light ─────────────────────── */}
         {rest.length > 0 && (
@@ -168,6 +216,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
                       index={i + 2}
                       title={detail.title}
                       open={open}
+                      caption={cs?.captions?.[i + 2]}
                       className="sl-rise__shot"
                     />
                   </Reveal>
@@ -179,6 +228,10 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
       </div>
 
       <div className="sl-day">
+        {/* The names of the screens, read in daylight: the staircase's sky
+            lightens toward its foot, where the night's light text would fade. */}
+        {cs && <ScreenNotes cs={cs} open={open} className="pd-wrap sl-notes" />}
+
         {/* ── Process: the climb continues ────────────────────────────── */}
         <section className="sl-process pd-wrap" id="process">
           <Reveal className="sl-process__head">
@@ -206,6 +259,34 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
           </ol>
         </section>
 
+        {cs && (
+          <>
+            {/* ── The rituals it offers ──────────────────────────────── */}
+            <StudySection id="features" label="Key Features" title="The rituals it offers" className="sl-study">
+              <Features cs={cs} />
+            </StudySection>
+
+            {/* ── Paths through the app ──────────────────────────────── */}
+            <StudySection
+              id="structure"
+              label="Information Architecture"
+              title="Paths through the app"
+              layout="stack"
+              className="sl-study"
+            >
+              <div className="st-structure">
+                <SiteMap cs={cs} />
+                <Flows cs={cs} />
+              </div>
+            </StudySection>
+
+            {/* ── The palette of the night sky ───────────────────────── */}
+            <StudySection id="system" label="Design System" title="Colours of the night sky" className="sl-study">
+              <Palette cs={cs} />
+            </StudySection>
+          </>
+        )}
+
         {/* ── Outcome ─────────────────────────────────────────────────── */}
         <section className="sl-outcome pd-wrap" id="outcome">
           <Reveal className="sl-outcome__badge">
@@ -224,6 +305,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
               <ToolTags tools={detail.tools} />
               <LiveCta detail={detail} />
             </Reveal>
+            {cs && <Impact cs={cs} />}
           </div>
         </section>
       </div>

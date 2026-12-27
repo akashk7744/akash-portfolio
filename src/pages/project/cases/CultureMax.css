@@ -9,7 +9,7 @@
 
 .cm-label {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -20,7 +20,7 @@
 .cm-heading {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-size: var(--pd-h2);
   line-height: 0.95;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@
   align-items: baseline;
   gap: 0.75rem;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -109,7 +109,7 @@
 /* ── Scoreboard ────────────────────────────────────────────────────────── */
 
 .cm-score {
-  margin-top: clamp(3rem, 8vh, 5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
 }
 .cm-score dl {
   display: grid;
@@ -125,7 +125,7 @@
 }
 .cm-score dt {
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -157,15 +157,15 @@
   --spread: clamp(4rem, 8.4vw, 8.5rem);
   --turn: 7deg;
   position: relative;
-  height: calc(var(--card) * 800 / 480 + 10rem);
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  height: calc(var(--card) * 800 / 480 + 8rem);
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
   list-style: none;
 }
 
 .cm-hand__card {
   position: absolute;
   left: 50%;
-  top: 2.5rem;
+  top: 1.5rem;
   width: var(--card);
   margin-left: calc(var(--card) / -2);
   z-index: calc(10 + var(--i));
@@ -206,7 +206,8 @@
 
 .cm-qa {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* side by side only when each card keeps a comfortable line (~45 chars) */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
   padding-top: var(--pd-section);
 }
@@ -256,7 +257,7 @@
 .cm-qa__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-size: var(--pd-h2);
   line-height: 1;
   text-transform: uppercase;
   margin-bottom: 1.25rem;
@@ -266,7 +267,7 @@
   position: relative;
   max-width: min(48ch, calc(100% - 4.5rem));
   font-size: clamp(1rem, 1.2vw, 1.12rem);
-  line-height: 1.8;
+  line-height: 1.7;
 }
 .cm-qa__card--q .cm-qa__text {
   color: var(--charcoal);
@@ -276,7 +277,7 @@
 
 .cm-levels {
   margin-top: var(--pd-section);
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
   background: var(--cm-deep);
   color: var(--cm-on-deep);
 }
@@ -340,7 +341,7 @@
 .cm-outcome {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
+  gap: clamp(1.75rem, 3.5vw, 2.5rem) clamp(2rem, 6vw, 6rem);
   align-items: end;
   padding-top: var(--pd-section);
 }
@@ -413,4 +414,35 @@
   .cm-levels__grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Case-study chapters (study.tsx), set in the game's display caps ───── */
+
+.pd--culture-max {
+  --st-title-font: var(--font-display);
+  --st-title-case: uppercase;
+  --st-title-track: 0.01em;
+  --st-title-size: var(--pd-h2);
+  --st-radius: 1.25rem;
+}
+
+/* Game modes as chunky tiles, like the cards they describe. */
+.cm-study .st-features--cards .st-feature {
+  border: 2px solid var(--pd-hair-strong);
+}
+
+.cm-study .st-feature__n {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.cm-deal .st-screens {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+
+/* The grid's row gap already parts it from the head - no margin on top. */
+.cm-outcome__impact {
+  grid-column: 1 / -1;
+  margin-top: 0;
 }

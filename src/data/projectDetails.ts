@@ -1,4 +1,5 @@
 import type { ProjectDetail } from '@/types';
+import { CASE_STUDIES } from './caseStudies';
 
 /**
  * Content below is drafted from each product's public store / website listing.
@@ -6,7 +7,7 @@ import type { ProjectDetail } from '@/types';
  * Replace `challenge/approach/outcome/metrics/process/tools/client/duration`
  * with your real project specifics whenever you have them.
  */
-export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
+const BASE_DETAILS: Record<string, ProjectDetail> = {
   sailorshub: {
     slug: 'sailorshub',
     title: 'SailorsHUB',
@@ -468,3 +469,12 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     nextProject: 'intrinsicvalue',
   },
 };
+
+/* The long-form case study rides alongside each entry; the fields above stay
+   exactly as they were. */
+export const PROJECT_DETAILS: Record<string, ProjectDetail> = Object.fromEntries(
+  Object.entries(BASE_DETAILS).map(([slug, detail]) => [
+    slug,
+    CASE_STUDIES[slug] ? { ...detail, caseStudy: CASE_STUDIES[slug] } : detail,
+  ]),
+);

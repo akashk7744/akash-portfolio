@@ -39,7 +39,7 @@
   align-items: baseline;
   gap: 0.7rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -55,7 +55,7 @@
 
 .cc-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+  font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -99,7 +99,7 @@
   max-width: 46ch;
   margin-bottom: 2rem;
   font-size: clamp(1.02rem, 1.2vw, 1.15rem);
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
@@ -167,7 +167,7 @@
 }
 .cc-record dt {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -225,16 +225,16 @@
 }
 
 .cc-brief__item + .cc-brief__item {
-  margin-top: clamp(3.5rem, 8vw, 6rem);
-  padding-top: clamp(3.5rem, 8vw, 6rem);
+  margin-top: calc(var(--pd-section) / 2);
+  padding-top: calc(var(--pd-section) / 2);
   border-top: 1px solid var(--pd-hair);
 }
 
 .cc-brief__text {
-  max-width: 62ch;
+  max-width: 54ch;
   margin-top: 1.5rem;
   font-size: clamp(1.05rem, 1.3vw, 1.22rem);
-  line-height: 1.85;
+  line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
@@ -242,7 +242,7 @@
 /* ── Stepper ───────────────────────────────────────────────────────────── */
 
 .cc-process {
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
 }
 .cc-process__head {
   margin-bottom: clamp(2.5rem, 6vw, 4rem);
@@ -285,7 +285,7 @@
 .cc-step__count {
   display: block;
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -308,7 +308,7 @@
 /* ── Strip ─────────────────────────────────────────────────────────────── */
 
 .cc-strip {
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
 }
 
 .cc-strip__head {
@@ -377,7 +377,7 @@
   display: block;
   margin-top: 0.8rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--pd-muted);
@@ -413,7 +413,7 @@
 }
 .cc-outcome__label {
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -513,4 +513,27 @@
 .cc-outcome__meta {
   font-size: 0.85rem;
   color: var(--pd-muted);
+}
+
+/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
+
+.cc-brief__more {
+  margin-top: 1.75rem;
+  max-width: 54ch;
+}
+
+.cc-brief__more .st-notes {
+  grid-template-columns: 1fr;
+}
+
+/* Each screen in the strip is named under its counter, at the screen's own
+   width so a long name wraps instead of widening the card. */
+.cc-strip__cap {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink);
 }

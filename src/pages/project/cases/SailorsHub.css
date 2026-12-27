@@ -2,7 +2,7 @@
 
 .sh-kicker {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -12,7 +12,7 @@
 
 .sh-section-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.4rem, 4.6vw, 3.8rem);
+  font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -30,7 +30,7 @@
   column-gap: clamp(2.5rem, 7vw, 7rem);
   row-gap: clamp(2rem, 5vh, 3rem);
   padding-top: var(--pd-top);
-  padding-bottom: clamp(3.5rem, 9vh, 6rem);
+  padding-bottom: var(--pd-section);
 }
 .sh-hero__back {
   grid-area: back;
@@ -78,7 +78,7 @@
   max-width: 44ch;
   margin-bottom: 2rem;
   font-size: clamp(1.02rem, 1.25vw, 1.2rem);
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
@@ -105,7 +105,7 @@
 }
 .sh-log__head dt {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -139,7 +139,7 @@
 }
 .sh-entry__label {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -154,7 +154,7 @@
 
 .sh-entry__title {
   font-family: var(--font-serif);
-  font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+  font-size: var(--pd-h2);
   line-height: 1.05;
   color: var(--ink);
 }
@@ -162,7 +162,7 @@
 .sh-entry__text {
   max-width: 58ch;
   font-size: clamp(1.02rem, 1.25vw, 1.18rem);
-  line-height: 1.85;
+  line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
@@ -174,7 +174,7 @@
 }
 
 .sh-sea__head {
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
 .sh-sea__line {
@@ -452,4 +452,31 @@
   .sh-entry__text {
     grid-column: auto;
   }
+}
+
+/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
+
+/* Entries that carry lists rather than one paragraph: the paragraph size
+   stays for the original text; the lists set their own. */
+.sh-entry__text > :is(.st-overview, .st-role, .st-problems, .st-goals, .st-notes, .st-audience) {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.sh-entry__text .st-overview__text {
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.sh-entry__text .st-sub {
+  margin-top: 2.5rem;
+}
+
+.pd--sailorshub {
+  --st-title-size: var(--pd-h2);
+}
+
+.sh-sea .st-screens {
+  margin-top: clamp(1.5rem, 3.5vw, 3rem);
 }

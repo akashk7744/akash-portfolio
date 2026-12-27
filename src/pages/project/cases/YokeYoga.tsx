@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   BackLink,
@@ -13,6 +13,22 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  ScreenNotes,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './YokeYoga.css';
 
 /* Yoke Yoga - "the feed".
@@ -31,6 +47,8 @@ interface Beat {
   kicker: string;
   title: string;
   body: string;
+  /** Lists that follow the beat's text, such as the challenge's problems. */
+  more?: ReactNode;
   /** Rendered as a section heading (h2) or as a process step (h3). */
   level: 2 | 3;
   shot: number;
@@ -40,6 +58,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = factsOf(detail);
   const wide = useMediaQuery('(min-width: 900px)');
+  const cs = detail.caseStudy;
 
   const beats = useMemo<Beat[]>(() => {
     const at = (i: number) => Math.min(i + 2, Math.max(shots.length - 1, 0));
@@ -49,6 +68,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
         kicker: 'The Problem',
         title: 'Challenge',
         body: detail.challenge,
+        more: cs && <Problems cs={cs} />,
         level: 2,
         shot: at(0),
       },
@@ -69,7 +89,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
         shot: at(i + 2),
       })),
     ];
-  }, [detail, shots.length]);
+  }, [detail, shots.length, cs]);
 
   return (
     <>
@@ -119,6 +139,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
               title={detail.title}
               open={open}
               priority
+              caption={cs?.captions?.[0]}
               className="yk-pano__half"
             />
             <ShotButton
@@ -127,17 +148,72 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
               title={detail.title}
               open={open}
               priority
+              caption={cs?.captions?.[1]}
               className="yk-pano__half"
             />
           </Enter>
         )}
       </section>
 
+      {cs && (
+        <>
+          {/* ── Before the first video: the product, my part, its aims ── */}
+          <StudySection id="role" label="Overview & Role" title="Yoga, one short video at a time" className="yk-study">
+            <div className="st-intro">
+              <Overview cs={cs} />
+              <div>
+                <StudySub>My role</StudySub>
+                <Role cs={cs} />
+              </div>
+            </div>
+          </StudySection>
+
+          <StudySection id="goals" label="Project Goals" title="What the practice is for" className="yk-study">
+            <Goals cs={cs} />
+            <StudySub id="research">Research &amp; discovery</StudySub>
+            <Discovery cs={cs} />
+            <StudySub id="audience">Who it’s for</StudySub>
+            <Audience cs={cs} />
+          </StudySection>
+        </>
+      )}
+
       {/* ── The feed ─────────────────────────────────────────────────── */}
       {wide ? (
         <FeedWide beats={beats} shots={shots} title={detail.title} open={open} />
       ) : (
-        <FeedNarrow beats={beats} shots={shots} title={detail.title} open={open} />
+        <FeedNarrow beats={beats} shots={shots} title={detail.title} open={open} captions={cs?.captions} />
+      )}
+
+      {cs && (
+        <>
+          {/* ── Every screen, named ────────────────────────────────────── */}
+          <div className="pd-wrap yk-notes" id="screens">
+            <ScreenNotes cs={cs} open={open} />
+          </div>
+
+          {/* ── The features, as a set of practice cards ─────────────── */}
+          <StudySection id="features" label="Key Features" title="Built for a daily habit" layout="stack" className="yk-study">
+            <Features cs={cs} look="cards" />
+          </StudySection>
+
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="How the app is laid out"
+            layout="stack"
+            className="yk-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+
+          <StudySection id="system" label="Design System" title="Saffron and parchment" className="yk-study">
+            <Palette cs={cs} />
+          </StudySection>
+        </>
       )}
 
       {/* ── Outcome ──────────────────────────────────────────────────── */}
@@ -154,6 +230,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
               <LiveStatus detail={detail} />
               <ToolTags tools={detail.tools} />
             </Reveal>
+            {cs && <Impact cs={cs} />}
           </div>
         </div>
       </section>
@@ -173,6 +250,7 @@ function BeatText({ beat, index, total }: { beat: Beat; index: number; total: nu
       </p>
       <Heading className={`yk-beat__title yk-beat__title--${beat.level}`}>{beat.title}</Heading>
       <p className="yk-beat__body">{beat.body}</p>
+      {beat.more}
     </>
   );
 }
@@ -277,11 +355,13 @@ function FeedNarrow({
   shots,
   title,
   open,
+  captions,
 }: {
   beats: Beat[];
   shots: string[];
   title: string;
   open: (i: number) => void;
+  captions?: string[];
 }) {
   return (
     <section className="yk-feed yk-feed--narrow pd-wrap" aria-label="The story, screen by screen">
@@ -294,6 +374,7 @@ function FeedNarrow({
               index={beat.shot}
               title={title}
               open={open}
+              caption={captions?.[beat.shot]}
               className="yk-beat__shot"
             />
             <div className="yk-beat__text">

@@ -59,7 +59,7 @@ export default function ProjectDetail() {
   const closeShot = useCallback(() => setShot(null), []);
   const shotAlt = useCallback(
     (i: number) => {
-      const caption = entry?.captions?.[i];
+      const caption = entry?.captions?.[i] ?? detail?.caseStudy?.captions?.[i];
       const title = detail?.title ?? 'Project';
       return caption ? `${title} - ${caption}` : `${title} screen ${i + 1}`;
     },

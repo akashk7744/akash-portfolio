@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   BackLink,
   Enter,
@@ -11,6 +11,20 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  SiteMap,
+  StudySub,
+} from '../study';
 import './Pinion.css';
 
 /* Pinion - "the strata".
@@ -24,18 +38,27 @@ import './Pinion.css';
 function Stratum({
   id,
   depth,
+  of,
   label,
   children,
   className,
 }: {
   id: string;
   depth: number;
+  /** How many horizons sit above bedrock, so each takes its share of the
+      darkening from surface to depth. */
+  of?: number;
   label: string;
   children: ReactNode;
   className?: string;
 }) {
+  const shade = of ? ({ '--pn-shade': depth / of } as CSSProperties) : undefined;
   return (
-    <section className={`pn-stratum pn-stratum--${depth} ${className ?? ''}`} id={id}>
+    <section
+      className={`pn-stratum pn-stratum--${depth} ${of ? 'pn-stratum--graded' : ''} ${className ?? ''}`}
+      id={id}
+      style={shade}
+    >
       <div className="pd-wrap pn-stratum__inner">
         <div className="pn-core" aria-hidden="true">
           <span className="pn-core__mark" />
@@ -52,6 +75,13 @@ function Stratum({
 
 export default function Pinion({ detail, back, issue }: CaseProps) {
   const facts = [...factsOf(detail), { label: 'Year', value: detail.year }];
+  const cs = detail.caseStudy;
+
+  /* With the case study there are ten horizons above bedrock, not three:
+     each is numbered by its place and shaded by its depth. */
+  const of = cs ? 10 : undefined;
+  let d = 0;
+  const next = () => ++d;
 
   return (
     <div className="pn">
@@ -99,16 +129,32 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
       </section>
 
       {/* ── Horizons ──────────────────────────────────────────────────── */}
-      <Stratum id="challenge" depth={1} label="The Problem">
+      {cs && (
+        <Stratum id="role" depth={next()} of={of} label="Overview & Role">
+          <Reveal>
+            <h2 className="pn-title">
+              <MaskWords text="Overview" />
+            </h2>
+          </Reveal>
+          <div className="pn-study">
+            <Overview cs={cs} />
+            <StudySub>My role</StudySub>
+            <Role cs={cs} />
+          </div>
+        </Stratum>
+      )}
+
+      <Stratum id="challenge" depth={next()} of={of} label="The Problem">
         <Reveal>
           <h2 className="pn-title">
             <MaskWords text="Challenge" />
           </h2>
         </Reveal>
         <FadeWords text={detail.challenge} className="pn-statement" />
+        {cs && <Problems cs={cs} className="pn-study" />}
       </Stratum>
 
-      <Stratum id="approach" depth={2} label="The Solution">
+      <Stratum id="approach" depth={next()} of={of} label="The Solution">
         <Reveal>
           <h2 className="pn-title">
             <MaskWords text="Approach" />
@@ -117,7 +163,38 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
         <FadeWords text={detail.approach} className="pn-statement" />
       </Stratum>
 
-      <Stratum id="process" depth={3} label="Design Process">
+      {cs && (
+        <>
+          <Stratum id="goals" depth={next()} of={of} label="Project Goals">
+            <Reveal>
+              <h2 className="pn-title">Goals</h2>
+            </Reveal>
+            <div className="pn-study">
+              <Goals cs={cs} />
+            </div>
+          </Stratum>
+
+          <Stratum id="research" depth={next()} of={of} label="Research & Discovery">
+            <Reveal>
+              <h2 className="pn-title">Discovery</h2>
+            </Reveal>
+            <div className="pn-study">
+              <Discovery cs={cs} />
+            </div>
+          </Stratum>
+
+          <Stratum id="audience" depth={next()} of={of} label="Target Audience">
+            <Reveal>
+              <h2 className="pn-title">Audience</h2>
+            </Reveal>
+            <div className="pn-study">
+              <Audience cs={cs} />
+            </div>
+          </Stratum>
+        </>
+      )}
+
+      <Stratum id="process" depth={next()} of={of} label="Design Process">
         <Reveal>
           <h2 className="pn-title">How we got there</h2>
         </Reveal>
@@ -132,7 +209,39 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
         </ol>
       </Stratum>
 
-      <Stratum id="outcome" depth={4} label="The Impact" className="pn-bedrock">
+      {cs && (
+        <>
+          <Stratum id="features" depth={next()} of={of} label="Key Features">
+            <Reveal>
+              <h2 className="pn-title">Features</h2>
+            </Reveal>
+            <div className="pn-study">
+              <Features cs={cs} />
+            </div>
+          </Stratum>
+
+          <Stratum id="structure" depth={next()} of={of} label="Information Architecture">
+            <Reveal>
+              <h2 className="pn-title">Structure</h2>
+            </Reveal>
+            <div className="pn-study st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </Stratum>
+
+          <Stratum id="system" depth={next()} of={of} label="Design System">
+            <Reveal>
+              <h2 className="pn-title">Design system</h2>
+            </Reveal>
+            <div className="pn-study">
+              <Palette cs={cs} />
+            </div>
+          </Stratum>
+        </>
+      )}
+
+      <Stratum id="outcome" depth={next()} label="The Impact" className="pn-bedrock">
         <Reveal>
           <h2 className="pn-title">
             <MaskWords text="Outcome" />
@@ -144,6 +253,7 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
           <ToolTags tools={detail.tools} />
           <LiveCta detail={detail} />
         </Reveal>
+        {cs && <Impact cs={cs} />}
       </Stratum>
     </div>
   );

@@ -41,7 +41,7 @@
 
 .sl-kicker {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 
 .sl-h2 {
   font-family: var(--font-serif);
-  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  font-size: var(--pd-h2);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -61,7 +61,7 @@
 .sl-night dt,
 .sl-night .sl-rating__label {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -72,7 +72,7 @@
 
 .sl-hero {
   padding-top: var(--pd-top);
-  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+  padding-bottom: var(--pd-section);
 }
 
 .sl-hero__back {
@@ -129,7 +129,7 @@
   max-width: 36ch;
   margin-bottom: 2rem;
   font-size: clamp(1.02rem, 1.25vw, 1.18rem);
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
@@ -168,8 +168,9 @@
 
 /* ── Rating ────────────────────────────────────────────────────────────── */
 
+/* The role chapter below pads its own top: one gap, not two. */
 .sl-rating {
-  padding-bottom: clamp(3rem, 8vw, 6rem);
+  padding-bottom: 0;
 }
 
 .sl-rating__row {
@@ -217,7 +218,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(2rem, 6vw, 7rem);
   align-items: start;
-  padding-block: clamp(2rem, 6vw, 5rem) clamp(4rem, 9vw, 8rem);
+  /* Top only - the goals chapter after it pads its own top. */
+  padding-top: var(--pd-section);
 }
 
 .sl-voice .sl-h2 {
@@ -225,7 +227,7 @@
 }
 
 .sl-voice--answer {
-  margin-top: clamp(8rem, 18vw, 16rem);
+  margin-top: clamp(2rem, 5vw, 4.5rem);
   padding-left: clamp(2rem, 4vw, 4rem);
   border-left: 1px solid var(--pd-hair-strong);
 }
@@ -244,7 +246,7 @@
 /* Night holds for the heading, then the sky warms through dusk to the day
    the rest of the page is set in. */
 .sl-horizon {
-  padding-bottom: clamp(5rem, 12vw, 10rem);
+  padding-bottom: clamp(2rem, 5vw, 4.5rem);
   background: linear-gradient(
     to bottom,
     var(--sl-night) 0%,
@@ -255,7 +257,7 @@
 }
 
 .sl-horizon__head {
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.75rem);
 }
 
 /* Each screen a step higher than the last. */
@@ -281,12 +283,13 @@
 
 /* ── Process ───────────────────────────────────────────────────────────── */
 
+/* The notes above end flush, so this is the one gap between them. */
 .sl-process {
-  padding-top: clamp(1rem, 3vw, 2.5rem);
+  padding-top: var(--pd-section);
 }
 
 .sl-process__head {
-  margin-bottom: clamp(3rem, 6vw, 5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 /* The staircase carries on in daylight: each step's rule sits higher than
@@ -338,7 +341,7 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: clamp(2rem, 6vw, 6rem);
   align-items: start;
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
 }
 
 .sl-outcome__badge {
@@ -491,4 +494,16 @@
   .sl-steps {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ── Case-study chapters (study.tsx): the serif voice, a size larger ──── */
+
+.pd--soul33 {
+  --st-title-size: var(--pd-h2);
+  --st-title-track: -0.015em;
+}
+
+.sl-notes.st-screens {
+  margin-top: 0;
+  padding-block: clamp(1rem, 2vw, 1.5rem) 0;
 }

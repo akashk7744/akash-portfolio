@@ -11,6 +11,21 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './LandRecords.css';
 
 /* LandRecords.ai - "the sheet".
@@ -34,6 +49,19 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
 
   /* Grid squares for the process, read across then down: A1 B1 / A2 B2. */
   const ref = (i: number) => `${COLS[i % 2]}${ROWS[Math.floor(i / 2)]}`;
+  const cs = detail.caseStudy;
+
+  /* More layers under the brief: the problem in detail, the goals, what
+     informed them and who they serve. Stacked like the first two, offset
+     left and right, but never covering one another. */
+  const layers = cs
+    ? [
+        { id: 'problems', tab: 'The Problem, in Detail', title: 'Problems', body: <Problems cs={cs} /> },
+        { id: 'goals', tab: 'Project Goals', title: 'Goals', body: <Goals cs={cs} /> },
+        { id: 'research', tab: 'Research & Discovery', title: 'Discovery', body: <Discovery cs={cs} /> },
+        { id: 'audience', tab: 'Target Audience', title: 'Audience', body: <Audience cs={cs} /> },
+      ]
+    : [];
 
   return (
     <>
@@ -86,6 +114,19 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
         </div>
       </section>
 
+      {/* ── The legend: what the platform is, and my part in it ───────── */}
+      {cs && (
+        <StudySection id="role" label="Overview & Role" title="The legend" className="lr-study">
+          <div className="st-intro">
+            <Overview cs={cs} />
+            <div>
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
+            </div>
+          </div>
+        </StudySection>
+      )}
+
       {/* ── Layers ────────────────────────────────────────────────────── */}
       <section className="lr-layers pd-wrap">
         <Reveal as="article" className="lr-layer lr-layer--base">
@@ -113,6 +154,26 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
         </Reveal>
       </section>
 
+      {layers.length > 0 && (
+        <section className="lr-stack pd-wrap" aria-label="More layers">
+          {layers.map((l, i) => (
+            <Reveal
+              as="article"
+              key={l.id}
+              className={`lr-layer lr-layer--stack lr-layer--${i % 2 ? 'right' : 'left'}`}
+            >
+              <span id={l.id} className="lr-anchor" />
+              <header className="lr-layer__tab">
+                <span>Layer {pad2(i + 3)}</span>
+                <span>{l.tab}</span>
+              </header>
+              <h2 className="lr-layer__title">{l.title}</h2>
+              {l.body}
+            </Reveal>
+          ))}
+        </section>
+      )}
+
       {/* ── Process in grid squares ───────────────────────────────────── */}
       <section className="lr-process pd-wrap" id="process">
         <Reveal className="lr-process__head">
@@ -130,6 +191,31 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
         </ol>
       </section>
 
+      {cs && (
+        <>
+          <StudySection id="features" label="Key Features" title="What the tools do" className="lr-study">
+            <Features cs={cs} />
+          </StudySection>
+
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="The lie of the land"
+            layout="stack"
+            className="lr-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+
+          <StudySection id="system" label="Design System" title="Tokens on the sheet" className="lr-study">
+            <Palette cs={cs} />
+          </StudySection>
+        </>
+      )}
+
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="lr-outcome pd-wrap" id="outcome">
         <Reveal>
@@ -142,6 +228,7 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
           <LiveStatus detail={detail} />
           <ToolTags tools={detail.tools} />
         </Reveal>
+        {cs && <Impact cs={cs} />}
       </section>
     </>
   );

@@ -5,7 +5,7 @@
   align-items: baseline;
   gap: 0.7rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -21,7 +21,7 @@
 
 .rw-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+  font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -52,7 +52,7 @@
   max-width: 46ch;
   margin-bottom: 2rem;
   font-size: clamp(1.02rem, 1.2vw, 1.15rem);
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
@@ -75,7 +75,7 @@
 }
 .rw-readouts dt {
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -92,7 +92,7 @@
 
 .rw-gauge {
   position: relative;
-  margin-top: clamp(5rem, 12vw, 9rem);
+  margin-top: var(--pd-section);
   padding-left: clamp(2.5rem, 4vw, 3.5rem);
 }
 
@@ -125,14 +125,14 @@
 }
 
 .rw-passage + .rw-passage {
-  margin-top: clamp(4rem, 9vw, 6.5rem);
+  margin-top: var(--pd-section);
 }
 
 .rw-passage__text {
   max-width: 54ch;
   margin-top: 1.4rem;
   font-size: clamp(1.03rem, 1.25vw, 1.18rem);
-  line-height: 1.85;
+  line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
@@ -233,7 +233,7 @@
 
 .rw-outcome {
   margin-top: var(--pd-section);
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
   background: color-mix(in srgb, var(--accent) 10%, var(--cream));
 }
 
@@ -316,4 +316,25 @@
   .rw-shot {
     border-radius: 1rem;
   }
+}
+
+/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
+
+.rw-passage--lead,
+.rw-passage--after {
+  margin-top: var(--pd-section);
+  padding-left: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.rw-passage__study {
+  margin-top: 1.6rem;
+}
+
+.rw-notes {
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+/* The features read like meter readings: rows on a faint aqua ground. */
+.rw-study .st-features--rows .st-feature {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }

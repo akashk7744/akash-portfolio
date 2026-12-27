@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   BackLink,
   Enter,
@@ -11,6 +12,19 @@ import {
 } from '../shared';
 import { pad2, type CaseProps } from '../utils';
 import { intrinsicValueCaptions } from './meta';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  SiteMap,
+} from '../study';
 import './IntrinsicValue.css';
 
 /* IntrinsicValue.ai - "the broadsheet".
@@ -27,10 +41,26 @@ function pullQuote(text: string) {
   return m ? m[1] : null;
 }
 
+/** A broadsheet section: the heavy-ruled caps head the page already uses for
+    its figures and its ledger, over whatever the section holds. */
+function Column({ id, head, children }: { id: string; head: string; children: ReactNode }) {
+  return (
+    <section className="iv-study pd-wrap" id={id}>
+      <Reveal>
+        <h2 className="iv-section">{head}</h2>
+      </Reveal>
+      {children}
+    </section>
+  );
+}
+
 export default function IntrinsicValue({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const [lead, ...figures] = shots;
   const quote = pullQuote(detail.heroDesc);
+  const cs = detail.caseStudy;
+  const note = (i: number) =>
+    cs?.captions?.[i] ? <span className="iv-fig__note">{cs.captions[i]}</span> : null;
 
   return (
     <>
@@ -78,8 +108,22 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
           />
           <figcaption className="iv-fig__cap">
             <span>Fig. 1</span> {intrinsicValueCaptions[0]}
+            {note(0)}
           </figcaption>
         </Reveal>
+      )}
+
+      {/* ── Overview and role, in two columns ─────────────────────────── */}
+      {cs && (
+        <Column id="role" head="Overview & Role">
+          <div className="iv-split">
+            <Overview cs={cs} />
+            <div>
+              <p className="iv-head__kicker">My role</p>
+              <Role cs={cs} />
+            </div>
+          </div>
+        </Column>
       )}
 
       {/* ── The brief: two columns and a sidebar ──────────────────────── */}
@@ -91,6 +135,7 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
               Challenge
             </h2>
             <p className="iv-columns__text iv-columns__text--lede">{detail.challenge}</p>
+            {cs && <Problems cs={cs} className="iv-columns__problems" />}
             <h2 className="iv-head" id="approach">
               <span className="iv-head__kicker">The Solution</span>
               Approach
@@ -138,6 +183,35 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
         </Reveal>
       )}
 
+      {/* ── Goals, discovery and readers: three ruled columns ─────────── */}
+      {cs && (
+        <Column id="goals" head="Goals · Discovery · Audience">
+          <div className="iv-three">
+            <div>
+              <h3 className="iv-head">
+                <span className="iv-head__kicker">Project Goals</span>
+                Goals
+              </h3>
+              <Goals cs={cs} />
+            </div>
+            <div id="research">
+              <h3 className="iv-head">
+                <span className="iv-head__kicker">Research &amp; Discovery</span>
+                Discovery
+              </h3>
+              <Discovery cs={cs} />
+            </div>
+            <div id="audience">
+              <h3 className="iv-head">
+                <span className="iv-head__kicker">Target Audience</span>
+                Audience
+              </h3>
+              <Audience cs={cs} />
+            </div>
+          </div>
+        </Column>
+      )}
+
       {/* ── Figures ───────────────────────────────────────────────────── */}
       {figures.length > 0 && (
         <section className="iv-figures pd-wrap" id="screens">
@@ -159,12 +233,20 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
                   />
                   <figcaption className="iv-fig__cap">
                     <span>Fig. {i + 1}</span> {intrinsicValueCaptions[i]}
+                    {note(i)}
                   </figcaption>
                 </Reveal>
               );
             })}
           </div>
         </section>
+      )}
+
+      {/* ── Features as a ledger of their own ─────────────────────────── */}
+      {cs && (
+        <Column id="features" head="Key Features">
+          <Features cs={cs} look="table" />
+        </Column>
       )}
 
       {/* ── Process as a ledger ───────────────────────────────────────── */}
@@ -196,6 +278,20 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
         </Reveal>
       </section>
 
+      {cs && (
+        <>
+          <Column id="structure" head="Information Architecture">
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </Column>
+          <Column id="system" head="Design System">
+            <Palette cs={cs} />
+          </Column>
+        </>
+      )}
+
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="iv-outcome pd-wrap" id="outcome">
         <Reveal className="iv-outcome__inner">
@@ -212,6 +308,7 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
             <LiveCta detail={detail} />
           </div>
         </Reveal>
+        {cs && <Impact cs={cs} className="iv-outcome__impact" />}
       </section>
     </>
   );

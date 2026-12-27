@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { observeReveal } from '@/hooks/useReveal';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -15,6 +15,22 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import type { CaseStudy } from '@/types';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './ClinicalCompass.css';
 
 /* Clinical Compass MD - "the record".
@@ -30,6 +46,7 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
   const shots = detail.screenshots ?? [];
   const facts = factsOf(detail);
   const stack = shots.slice(0, 3);
+  const cs = detail.caseStudy;
 
   return (
     <>
@@ -71,6 +88,7 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
                   title={detail.title}
                   open={open}
                   priority={i === 0}
+                  caption={cs?.captions?.[i]}
                   className="cc-stack__shot"
                 />
               </Enter>
@@ -91,7 +109,7 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
       </section>
 
       {/* ── Brief beside a sticky index ───────────────────────────────── */}
-      <Brief challenge={detail.challenge} approach={detail.approach} />
+      <Brief challenge={detail.challenge} approach={detail.approach} cs={cs} />
 
       {/* ── Process as the app's stepper ──────────────────────────────── */}
       <section className="cc-process pd-wrap" id="process">
@@ -102,8 +120,36 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
         <Stepper steps={detail.process} />
       </section>
 
+      {cs && (
+        <>
+          {/* ── Features as a ledger: problem, solution, benefit ───────── */}
+          <StudySection id="features" label="Key Features" title="Built for the point of care" className="cc-study">
+            <Features cs={cs} />
+          </StudySection>
+
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="From search to letter"
+            layout="stack"
+            className="cc-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+        </>
+      )}
+
       {/* ── The screens, one strip ────────────────────────────────────── */}
-      {shots.length > 0 && <Strip shots={shots} title={detail.title} open={open} />}
+      {shots.length > 0 && <Strip shots={shots} title={detail.title} open={open} captions={cs?.captions} />}
+
+      {cs && (
+        <StudySection id="system" label="Design System" title="Midnight and paper" className="cc-study">
+          <Palette cs={cs} />
+        </StudySection>
+      )}
 
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="cc-outcome pd-wrap" id="outcome">
@@ -113,6 +159,7 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
             <h2 className="cc-title">Outcome</h2>
           </Reveal>
           <FadeWords text={detail.outcome} className="cc-outcome__text" />
+          {cs && <Impact cs={cs} />}
         </div>
         <Reveal className="cc-outcome__side" delay={0.1}>
           <div className="cc-outcome__app">
@@ -164,18 +211,59 @@ function Stepper({ steps }: { steps: { title: string; desc: string }[] }) {
   );
 }
 
-const BRIEF_IDS = ['challenge', 'approach'];
+interface BriefItem {
+  id: string;
+  kicker: string;
+  title: string;
+  body?: string;
+  more?: ReactNode;
+}
 
-/** Challenge and approach, with an index that marks which one is being read. */
-function Brief({ challenge, approach }: { challenge: string; approach: string }) {
-  const items = [
-    { id: 'challenge', kicker: 'The Problem', title: 'Challenge', body: challenge },
+/** The brief, with an index that marks which part is being read: the original
+    challenge and approach, and the case study's overview, goals, discovery
+    and audience around them. */
+function Brief({ challenge, approach, cs }: { challenge: string; approach: string; cs?: CaseStudy }) {
+  const items: BriefItem[] = [
+    ...(cs
+      ? [
+          {
+            id: 'role',
+            kicker: 'Overview & Role',
+            title: 'Overview',
+            more: (
+              <>
+                <Overview cs={cs} />
+                <StudySub>My role</StudySub>
+                <Role cs={cs} />
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'challenge',
+      kicker: 'The Problem',
+      title: 'Challenge',
+      body: challenge,
+      more: cs && <Problems cs={cs} />,
+    },
     { id: 'approach', kicker: 'The Solution', title: 'Approach', body: approach },
+    ...(cs
+      ? [
+          { id: 'goals', kicker: 'Project Goals', title: 'Goals', more: <Goals cs={cs} /> },
+          { id: 'research', kicker: 'Research & Discovery', title: 'Discovery', more: <Discovery cs={cs} /> },
+          { id: 'audience', kicker: 'Target Audience', title: 'Audience', more: <Audience cs={cs} /> },
+        ]
+      : []),
   ];
+  const ids = items.map((it) => it.id).join(' ');
   const [active, setActive] = useState(items[0].id);
 
   useEffect(() => {
-    const els = BRIEF_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const els = ids
+      .split(' ')
+      .map((id) => document.getElementById(id))
+      .filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
@@ -184,7 +272,7 @@ function Brief({ challenge, approach }: { challenge: string; approach: string })
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [ids]);
 
   return (
     <section className="cc-brief pd-wrap" aria-label="Brief">
@@ -207,7 +295,8 @@ function Brief({ challenge, approach }: { challenge: string; approach: string })
                 <MaskWords text={it.title} />
               </h2>
             </Reveal>
-            <FadeWords text={it.body} className="cc-brief__text" />
+            {it.body && <FadeWords text={it.body} className="cc-brief__text" />}
+            {it.more && <div className="cc-brief__more">{it.more}</div>}
           </article>
         ))}
       </div>
@@ -224,10 +313,12 @@ function Strip({
   shots,
   title,
   open,
+  captions,
 }: {
   shots: string[];
   title: string;
   open: (i: number) => void;
+  captions?: string[];
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
@@ -291,10 +382,18 @@ function Strip({
       <ul className="cc-strip__track" ref={ref} onScroll={sync}>
         {shots.map((src, i) => (
           <li key={src} className="cc-strip__item">
-            <ShotButton src={src} index={i} title={title} open={open} className="cc-strip__shot" />
+            <ShotButton
+              src={src}
+              index={i}
+              title={title}
+              open={open}
+              caption={captions?.[i]}
+              className="cc-strip__shot"
+            />
             <span className="cc-strip__num" aria-hidden="true">
               {pad2(i + 1)} / {pad2(shots.length)}
             </span>
+            {captions?.[i] && <span className="cc-strip__cap">{captions[i]}</span>}
           </li>
         ))}
       </ul>

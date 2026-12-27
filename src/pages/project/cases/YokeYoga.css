@@ -7,9 +7,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center;
   gap: clamp(2.5rem, 6vw, 6rem);
-  min-height: min(100svh, 62rem);
   padding-top: var(--pd-top);
-  padding-bottom: clamp(3rem, 8vh, 6rem);
+  padding-bottom: var(--pd-section);
 }
 
 .yk-hero__copy {
@@ -25,7 +24,7 @@
   gap: 0.6rem;
   margin-top: clamp(2rem, 6vh, 3.5rem);
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -68,7 +67,7 @@
 }
 .yk-facts dt {
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -200,10 +199,11 @@
   list-style: none;
 }
 
-/* Each beat holds the reader for most of a screen, so the frame beside it has
-   time to settle on its image. Beats not being read step back. */
+/* Each beat holds the reader for a good part of a screen - long enough for
+   the frame beside it to settle on its image, short enough that a two-line
+   beat isn't an island in empty space. Beats not being read step back. */
 .yk-beat {
-  min-height: 66vh;
+  min-height: 42vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -220,8 +220,20 @@
 :root[data-theme='dark'] .yk-beat:not(.is-active) {
   opacity: 0.72;
 }
+/* On cream no opacity keeps the small labels at AA, so the beats step back by
+   colour instead: everything in them takes the muted ink (5:1), and the
+   active beat returns to full ink and accent. */
+:root:not([data-theme='dark']) .yk-beat {
+  opacity: 1;
+}
+:root:not([data-theme='dark']) .yk-beat:not(.is-active) * {
+  color: var(--pd-muted);
+}
+.yk-beat :is(h2, h3, p, span, li) {
+  transition: color 0.5s var(--ease-expo);
+}
 .yk-beat:last-child {
-  min-height: 60vh;
+  min-height: 42vh;
 }
 
 .yk-beat__kicker {
@@ -230,7 +242,7 @@
   gap: 0.8rem;
   margin-bottom: 0.9rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -250,17 +262,17 @@
   margin-bottom: 1.2rem;
 }
 .yk-beat__title--2 {
-  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  font-size: var(--pd-h2);
   letter-spacing: -0.015em;
 }
 .yk-beat__title--3 {
-  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+  font-size: var(--pd-h3);
 }
 
 .yk-beat__body {
   max-width: 50ch;
   font-size: clamp(1.02rem, 1.25vw, 1.18rem);
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
@@ -269,11 +281,11 @@
 
 .yk-feed--narrow {
   display: block;
-  padding-top: clamp(3rem, 8vw, 5rem);
+  padding-top: var(--pd-section);
 }
 .yk-feed--narrow .yk-feed__beats {
   display: grid;
-  gap: clamp(3rem, 9vw, 4.5rem);
+  gap: var(--pd-section);
 }
 
 /* Screen and heading side by side, body full width beneath - a phone keeps a
@@ -322,12 +334,18 @@
   grid-column: 1 / -1;
   max-width: 60ch;
 }
+/* The text wrapper is display: contents here, so the problem list would
+   otherwise auto-place into the thumbnail column (~7 characters a line). */
+.yk-beat--narrow .st-problems {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+}
 
 /* ── Outcome ───────────────────────────────────────────────────────────── */
 
 .yk-outcome {
   margin-top: var(--pd-section);
-  padding-block: var(--pd-section);
+  padding-block: var(--pd-band);
   background: color-mix(in srgb, var(--accent) 13%, var(--cream));
 }
 
@@ -340,7 +358,7 @@
 
 .yk-outcome__title {
   font-family: var(--font-serif);
-  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+  font-size: var(--pd-h2);
   line-height: 1;
   letter-spacing: -0.015em;
   color: var(--ink);
@@ -395,4 +413,20 @@
   border-radius: 22%;
   margin-bottom: 1.5rem;
   box-shadow: 0 1rem 2rem -1.25rem color-mix(in srgb, var(--pd-shadow-base) 90%, #000);
+}
+
+/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
+
+/* Practice cards on a warm saffron wash, the colour of the app's own ground. */
+.yk-study .st-features--cards .st-feature {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--cream));
+}
+
+.yk-notes {
+  padding-top: clamp(2rem, 4vw, 3rem);
+}
+
+.yk-beat .st-problems {
+  margin-top: 1.75rem;
 }

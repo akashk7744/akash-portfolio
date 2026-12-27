@@ -22,6 +22,22 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  ScreenNotes,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './ReWater.css';
 
 /* Plataforma RE Water - "the flow".
@@ -43,6 +59,7 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
   const reduce = useReducedMotion();
   const wide = useMediaQuery('(min-width: 961px)');
   const drift = !reduce && wide;
+  const cs = detail.caseStudy;
 
   /* Two streams, two speeds: the left one lags, the right one leads. */
   const { scrollYProgress: flow } = useScroll({
@@ -94,6 +111,23 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
             </Enter>
           </section>
 
+          {/* The source: what the product is, and my part in it. */}
+          {cs && (
+            <section className="rw-passage rw-passage--lead" id="role">
+              <Reveal>
+                <p className="rw-kicker">Overview &amp; Role</p>
+                <h2 className="rw-title">
+                  <MaskWords text="The source" />
+                </h2>
+              </Reveal>
+              <div className="rw-passage__study">
+                <Overview cs={cs} />
+                <StudySub>My role</StudySub>
+                <Role cs={cs} />
+              </div>
+            </section>
+          )}
+
           {/* Challenge and approach share one graduated gauge. */}
           <div className="rw-gauge" ref={gaugeRef}>
             <span className="rw-gauge__tube" aria-hidden="true">
@@ -111,6 +145,7 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
                 </h2>
               </Reveal>
               <FadeWords text={detail.challenge} className="rw-passage__text" />
+              {cs && <Problems cs={cs} />}
             </section>
 
             <section className="rw-passage" id="approach">
@@ -123,6 +158,25 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
               <FadeWords text={detail.approach} className="rw-passage__text" />
             </section>
           </div>
+
+          {/* Downstream of the brief: aims, what informed them, who they serve. */}
+          {cs && (
+            <section className="rw-passage rw-passage--after" id="goals">
+              <Reveal>
+                <p className="rw-kicker">Project Goals</p>
+                <h2 className="rw-title">
+                  <MaskWords text="What it should do" />
+                </h2>
+              </Reveal>
+              <div className="rw-passage__study">
+                <Goals cs={cs} />
+                <StudySub id="research">Research &amp; discovery</StudySub>
+                <Discovery cs={cs} />
+                <StudySub id="audience">Who it’s for</StudySub>
+                <Audience cs={cs} />
+              </div>
+            </section>
+          )}
         </div>
 
         {/* ── The cascade ───────────────────────────────────────────── */}
@@ -144,6 +198,7 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
                         title={detail.title}
                         open={open}
                         priority={i < 2}
+                        caption={cs?.captions?.[i]}
                         className="rw-shot"
                       />
                     </Reveal>
@@ -155,6 +210,12 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
         )}
       </div>
 
+      {cs && (
+        <div className="pd-wrap rw-notes" id="screens">
+          <ScreenNotes cs={cs} open={open} />
+        </div>
+      )}
+
       {/* ── Process: drops filling ────────────────────────────────────── */}
       <section className="rw-process pd-wrap" id="process">
         <Reveal className="rw-process__head">
@@ -163,6 +224,31 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
         </Reveal>
         <Steps steps={detail.process} />
       </section>
+
+      {cs && (
+        <>
+          <StudySection id="features" label="Key Features" title="Clear water, clear numbers" className="rw-study">
+            <Features cs={cs} />
+          </StudySection>
+
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="Where everything flows"
+            layout="stack"
+            className="rw-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+
+          <StudySection id="system" label="Design System" title="Aqua, teal and mist" className="rw-study">
+            <Palette cs={cs} />
+          </StudySection>
+        </>
+      )}
 
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="rw-outcome" id="outcome">
@@ -178,6 +264,7 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
               <ToolTags tools={detail.tools} />
               <LiveCta detail={detail} />
             </Reveal>
+            {cs && <Impact cs={cs} />}
           </div>
           <Reveal className="rw-outcome__mark" delay={0.15}>
             <Mark detail={detail} />

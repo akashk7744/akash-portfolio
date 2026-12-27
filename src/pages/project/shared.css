@@ -14,6 +14,13 @@
   overflow-x: clip;
   isolation: isolate;
 
+  /* One heading scale for every case. Heroes stay each project's own display
+     piece; below them, section titles share a size per breakpoint (30px on a
+     phone, ~34px on a tablet, 48px on a desktop) and sub-titles a step down,
+     so a page never jumps between three sizes of "section heading". */
+  --pd-h2: clamp(1.875rem, 0.9rem + 2.4vw, 3rem);
+  --pd-h3: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+
   --pd-hair: rgba(13, 13, 13, 0.1);
   --pd-hair-strong: rgba(13, 13, 13, 0.2);
   --pd-paper: rgba(255, 255, 255, 0.6);
@@ -21,8 +28,10 @@
      pulled toward the ink of whichever theme is active. */
   --pd-muted: color-mix(in srgb, var(--stone) 70%, var(--ink));
   /* The accent, pulled toward ink so a pale project colour still holds its
-     contrast as text. Lifts automatically in dark mode, where ink is light. */
-  --pd-accent-text: color-mix(in srgb, var(--accent) 80%, var(--ink));
+     contrast as text. 60% is what the palest accents (the IntrinsicValue and
+     Yoke blues and saffrons) need to clear 4.5:1 as 12px labels on cream and
+     on the tinted grounds; dark mode keeps its own, lighter mix below. */
+  --pd-accent-text: color-mix(in srgb, var(--accent) 60%, var(--ink));
   /* Project names: the logo or accent colour, mixed toward the text colour
      just enough to clear 3:1 as display type. The pager's names use the same
      mix, so both are re-valued together per theme. */
@@ -47,8 +56,16 @@
      rotated screenshot is rasterised, and light mode is drawn without one. */
   --pd-edge-style: none;
 
-  --pd-top: clamp(6.5rem, 14vh, 9rem);
-  --pd-section: clamp(4.5rem, 10vw, 8.5rem);
+  /* No site header sits over a case page, so the top only needs room to
+     breathe (and to clear a notch): ~32px on a phone, 56px on a desktop. */
+  --pd-top: calc(clamp(2rem, 1rem + 3vw, 3.5rem) + env(safe-area-inset-top, 0px));
+  /* The gap between major sections: ~28px on a phone, ~42px on a tablet, 64px
+     on a desktop. Sections pad their top edge only, so this is the whole gap
+     between two of them - it never doubles where they meet. */
+  --pd-section: clamp(1.75rem, 0.6rem + 4vw, 4rem);
+  /* A full-bleed band pads its own inside at three quarters of that: with the
+     change of ground, band edge plus padding still reads as one step. */
+  --pd-band: calc(var(--pd-section) * 0.75);
   --pd-wrap: calc(var(--container-wide) + var(--gutter) * 2);
 }
 
@@ -57,6 +74,8 @@
      blues and greens; a little more light ink keeps every name above 4:1
      while the hue stays recognisable. */
   --pd-name-mix: 74%;
+  /* light ink here, so the mix lifts the accent; 80% keeps it vivid */
+  --pd-accent-text: color-mix(in srgb, var(--accent) 80%, var(--ink));
   --pd-hair: rgba(245, 240, 232, 0.14);
   --pd-hair-strong: rgba(245, 240, 232, 0.26);
   --pd-paper: rgba(245, 240, 232, 0.06);
@@ -103,7 +122,7 @@
   align-items: center;
   gap: 0.9rem;
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -156,7 +175,7 @@
   border: 1px solid var(--pd-hair);
   background: var(--pd-paper);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -214,7 +233,7 @@
   background: var(--ink);
   color: var(--cream);
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -291,7 +310,7 @@
   padding: 0.4rem 0.7rem;
   border-radius: 0.375rem;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--charcoal);
   background: color-mix(in srgb, var(--accent) 13%, transparent);
@@ -455,7 +474,7 @@
     0 0.25rem 0.75rem -0.5rem rgba(13, 13, 13, 0.3),
     inset 0 0 0 1px var(--pd-hair);
   font-family: var(--font-ui);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1;
@@ -493,7 +512,7 @@
 .pd-pager {
   max-width: var(--pd-wrap);
   margin-inline: auto;
-  padding: var(--pd-section) var(--gutter) clamp(4rem, 9vh, 7rem);
+  padding: var(--pd-section) var(--gutter);
 }
 
 .pd-pager__inner {
@@ -548,7 +567,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -583,7 +602,7 @@
 
 .pd-pager__meta {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--pd-muted);
@@ -603,7 +622,7 @@
     padding-right: 0;
   }
   .pd-pager__dir {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -653,7 +672,7 @@
 @media (max-width: 600px) {
   .pd-eyebrow,
   .pd-back {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .pd-eyebrow {
     letter-spacing: 0.16em;

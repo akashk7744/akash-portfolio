@@ -13,6 +13,22 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  ScreenNotes,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './CultureMax.css';
 
 /* Culture Max - "the game".
@@ -26,6 +42,7 @@ import './CultureMax.css';
 export default function CultureMax({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = [...factsOf(detail), { label: 'Year', value: detail.year }];
+  const cs = detail.caseStudy;
 
   return (
     <>
@@ -70,6 +87,19 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
         </Reveal>
       </section>
 
+      {/* ── Player one: what the game is, and my part in it ──────────── */}
+      {cs && (
+        <StudySection id="role" label="Overview & Role" title="The game, and my part in it" className="cm-study">
+          <div className="st-intro">
+            <Overview cs={cs} />
+            <div>
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
+            </div>
+          </div>
+        </StudySection>
+      )}
+
       {/* ── The hand ──────────────────────────────────────────────────── */}
       {shots.length > 0 && (
         <section className="cm-deal" id="screens">
@@ -77,7 +107,8 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
             <p className="cm-label">Project Screenshots</p>
             <h2 className="cm-heading">A look inside</h2>
           </Reveal>
-          <Hand shots={shots} title={detail.title} open={open} />
+          <Hand shots={shots} title={detail.title} open={open} captions={cs?.captions} />
+          {cs && <ScreenNotes cs={cs} open={open} className="pd-wrap" />}
         </section>
       )}
 
@@ -90,6 +121,7 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
           <p className="cm-label">The Problem</p>
           <h2 className="cm-qa__title">Challenge</h2>
           <p className="cm-qa__text">{detail.challenge}</p>
+          {cs && <Problems cs={cs} />}
         </Reveal>
         <Reveal as="article" className="cm-qa__card cm-qa__card--a" delay={0.12}>
           <span id="approach" className="cm-qa__anchor" />
@@ -101,6 +133,17 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
           <p className="cm-qa__text">{detail.approach}</p>
         </Reveal>
       </section>
+
+      {/* ── Win conditions, rules and players ─────────────────────────── */}
+      {cs && (
+        <StudySection id="goals" label="Project Goals" title="What winning looks like" className="cm-study">
+          <Goals cs={cs} />
+          <StudySub id="research">Research &amp; discovery</StudySub>
+          <Discovery cs={cs} />
+          <StudySub id="audience">Who’s playing</StudySub>
+          <Audience cs={cs} />
+        </StudySection>
+      )}
 
       {/* ── Levels ────────────────────────────────────────────────────── */}
       <section className="cm-levels" id="process">
@@ -126,6 +169,32 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
         </div>
       </section>
 
+      {cs && (
+        <>
+          {/* ── Game modes ───────────────────────────────────────────── */}
+          <StudySection id="features" label="Key Features" title="Game modes" layout="stack" className="cm-study">
+            <Features cs={cs} look="cards" />
+          </StudySection>
+
+          {/* ── The board: structure, then the colours it is printed in ── */}
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="The map of the game"
+            layout="stack"
+            className="cm-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+          <StudySection id="system" label="Design System" title="The colours on the board" className="cm-study">
+            <Palette cs={cs} />
+          </StudySection>
+        </>
+      )}
+
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="cm-outcome pd-wrap" id="outcome">
         <Reveal className="cm-outcome__head">
@@ -137,6 +206,7 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
           <LiveStatus detail={detail} />
           <ToolTags tools={detail.tools} />
         </Reveal>
+        {cs && <Impact cs={cs} className="cm-outcome__impact" />}
       </section>
     </>
   );
@@ -151,10 +221,12 @@ function Hand({
   shots,
   title,
   open,
+  captions,
 }: {
   shots: string[];
   title: string;
   open: (i: number) => void;
+  captions?: string[];
 }) {
   const ref = useRef<HTMLUListElement>(null);
   const reduce = useReducedMotion();
@@ -176,7 +248,14 @@ function Hand({
             className="cm-hand__card"
             style={{ '--o': o, '--o2': o * o, '--i': i } as CSSProperties}
           >
-            <ShotButton src={src} index={i} title={title} open={open} className="cm-hand__shot" />
+            <ShotButton
+              src={src}
+              index={i}
+              title={title}
+              open={open}
+              caption={captions?.[i]}
+              className="cm-hand__shot"
+            />
           </li>
         );
       })}

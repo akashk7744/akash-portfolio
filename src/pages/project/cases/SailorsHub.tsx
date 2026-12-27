@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, type MotionStyle } from 'framer-motion';
 import {
   BackLink,
@@ -13,6 +13,22 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
+import {
+  Audience,
+  Discovery,
+  Features,
+  Flows,
+  Goals,
+  Impact,
+  Overview,
+  Palette,
+  Problems,
+  Role,
+  ScreenNotes,
+  SiteMap,
+  StudySection,
+  StudySub,
+} from '../study';
 import './SailorsHub.css';
 
 /* SailorsHUB - "the log".
@@ -32,9 +48,45 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
     { label: 'Year', value: detail.year },
   ];
 
-  const entries = [
-    { id: 'challenge', kicker: 'The Problem', title: 'Challenge', body: detail.challenge },
+  const cs = detail.caseStudy;
+
+  /* The brief, entered in the log. The original challenge and approach keep
+     their entries; the case study adds its own, in the order a voyage is
+     planned: the vessel, the problem, the solution, the heading, the
+     soundings taken, and who is on board. */
+  const entries: { id: string; kicker: string; title: string; body: string; more?: ReactNode }[] = [
+    ...(cs
+      ? [
+          {
+            id: 'role',
+            kicker: 'The Vessel & My Role',
+            title: 'Overview',
+            body: '',
+            more: (
+              <>
+                <Overview cs={cs} />
+                <StudySub>My role</StudySub>
+                <Role cs={cs} />
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'challenge',
+      kicker: 'The Problem',
+      title: 'Challenge',
+      body: detail.challenge,
+      more: cs && <Problems cs={cs} />,
+    },
     { id: 'approach', kicker: 'The Solution', title: 'Approach', body: detail.approach },
+    ...(cs
+      ? [
+          { id: 'goals', kicker: 'The Heading', title: 'Goals', body: '', more: <Goals cs={cs} /> },
+          { id: 'research', kicker: 'Soundings', title: 'Discovery', body: '', more: <Discovery cs={cs} /> },
+          { id: 'audience', kicker: 'On Board', title: 'Audience', body: '', more: <Audience cs={cs} /> },
+        ]
+      : []),
   ];
 
   return (
@@ -90,7 +142,10 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
                 <MaskWords text={e.title} />
               </h2>
             </Reveal>
-            <FadeWords text={e.body} className="sh-entry__text" />
+            <div className="sh-entry__text">
+              {e.body && <FadeWords text={e.body} />}
+              {e.more}
+            </div>
           </article>
         ))}
       </section>
@@ -112,6 +167,7 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
                     index={i}
                     title={detail.title}
                     open={open}
+                    caption={cs?.captions?.[i]}
                     className="sh-sea__shot"
                   />
                   <span className="sh-sea__num" aria-hidden="true">
@@ -121,11 +177,40 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
               ))}
             </ul>
           </div>
+          {cs && <ScreenNotes cs={cs} open={open} className="pd-wrap" />}
         </section>
       )}
 
       {/* ── The route ─────────────────────────────────────────────────── */}
       <Route steps={detail.process} />
+
+      {cs && (
+        <>
+          {/* ── What's aboard ───────────────────────────────────────────── */}
+          <StudySection id="features" label="Key Features" title="What’s aboard" className="sh-study">
+            <Features cs={cs} />
+          </StudySection>
+
+          {/* ── The chart: navigation and journeys ─────────────────────── */}
+          <StudySection
+            id="structure"
+            label="Information Architecture"
+            title="The chart"
+            layout="stack"
+            className="sh-study"
+          >
+            <div className="st-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </StudySection>
+
+          {/* ── Signal colours ──────────────────────────────────────────── */}
+          <StudySection id="system" label="Design System" title="Signal colours" className="sh-study">
+            <Palette cs={cs} />
+          </StudySection>
+        </>
+      )}
 
       {/* ── Outcome ───────────────────────────────────────────────────── */}
       <section className="sh-outcome pd-wrap" id="outcome">
@@ -143,6 +228,7 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
             <ToolTags tools={detail.tools} />
             <LiveCta detail={detail} />
           </Reveal>
+          {cs && <Impact cs={cs} />}
         </div>
       </section>
     </>

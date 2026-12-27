@@ -5,7 +5,7 @@
 .pn-kicker,
 .pn-stratum__label {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -14,7 +14,7 @@
 
 .pn-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+  font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -24,7 +24,7 @@
 
 .pn-surface {
   padding-top: var(--pd-top);
-  padding-bottom: clamp(3.5rem, 8vw, 6rem);
+  padding-bottom: var(--pd-section);
 }
 
 .pn-surface__main {
@@ -92,7 +92,7 @@
 }
 .pn-facts dt {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -107,8 +107,10 @@
 
 /* ── Strata ────────────────────────────────────────────────────────────── */
 
+/* each horizon is its own band, so it pads both edges (the band value)
+   and the change of ground marks the step between them */
 .pn-stratum {
-  padding-block: clamp(4rem, 10vw, 7.5rem);
+  padding-block: var(--pd-band);
 }
 .pn-stratum--1 {
   background: color-mix(in srgb, var(--accent) 8%, var(--cream));
@@ -255,7 +257,7 @@
 
 /* The page continues on the plain surface after bedrock. */
 .pd--pinion .pd-pager {
-  padding-top: clamp(3.5rem, 8vw, 5.5rem);
+  padding-top: var(--pd-section);
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
@@ -292,4 +294,29 @@
   .pn-surface__logo {
     margin-bottom: 0;
   }
+}
+
+/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
+
+/* Ten horizons instead of three: each takes its share of the same descent,
+   from the first stratum's tint to the third's - the darkest above bedrock
+   matches the original deepest horizon in either theme. */
+.pn-stratum--graded {
+  background: color-mix(in srgb, var(--accent) calc(5% + 18% * var(--pn-shade)), var(--cream));
+  /* the deeper horizons are darker grounds: secondary text leans further
+     toward ink on them so it still clears 4.5:1 */
+  --pd-muted: color-mix(in srgb, var(--stone) 55%, var(--ink));
+}
+
+:root[data-theme='dark'] .pn-stratum--graded {
+  background: color-mix(in srgb, var(--accent) calc(4% + 12% * var(--pn-shade)), var(--cream));
+}
+
+.pn-study {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+/* The body column is narrow: features read name over their three parts. */
+.pn .st-features--rows .st-feature {
+  grid-template-columns: minmax(0, 1fr);
 }

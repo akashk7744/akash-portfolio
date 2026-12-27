@@ -6,26 +6,47 @@ import type { Chapter } from '../utils';
 
 export const clinicalCompassChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
   { id: 'screens', label: 'Screens' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const cultureMaxChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'screens', label: 'Screens' },
   { id: 'challenge', label: 'Challenge' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const intrinsicValueChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Brief' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'screens', label: 'Figures' },
+  { id: 'features', label: 'Features' },
   { id: 'process', label: 'Process' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
@@ -42,50 +63,96 @@ export const intrinsicValueCaptions = [
 
 export const landRecordsChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
+  { id: 'problems', label: 'Problems' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const pinionChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const reWaterChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
+  { id: 'screens', label: 'Screens' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const sailorsHubChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'log', label: 'Log' },
+  { id: 'role', label: 'Role' },
+  { id: 'challenge', label: 'Challenge' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'screens', label: 'Screens' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const soul33Chapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'rating', label: 'Rating' },
+  { id: 'role', label: 'Role' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'screens', label: 'Screens' },
   { id: 'process', label: 'Process' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];
 
 export const yokeYogaChapters: Chapter[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'role', label: 'Role' },
+  { id: 'goals', label: 'Goals' },
+  { id: 'research', label: 'Discovery' },
+  { id: 'audience', label: 'Audience' },
   { id: 'challenge', label: 'Challenge' },
   { id: 'approach', label: 'Approach' },
   { id: 'process', label: 'Process' },
+  { id: 'screens', label: 'Screens' },
+  { id: 'features', label: 'Features' },
+  { id: 'structure', label: 'Structure' },
+  { id: 'system', label: 'System' },
   { id: 'outcome', label: 'Outcome' },
 ];

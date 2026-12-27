@@ -4,7 +4,7 @@
 
 .iv-section {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -29,7 +29,7 @@
   padding-block: 0.65rem;
   border-block: 1px solid var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -127,7 +127,7 @@
 }
 .iv-fig__cap span {
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -170,7 +170,7 @@
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -179,7 +179,7 @@
 
 .iv-columns__text {
   font-size: 1.05rem;
-  line-height: 1.8;
+  line-height: 1.7;
   color: var(--charcoal);
   hyphens: auto;
   text-wrap: pretty;
@@ -200,7 +200,7 @@
 }
 .iv-sidebar__title {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -213,7 +213,7 @@
 }
 .iv-sidebar dt {
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -280,7 +280,7 @@
   padding: 0 1rem 0.6rem 0;
   text-align: left;
   font-family: var(--font-ui);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -411,4 +411,93 @@
   .iv-ledger__stage {
     margin: 0.3rem 0 0.5rem;
   }
+}
+
+/* ── Case-study chapters (study.tsx), set as broadsheet sections ───────── */
+
+.iv-study {
+  padding-top: var(--pd-section);
+}
+
+.iv-split {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+/* Three ruled columns, like the brief's two. */
+.iv-three {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.iv-three .st-goals,
+.iv-three .st-notes {
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .iv-split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    column-rule: 1px solid var(--pd-hair);
+  }
+  .iv-split > :last-child {
+    padding-left: clamp(2rem, 4vw, 3.5rem);
+    border-left: 1px solid var(--pd-hair);
+  }
+}
+
+@media (min-width: 1100px) {
+  .iv-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+  .iv-three > div {
+    padding-inline: clamp(1.5rem, 2.5vw, 2.25rem);
+    border-left: 1px solid var(--pd-hair);
+  }
+  .iv-three > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .iv-three > div:last-child {
+    padding-right: 0;
+  }
+}
+
+.iv-three .iv-head,
+.iv-split .iv-head__kicker {
+  margin-bottom: 1.25rem;
+}
+
+/* The problems run on inside the brief's newspaper columns. */
+.iv-columns__problems {
+  margin-top: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.iv-columns__problems li {
+  break-inside: avoid;
+}
+
+/* A line of context under each figure's name. */
+.iv-fig__cap {
+  flex-wrap: wrap;
+}
+
+.iv-fig__cap .iv-fig__note {
+  flex-basis: 100%;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--pd-muted);
+  padding-top: 0;
+  white-space: normal;
+}
+
+.iv-outcome__impact {
+  max-width: none;
 }
