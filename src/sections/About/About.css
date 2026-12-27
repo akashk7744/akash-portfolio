@@ -655,3 +655,50 @@
 :root[data-theme='dark'] .cert-card:focus-visible :is(.cert-card__date, .cert-card__id) {
   opacity: 1;
 }
+
+/* Phones: nothing below 12px. These labels were sized for a desktop column and
+   only ever stepped down from there, so on a phone they ended up at 10-11px. */
+@media (max-width: 599px) {
+  .about__portrait-badge,
+  .about__certs-heading,
+  .cert-card__issuer,
+  .cert-card__date,
+  .cert-card__id {
+    font-size: 0.75rem;
+  }
+}
+
+/* Phones: the seven certificates as a swipe rail rather than a column. Stacked,
+   they were seven screen-wide cards and the longest run of scrolling on the
+   page - about 1,000px for what is a reference list. Side by side, the next
+   card's edge showing, they take one card's height and read as a set. Each is
+   a link, so Tab still walks every one into view. The rail runs to the screen
+   edges, with the cards snapping to the page's own gutter. */
+@media (max-width: 599px) {
+  .about__certs-list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 17.5rem);
+    gap: 0.875rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.25rem var(--gutter) 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .about__certs-list::-webkit-scrollbar {
+    display: none;
+  }
+  .cert-card-item {
+    scroll-snap-align: start;
+  }
+}
+/* Under 360px a card at 80% of the rail left the title column too narrow for
+   "Advanced": the width it had as a full-width card. */
+@media (max-width: 359px) {
+  .about__certs-list {
+    grid-auto-columns: 85%;
+  }
+}

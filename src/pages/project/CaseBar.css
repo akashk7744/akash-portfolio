@@ -1,0 +1,328 @@
+/* The case study's phone toolbar and its contents sheet (CaseBar.tsx). Only
+   ever rendered on a phone, so none of this reaches a tablet or a desktop.
+
+   The bar is a dark island in both themes, like the menu drawer: it floats
+   over every project's own palette, so it cannot borrow any one of them. The
+   project's accent shows only in the progress line, mixed toward cream so the
+   palest accent still reads on the dark ground. */
+
+.pd-bar {
+  --bar-ink: #f5f0e8;
+  --bar-ground: #0d0d0d;
+  position: fixed;
+  left: max(0.75rem, var(--safe-left));
+  right: max(0.75rem, var(--safe-right));
+  bottom: calc(0.75rem + var(--safe-bottom));
+  z-index: 90;
+  display: flex;
+  gap: 0.5rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  /* Off below the screen edge, and still: nothing to tab to while hidden
+     (the element is inert then). */
+  transform: translateY(calc(100% + 1rem + var(--safe-bottom)));
+  transition: transform 0.4s var(--ease-expo);
+}
+.pd-bar.is-shown {
+  transform: none;
+}
+
+.pd-bar__back,
+.pd-bar__chapter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  border: 1px solid rgba(245, 240, 232, 0.14);
+  border-radius: 62.4375rem;
+  background: var(--bar-ground);
+  color: var(--bar-ink);
+  box-shadow:
+    0 0.75rem 2rem rgba(13, 13, 13, 0.22),
+    0 2px 0.5rem rgba(13, 13, 13, 0.12);
+  transition:
+    transform 0.16s var(--ease-expo),
+    background-color 0.16s;
+}
+.pd-bar__back:active,
+.pd-bar__chapter:active {
+  transform: scale(0.97);
+  background: #262321;
+}
+
+.pd-bar__back {
+  flex: none;
+  justify-content: center;
+  width: 3rem;
+}
+
+.pd-bar__chapter {
+  flex: 1;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0 1rem 0 1.15rem;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  text-align: left;
+}
+
+.pd-bar__count {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.pd-bar__of {
+  color: rgba(245, 240, 232, 0.62);
+  font-weight: 500;
+}
+
+.pd-bar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pd-bar__caret {
+  flex: none;
+  opacity: 0.75;
+}
+
+/* How far through the contents the reader is. */
+.pd-bar__progress {
+  position: absolute;
+  left: 1.15rem;
+  right: 1.15rem;
+  bottom: 0.4rem;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--brand, var(--accent)) 70%, #f5f0e8);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-expo);
+}
+
+:root[data-theme='dark'] .pd-bar__back,
+:root[data-theme='dark'] .pd-bar__chapter {
+  /* a step off the near-black page, so the pill keeps an edge on it */
+  background: #22201d;
+  border-color: rgba(245, 240, 232, 0.18);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.5);
+}
+:root[data-theme='dark'] .pd-bar__back:active,
+:root[data-theme='dark'] .pd-bar__chapter:active {
+  background: #2e2b27;
+}
+
+.pd-bar :focus-visible,
+.pd-bar__back:focus-visible,
+.pd-bar__chapter:focus-visible {
+  outline: 2px solid var(--bar-ink);
+  outline-offset: 2px;
+}
+
+/* ── The contents sheet ───────────────────────────────────────────────── */
+
+.pd-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  visibility: hidden;
+  transition: visibility 0s linear 0.4s;
+}
+.pd-sheet.is-open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.pd-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 13, 13, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pd-sheet.is-open .pd-sheet__scrim {
+  opacity: 1;
+}
+
+.pd-sheet__panel {
+  position: absolute;
+  left: max(0.5rem, var(--safe-left));
+  right: max(0.5rem, var(--safe-right));
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 30rem;
+  max-height: min(80dvh, 40rem);
+  margin-inline: auto;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 -1rem 3rem rgba(13, 13, 13, 0.18);
+  transform: translateY(100%);
+  transition: transform 0.4s var(--ease-expo);
+  outline: none;
+}
+.pd-sheet.is-open .pd-sheet__panel {
+  transform: none;
+}
+:root[data-theme='dark'] .pd-sheet__panel {
+  background: var(--mist);
+  box-shadow: 0 -1rem 3rem rgba(0, 0, 0, 0.6);
+}
+
+.pd-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0.75rem 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+/* The grab bar: says "sheet" before anything is read. */
+.pd-sheet__head::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: var(--pd-hair-strong);
+  transform: translateX(-50%);
+}
+
+.pd-sheet__titles {
+  flex: 1;
+  min-width: 0;
+}
+.pd-sheet__kicker {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+}
+.pd-sheet__title {
+  margin-top: 0.15rem;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pd-sheet__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background-color 0.16s;
+}
+.pd-sheet__close:active {
+  background: var(--pd-hair);
+}
+
+.pd-sheet__list {
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.5rem calc(0.75rem + var(--safe-bottom));
+}
+
+.pd-sheet__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.4rem 1rem;
+  border-radius: 0.875rem;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 0.16s;
+}
+.pd-sheet__item:active {
+  background: var(--pd-hair);
+}
+.pd-sheet__item.is-active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 700;
+}
+
+.pd-sheet__no {
+  flex: none;
+  min-width: 1.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pd-muted);
+}
+.pd-sheet__item.is-active .pd-sheet__no {
+  color: var(--pd-accent-text);
+}
+/* Chapters behind the reader: still there to go back to, a shade quieter. */
+.pd-sheet__item.is-read .pd-sheet__name {
+  color: var(--pd-muted);
+}
+
+.pd-sheet__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-sheet__here {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+}
+
+/* A chapter focused after a jump from the sheet is a reading position, not a
+   control: no ring around the whole section. */
+.pd [data-reading-point]:focus {
+  outline: none;
+}
+
+.pd-sheet :focus-visible {
+  outline: 2px solid var(--pd-accent-text);
+  outline-offset: -2px;
+}
+
+/* Phone held sideways: the sheet is short, so it takes the height there is
+   and sits beside the thumb rather than spanning a wide screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pd-sheet__panel {
+    max-height: calc(100dvh - 1rem - var(--safe-top));
+    max-width: 24rem;
+    margin-right: max(0.5rem, var(--safe-right));
+  }
+  .pd-sheet__list {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-bar,
+  .pd-sheet__panel {
+    transition-duration: 0.001ms;
+  }
+}

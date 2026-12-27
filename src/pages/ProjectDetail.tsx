@@ -7,6 +7,7 @@ import { useCardOrigin } from '@/hooks/useCardReturn';
 import Footer from '@/components/Footer';
 import Lightbox from '@/components/Lightbox';
 import ChapterRail from './project/ChapterRail';
+import CaseBar from './project/CaseBar';
 import Pager from './project/Pager';
 import { CASES } from './project/cases';
 import { brandOf, type BackTarget } from './project/utils';
@@ -103,6 +104,7 @@ export default function ProjectDetail() {
         <ChapterRail chapters={chapters} />
         <Component detail={detail} back={back} issue={issue} open={openShot} />
         <Pager slug={detail.slug} />
+        <CaseBar chapters={chapters} back={back} title={detail.title} />
       </main>
 
       <Lightbox

@@ -509,3 +509,56 @@
     margin-bottom: 0.2rem;
   }
 }
+
+/* ── Phones ───────────────────────────────────────────────────────────────
+   At 3:2 a phone-width card is ~228px tall, and everything above was shrunk to
+   fit that: the slip's three lines came out at 9.6px and the description was
+   cut to a single line. A phone has height to spare and not width, so the card
+   takes a little more of it here - 4:3 - and the type goes back to sizes a
+   phone can read: 12px on the slip, 13px for a two-line description. The
+   pocket, the stitching and the slip are all drawn in percentages of the
+   card, so they stretch with it. Last in the file for the same reason as the
+   container queries above: it has to come after them to win. */
+@media (max-width: 599px) {
+  .wallet-card {
+    aspect-ratio: 4 / 3;
+  }
+  .wallet-card__meta {
+    --slip-text: 0.75rem;
+    gap: 0.2rem;
+  }
+  .wallet-card__desc {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    -webkit-line-clamp: 2;
+  }
+  .wallet-card__icon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+/* Under 360px the slip's text column was ~134px, and at 12px every category
+   and platform line broke in two - five lines, the year pushed under the
+   leather. The slip takes more of the card's width and the mark gives some
+   back, so each line stays one line; the card goes square for the height
+   that a two-line category still needs. */
+@media (max-width: 359px) {
+  .wallet-card {
+    aspect-ratio: 1;
+  }
+  .wallet-card__slip {
+    left: 5%;
+    right: 5%;
+    padding-inline: 0.75rem;
+  }
+  .wallet-card__slip-row {
+    gap: 0.5rem;
+  }
+  .wallet-card__mark {
+    width: 2.75rem;
+  }
+  .wallet-card__mark--web {
+    width: 4.25rem;
+  }
+}

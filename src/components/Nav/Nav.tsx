@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, memo, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useRef, memo, type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { FileText, Mail } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
@@ -94,6 +94,50 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   const toggleMenu = useCallback(() => {
     setMenuOpen((prev) => !prev);
   }, []);
+
+  /* The drawer covers the whole screen and says it is modal, so it behaves
+     like one: the page behind holds still instead of scrolling under a
+     finger that slides off a link, focus moves into it and stays there, and
+     Escape or closing hands focus back to the button that opened it. */
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const drawer = drawerRef.current;
+    const burger = burgerRef.current;
+    const raf = requestAnimationFrame(() =>
+      drawer?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true }),
+    );
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !drawer || !burger) return;
+      /* The burger stays on top of the drawer as its close button, so it is
+         part of the cycle. */
+      const items = [burger, ...drawer.querySelectorAll<HTMLElement>('a')];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      root.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+      if (drawer?.contains(document.activeElement)) burger?.focus({ preventScroll: true });
+    };
+  }, [menuOpen]);
 
   /* The burger only exists up to 900px (Nav.css). Unfolding a foldable or
      rotating a tablet past that with the menu open used to leave the
@@ -192,9 +236,11 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
           <ThemeToggle />
 
           <button
+            ref={burgerRef}
             className={`nav__burger ${menuOpen ? 'open' : ''}`}
             onClick={toggleMenu}
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-controls="nav-drawer"
             aria-expanded={menuOpen}
             data-cursor
           >
@@ -210,7 +256,14 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
       {/* Kept outside <nav>: the bar's backdrop-filter makes it the containing
           block for fixed children, which would size this panel to the pill
           instead of the viewport and leave a strip of it showing past the edge. */}
-      <div className={`nav__mobile ${menuOpen ? 'open' : ''}`} role="dialog" aria-modal={menuOpen}>
+      <div
+        ref={drawerRef}
+        id="nav-drawer"
+        className={`nav__mobile ${menuOpen ? 'open' : ''}`}
+        role="dialog"
+        aria-modal={menuOpen}
+        aria-label="Menu"
+      >
         {NAV_LINKS.map((link) => (
           <a
             key={link.label}
