@@ -1,42 +1,88 @@
-/* Clinical Compass MD - the record. Precise grid, hairline rules, a navy
-   panel that matches the product's own screens. */
+/* Clinical Compass MD - the pathway. Chart paper, a compass dial, and one
+   spine the chapters branch from like a clinical decision tree. */
 
-/* The dark panels re-declare the palette to its dark values, the same way
-   the site's always-dark islands do - so the shared back pill, CTA and tags
-   render in their dark form inside them without a rule of their own, and the
-   panels look the same in either theme. The derived tokens are restated too:
-   they resolve where declared, so they would otherwise carry the page's. */
-/* Dark mode: the navy record panels would otherwise sit against the site's
-   warm near-black, a hue clash where light mode has a clean cream/navy
-   rhythm. The page ground turns a cool slate instead, so the panels read as
-   one lifted step of the same family. */
-:root[data-theme='dark'] .pd--clinical-compass-md {
-  --cream: #0c0f13;
-  --mist: #151a20;
-  background: var(--cream);
+/* ── Tokens ────────────────────────────────────────────────────────────── */
+
+/* Light: the app's own Paper as the ground, its Midnight as ink and its Ink
+   blue for every node, rule and label. A fine ink-blue graph grid sits under
+   everything, a minor line every 1.2rem and a major every 6rem. */
+.pd.pd--clinical-compass-md {
+  --cream: #f5f6fa;
+  --mist: #e8ebf3;
+  --ink: #0a1430;
+  --charcoal: #1f2944;
+  --stone: #5a6480;
+  --pd-hair: rgba(20, 53, 117, 0.13);
+  --pd-hair-strong: rgba(20, 53, 117, 0.26);
+  --pd-paper: #fff;
+  --pd-muted: #4a5470;
+  --pd-accent-text: #143575;
+  --pd-name: #143575;
+  --pd-shot-bg: #01143b;
+  --pd-shadow-base: #143575;
+
+  --cc-node: #143575;
+  --cc-line: rgba(20, 53, 117, 0.45);
+  --cc-card: #fff;
+  --cc-grid: rgba(20, 53, 117, 0.045);
+  --cc-grid-major: rgba(20, 53, 117, 0.075);
+  --cc-tick: #143575;
+  --cc-shadow: 0 1px 0 rgba(20, 53, 117, 0.04), 0 1.25rem 2.5rem -2rem rgba(20, 53, 117, 0.35);
+
+  /* Layout: the gap the spine runs down, a card's padding, its radius - small,
+     like a printed form, not a soft tile. */
+  --cc-gap: clamp(3rem, 6vw, 6.5rem);
+  --cc-pad: clamp(1.35rem, 2.3vw, 2.1rem);
+  --cc-r: 0.625rem;
+  --cc-node-size: 0.7rem;
+  --cc-head-gap: clamp(1.75rem, 3vw, 2.5rem);
+
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(var(--cc-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cc-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--cc-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cc-grid) 1px, transparent 1px);
+  background-size:
+    6rem 6rem,
+    6rem 6rem,
+    1.2rem 1.2rem,
+    1.2rem 1.2rem;
+  background-position: center top;
 }
 
-.cc-dark {
-  --cream: #0b1119;
-  --ink: #eef1f4;
-  --charcoal: #d4dbe2;
-  --mist: #121b26;
-  --stone: #8d9aa8;
-  --pd-hair: rgba(238, 241, 244, 0.12);
-  --pd-hair-strong: rgba(238, 241, 244, 0.24);
-  --pd-paper: rgba(238, 241, 244, 0.06);
-  --pd-muted: #a3afbb;
-  --pd-accent-text: color-mix(in srgb, var(--accent) 55%, #fff);
-  /* The app's own highlight blue (its "Simplified." / "Care" words), lifted
-     for the navy panel - the steel accent turns grey here. */
-  --pd-name: #5ea2fc;
-  background: color-mix(in srgb, var(--accent) 18%, #070b12);
-  color: var(--ink);
+/* Dark: Midnight is the ground, Navy the cards, and a faint pale grid. The
+   blues are lifted so nodes and labels hold their contrast on it. */
+:root[data-theme='dark'] .pd.pd--clinical-compass-md {
+  --cream: #010d2b;
+  --mist: #0a1a40;
+  --ink: #eef1f8;
+  --charcoal: #d6dcea;
+  --stone: #9ba7c2;
+  --pd-hair: rgba(200, 214, 245, 0.14);
+  --pd-hair-strong: rgba(200, 214, 245, 0.28);
+  --pd-paper: #04163f;
+  --pd-muted: #aab5ce;
+  --pd-accent-text: #a9c4f0;
+  --pd-name: #9fbff5;
+  --pd-shot-bg: #01143b;
+  --pd-shadow-base: #000;
+  --pd-plate: #e6eaf3;
+
+  --cc-node: #7fa3e6;
+  --cc-line: rgba(127, 163, 230, 0.5);
+  --cc-card: #04163f;
+  --cc-grid: rgba(200, 214, 245, 0.035);
+  --cc-grid-major: rgba(200, 214, 245, 0.06);
+  --cc-tick: #a9c4f0;
+  --cc-shadow: 0 1.25rem 2.5rem -2rem rgba(0, 0, 0, 0.8);
 }
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
 
 .cc-kicker {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.7rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
@@ -49,35 +95,72 @@
 .cc-kicker__issue {
   font-family: var(--font-display);
   font-size: 1.3rem;
+  font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1;
 }
 
+/* The decision node: a square turned on its point, outlined in ink blue,
+   filled with the ground so a line running into it stops at its edge. */
+.cc-diamond {
+  flex: none;
+  display: block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--cc-node);
+  background: var(--cream);
+  transform: rotate(45deg);
+}
+
 .cc-title {
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: var(--pd-h2);
-  line-height: 1.05;
+  line-height: 1.06;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-wrap: balance;
+}
+
+.cc-head {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+.cc-head--centre {
+  margin-bottom: var(--cc-head-gap);
+  text-align: center;
+}
+.cc-head--centre .cc-kicker {
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.cc-head--centre .cc-diamond {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-width: 2px;
+}
+
+.cc-text {
+  max-width: 62ch;
+  font-size: clamp(1.02rem, 1.15vw, 1.12rem);
+  line-height: 1.7;
+  color: var(--charcoal);
+  text-wrap: pretty;
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
 .cc-hero {
-  padding-top: var(--pd-top);
-  overflow: hidden;
-}
-
-.cc-hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   grid-template-areas:
     'back back'
-    'copy stack'
-    'record record';
-  column-gap: clamp(2rem, 5vw, 5rem);
-  row-gap: clamp(2rem, 5vh, 3rem);
+    'copy dial'
+    'spec spec';
   align-items: center;
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  row-gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding-top: var(--pd-top);
 }
 .cc-hero__back {
   grid-area: back;
@@ -85,10 +168,16 @@
 .cc-hero__copy {
   grid-area: copy;
 }
+.cc-hero__dial {
+  grid-area: dial;
+  justify-self: center;
+  width: min(100%, 27rem);
+}
 
 .cc-hero__title {
   font-family: var(--font-serif);
-  font-size: clamp(3rem, 6.4vw, 5.8rem);
+  font-weight: 400;
+  font-size: clamp(3rem, 6.2vw, 5.6rem);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--pd-name);
@@ -103,315 +192,755 @@
   color: var(--charcoal);
 }
 
-/* Three screens in staged depth: front and centre, two set back either
-   side. Plain offsets and scale - no 3D. */
-.cc-stack {
-  grid-area: stack;
+/* The dial: a bezel of fine ticks - every 2°, longer every 10°, longest at
+   the four points - an inner hairline and a ring of dots, crosshairs, a north
+   mark, and the app's icon set in the middle like the needle's pivot. */
+.cc-dial {
   position: relative;
-  height: clamp(26rem, 58vh, 38rem);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--cc-tick);
 }
-.cc-stack__item {
+.cc-dial__face {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  aspect-ratio: 1400 / 3029;
-  translate: -50% -50%;
+  overflow: visible;
 }
-.cc-stack__item--1,
-.cc-stack__item--2 {
-  height: 82%;
-  z-index: 0;
-  opacity: 0.75;
-  transition: opacity 0.4s var(--ease-expo);
+.cc-dial__face circle {
+  fill: none;
+  stroke: currentColor;
 }
-.cc-stack__item--1 {
-  translate: calc(-50% - 62%) -50%;
+.cc-dial__rim {
+  fill: var(--cc-card) !important;
+  stroke-width: 1;
+  stroke-opacity: 0.3;
 }
-.cc-stack__item--2 {
-  translate: calc(-50% + 62%) -50%;
+.cc-dial__bezel {
+  transform-origin: 200px 200px;
+  stroke-opacity: 0.55;
 }
-.cc-stack__item--1:hover,
-.cc-stack__item--2:hover,
-.cc-stack__item:focus-within {
-  opacity: 1;
+.cc-dial__bezel .cc-dial__major {
+  stroke-opacity: 0.9;
 }
-.cc-stack__item--0 {
-  z-index: 1;
+.cc-dial__bezel .cc-dial__cardinal {
+  stroke-opacity: 1;
 }
-.cc-stack__shot {
-  height: 100%;
-  border-radius: 1.25rem;
-  background: #0b1a33;
-  box-shadow:
-    0 2rem 4rem -1.5rem rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(238, 241, 244, 0.1);
+.cc-dial__inner {
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+}
+.cc-dial__dots {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-opacity: 0.4;
+}
+.cc-dial__cross {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-opacity: 0.4;
+}
+.cc-dial__north {
+  fill: currentColor;
 }
 
-/* The chart header: six facts, ruled, at the foot of the panel. */
-.cc-record {
-  grid-area: record;
-  margin-top: clamp(1rem, 4vh, 2.5rem);
+/* The icon is cropped to a circle and zoomed past the pale rim baked into
+   the file, then ringed in the card colour and a hairline. */
+.cc-dial__mark {
+  position: relative;
+  width: 46%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.6rem var(--cc-card),
+    0 0 0 calc(0.6rem + 1px) var(--pd-hair-strong),
+    0 1.5rem 3rem -1.5rem rgba(1, 13, 43, 0.55);
 }
-.cc-record dl {
+.cc-dial__mark img {
+  scale: 1.14;
+}
+
+/* The bezel turns into place once, as a compass settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .cc-dial__bezel {
+    animation: cc-settle 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  }
+}
+@keyframes cc-settle {
+  from {
+    transform: rotate(-38deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* The spec table: six facts in two ruled rows, on the card colour, the
+   grid lines drawn by the gaps between cells. */
+.cc-spec {
+  grid-area: spec;
+}
+.cc-spec dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  border-top: 1px solid var(--pd-hair-strong);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--pd-hair-strong);
+  border-top: 2px solid var(--cc-node);
+  border-radius: 0 0 var(--cc-r) var(--cc-r);
+  background: var(--pd-hair);
 }
-.cc-record dl > div {
-  padding: 1.1rem 1.25rem 1.5rem 0;
+.cc-spec dl > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.42fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 1rem clamp(1rem, 1.8vw, 1.5rem);
+  background: var(--cc-card);
 }
-.cc-record dl > div + div {
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--pd-hair);
-}
-.cc-record dt {
+.cc-spec dt {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-muted);
-  margin-bottom: 0.4rem;
 }
-.cc-record dd {
+.cc-spec dd {
   font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* ── The pathway ───────────────────────────────────────────────────────── */
+
+.cc-path {
+  position: relative;
+}
+
+/* Every block pads its top only; that gap is where the spine runs from the
+   block above down to this one's node. */
+.cc-block {
+  position: relative;
+  padding-top: var(--pd-section);
+}
+.cc-block::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: 0;
+  width: 1.5px;
+  height: calc(var(--pd-section) - 0.25rem);
+  background: var(--cc-line);
+  transform-origin: top;
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* A fork: the spine runs the whole height of the gap between its sides. */
+.cc-block--split::before {
+  height: auto;
+  bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc-block:not(.is-revealed)::before {
+    transform: scaleY(0);
+  }
+}
+
+.cc-block--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--cc-gap);
+  align-items: stretch;
+}
+
+/* A card on the chart paper: a printed form, hairline edge, small radius. */
+.cc-card,
+.cc-sheet {
+  position: relative;
+  padding: var(--cc-pad);
+  border: 1px solid var(--pd-hair);
+  border-radius: var(--cc-r);
+  background: var(--cc-card);
+  box-shadow: var(--cc-shadow);
+}
+
+/* The connector and node that join a card to the spine, level with the
+   card's kicker. */
+.cc-joint {
+  position: absolute;
+  top: calc(var(--cc-pad) + 0.42rem);
+  width: calc(var(--cc-gap) / 2 + 1px);
+  height: 1.5px;
+  background: var(--cc-line);
+}
+.cc-joint::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: var(--cc-node-size);
+  height: var(--cc-node-size);
+  margin-top: calc(var(--cc-node-size) / -2);
+  border-radius: 50%;
+  background: var(--cc-node);
+  box-shadow: 0 0 0 0.2rem var(--cream);
+}
+.cc-card--l .cc-joint {
+  left: 100%;
+}
+.cc-card--l .cc-joint::after {
+  right: calc(var(--cc-node-size) / -2);
+}
+.cc-card--r .cc-joint {
+  right: 100%;
+}
+.cc-card--r .cc-joint::after {
+  left: calc(var(--cc-node-size) / -2);
+}
+
+/* ── Overview and role ─────────────────────────────────────────────────── */
+
+.cc-block .st-overview__text {
+  font-size: clamp(1.15rem, 1.4vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.cc-block .st-context {
+  margin-top: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+/* "My role" takes the kicker's node, so both sides of the fork head alike. */
+.cc-card .st-sub {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.75rem;
+  color: var(--pd-accent-text);
+  margin-bottom: 1.25rem;
+}
+.cc-card .st-sub::before {
+  content: '';
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--cc-node);
+  transform: rotate(45deg);
+}
+.cc-card--role .st-role__summary {
+  font-size: clamp(1.05rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
   font-weight: 500;
   color: var(--ink);
 }
 
-/* ── Brief ─────────────────────────────────────────────────────────────── */
-
-.cc-brief {
-  display: grid;
-  grid-template-columns: minmax(10rem, 0.32fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  padding-top: var(--pd-section);
+/* Ticks become small ink-blue diamonds: the node, at list size. */
+.pd--clinical-compass-md .st-ticks li::before {
+  width: 0.42rem;
+  height: 0.42rem;
+  top: 0.62em;
+  left: 0.1rem;
+  border-radius: 0;
+  background: var(--cc-node);
+  transform: rotate(45deg);
+}
+.pd--clinical-compass-md .st-ticks--open li::before {
+  background: transparent;
+  border: 1.5px solid var(--cc-node);
+}
+.pd--clinical-compass-md .st-ticks li {
+  color: var(--charcoal);
 }
 
-.cc-brief__index {
+/* ── Problems: four branches, two either side ──────────────────────────── */
+
+.cc-problems.st-problems {
+  grid-column: 1 / -1;
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.cc-problems .st-kicker {
+  color: var(--pd-accent-text);
+}
+.cc-problems .st-numbered {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem var(--cc-gap);
+}
+.cc-problems .st-numbered li,
+.cc-problems .st-numbered li:last-child {
   position: relative;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: start;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pd-hair);
+  border-radius: var(--cc-r);
+  background: var(--cc-card);
+  color: var(--charcoal);
 }
-.cc-brief__index ol {
-  position: sticky;
-  top: 9rem;
-  list-style: none;
-  border-left: 1px solid var(--pd-hair-strong);
+.cc-problems .st-numbered li::after {
+  content: '';
+  position: absolute;
+  top: 1.55rem;
+  width: calc(var(--cc-gap) / 2);
+  height: 1.5px;
+  background: var(--cc-line);
 }
-.cc-brief__index li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding: 0.6rem 0 0.6rem 1.1rem;
-  margin-left: -1px;
-  border-left: 2px solid transparent;
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--pd-muted);
-  transition:
-    color 0.3s,
-    border-color 0.3s;
+.cc-problems .st-numbered li:nth-child(odd)::after {
+  left: 100%;
 }
-.cc-brief__index li.is-active {
-  color: var(--ink);
-  border-left-color: var(--accent);
+.cc-problems .st-numbered li:nth-child(even)::after {
+  right: 100%;
 }
-.cc-brief__num {
+.cc-problems .st-numbered__n {
   font-family: var(--font-display);
-  font-size: 0.9rem;
-  letter-spacing: 0.06em;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.2;
+  padding-top: 0;
   color: var(--pd-accent-text);
 }
 
-.cc-brief__item + .cc-brief__item {
-  margin-top: calc(var(--pd-section) / 2);
-  padding-top: calc(var(--pd-section) / 2);
+/* ── Goals and discovery ───────────────────────────────────────────────── */
+
+.cc-goals .st-goals {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.cc-goals .st-goals__col + .st-goals__col {
+  margin-top: 1.75rem;
+}
+/* Goals read as a checklist on the form: each a ruled line of its own. */
+.cc-goals .st-ticks {
+  gap: 0;
   border-top: 1px solid var(--pd-hair);
 }
-
-.cc-brief__text {
-  max-width: 54ch;
-  margin-top: 1.5rem;
-  font-size: clamp(1.05rem, 1.3vw, 1.22rem);
-  line-height: 1.7;
+.cc-goals .st-ticks li {
+  padding-block: 0.8rem;
+  padding-left: 1.5rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.cc-goals .st-ticks li::before {
+  top: calc(0.8rem + 0.62em);
+}
+.cc-research .st-notes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+.cc-research .st-note {
+  padding-top: 1rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.cc-research .st-note__label {
+  color: var(--ink);
+}
+.cc-research .st-note__text {
   color: var(--charcoal);
-  text-wrap: pretty;
 }
 
-/* ── Stepper ───────────────────────────────────────────────────────────── */
+/* ── Audience: the line divides in three ───────────────────────────────── */
 
-.cc-process {
-  padding-block: var(--pd-band);
-}
-.cc-process__head {
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
-}
-
-.cc-stepper {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  list-style: none;
-}
-
-.cc-step {
-  padding-right: clamp(0.75rem, 2vw, 2rem);
-}
-
-.cc-step__bar {
+.cc-audience .st-audience {
+  --drop: 2.25rem;
   position: relative;
-  display: block;
-  height: 0.3rem;
-  border-radius: 0.3rem;
-  background: var(--pd-hair);
-  overflow: hidden;
-  margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-top: var(--drop);
 }
-.cc-step__bar::after {
+/* the stem from the title, and the bar it divides along */
+.cc-audience .st-audience::before,
+.cc-audience .st-audience::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform-origin: left;
-  transition: transform 0.7s var(--ease-expo) var(--d, 0ms);
+  background: var(--cc-line);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cc-stepper:not(.is-revealed) .cc-step__bar::after {
-    transform: scaleX(0);
-  }
+.cc-audience .st-audience::before {
+  top: 0;
+  left: calc((100% - 2.5rem) / 6);
+  right: calc((100% - 2.5rem) / 6);
+  height: 1.5px;
+}
+.cc-audience .st-audience::after {
+  top: calc(var(--cc-head-gap) * -1 + 0.5rem);
+  left: calc(50% - 0.75px);
+  width: 1.5px;
+  height: calc(var(--cc-head-gap) - 0.5rem);
+}
+.cc-audience .st-audience__row,
+.cc-audience .st-audience__row:last-child {
+  position: relative;
+  display: block;
+  padding: 1.25rem 1.35rem 1.35rem;
+  border: 1px solid var(--pd-hair);
+  border-top: 2px solid var(--cc-node);
+  border-radius: 0 0 var(--cc-r) var(--cc-r);
+  background: var(--cc-card);
+  box-shadow: var(--cc-shadow);
+}
+.cc-audience .st-audience__row::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: calc(var(--drop) * -1);
+  width: 1.5px;
+  height: var(--drop);
+  background: var(--cc-line);
+}
+.cc-audience .st-audience dt {
+  font-size: 0.78rem;
+  color: var(--ink);
+  margin-bottom: 0.55rem;
+}
+.cc-audience .st-audience dd {
+  color: var(--charcoal);
 }
 
-.cc-step__count {
-  display: block;
+/* ── Process: a flowchart in the app's own stepper language ────────────── */
+
+.cc-flow {
+  --flow-gap: 2.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem var(--flow-gap);
+  list-style: none;
+}
+.cc-flow__step {
+  position: relative;
+  padding: 1.35rem 1.35rem 1.5rem;
+  border: 1px solid var(--pd-hair-strong);
+  border-radius: var(--cc-r);
+  background: var(--cc-card);
+  box-shadow: var(--cc-shadow);
+}
+.cc-flow__count {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-accent-text);
-  margin-bottom: 0.6rem;
+  margin-bottom: 1rem;
 }
-.cc-step__title {
-  font-family: var(--font-ui);
-  font-size: 1.05rem;
-  font-weight: 700;
+.cc-flow__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--cc-node);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  color: var(--pd-accent-text);
+}
+.cc-flow__step:first-child .cc-flow__n {
+  background: var(--cc-node);
+  color: var(--cc-card);
+}
+.cc-flow__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  line-height: 1.15;
   color: var(--ink);
   margin-bottom: 0.6rem;
 }
-.cc-step__desc {
+.cc-flow__desc {
   font-size: 0.95rem;
-  line-height: 1.75;
+  line-height: 1.65;
+  color: var(--charcoal);
+}
+/* The arrow to the next box, centred in the gap at the label's height. */
+.cc-flow__arrow {
+  position: absolute;
+  top: calc(1.35rem + 0.875rem - 6px);
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: var(--flow-gap);
+  height: 12px;
+  color: var(--cc-node);
+}
+.cc-flow__arrow svg {
+  width: calc(var(--flow-gap) - 0.6rem);
+  height: 12px;
+  overflow: visible;
+}
+
+/* ── Features: pairs either side of the line ───────────────────────────── */
+
+.cc-features .st-features--cards {
+  position: relative;
+  column-gap: var(--cc-gap);
+  row-gap: 1.25rem;
+}
+.cc-features .st-features--cards::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: calc(var(--cc-head-gap) * -1 + 0.5rem);
+  bottom: 0;
+  width: 1.5px;
+  background: var(--cc-line);
+}
+.cc-features .st-features--cards .st-feature {
+  position: relative;
+  border-color: var(--pd-hair);
+  border-radius: var(--cc-r);
+  background: var(--cc-card);
+  box-shadow: var(--cc-shadow);
+}
+.cc-features .st-feature::before,
+.cc-features .st-feature::after {
+  content: '';
+  position: absolute;
+  top: calc(clamp(1.4rem, 2.6vw, 2rem) + 0.75rem);
+}
+.cc-features .st-feature::before {
+  width: calc(var(--cc-gap) / 2 + 1px);
+  height: 1.5px;
+  background: var(--cc-line);
+}
+.cc-features .st-feature::after {
+  width: var(--cc-node-size);
+  height: var(--cc-node-size);
+  margin-top: calc(var(--cc-node-size) / -2 + 0.75px);
+  border-radius: 50%;
+  background: var(--cc-node);
+  box-shadow: 0 0 0 0.2rem var(--cream);
+}
+.cc-features .st-feature:nth-child(odd)::before {
+  left: 100%;
+}
+.cc-features .st-feature:nth-child(odd)::after {
+  left: calc(100% + var(--cc-gap) / 2 - var(--cc-node-size) / 2);
+}
+.cc-features .st-feature:nth-child(even)::before {
+  right: 100%;
+}
+.cc-features .st-feature:nth-child(even)::after {
+  right: calc(100% + var(--cc-gap) / 2 - var(--cc-node-size) / 2);
+}
+.cc-features .st-feature__name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--pd-h3);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.cc-features .st-feature__n {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+.cc-features .st-feature__dl dd {
   color: var(--charcoal);
 }
 
-/* ── Strip ─────────────────────────────────────────────────────────────── */
+/* ── Structure ─────────────────────────────────────────────────────────── */
 
-.cc-strip {
-  padding-block: var(--pd-band);
+.cc-structure .st-nav__card,
+.cc-structure .st-journey {
+  background: var(--cc-card);
+  border-color: var(--pd-hair);
+  box-shadow: var(--cc-shadow);
+}
+.cc-structure .st-nav__card {
+  border-top-color: var(--cc-node);
+  border-radius: 0 0 var(--cc-r) var(--cc-r);
+}
+.cc-structure .st-nav {
+  --st-line: var(--cc-line);
+}
+.cc-structure .st-nav__app {
+  background: var(--cc-node);
+  color: var(--cc-card);
+}
+.cc-structure .st-nav__app::before {
+  border-radius: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--cc-card);
+  transform: rotate(45deg);
+}
+.cc-structure .st-nav__extras {
+  background: var(--cream);
+}
+.cc-structure .st-nav__extras li {
+  background: var(--cc-card);
+}
+.cc-structure .st-journeys {
+  --st-track: var(--cc-line);
+}
+.cc-structure .st-journey {
+  border-radius: var(--cc-r);
+}
+.cc-structure .st-journey__dot {
+  background: var(--cc-card);
+  border-color: var(--cc-line);
+}
+.cc-structure .st-journey__step.is-start .st-journey__dot {
+  border-color: var(--cc-node);
+}
+.cc-structure .st-journey__step.is-end .st-journey__dot {
+  background: var(--cc-node);
+  border-color: var(--cc-node);
+  color: var(--cc-card);
 }
 
-.cc-strip__head {
+/* ── Screens: four over three, centred on the line ─────────────────────── */
+
+.cc-screens__grid {
+  --shot-gap: clamp(1rem, 2vw, 1.75rem);
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: clamp(2rem, 5vw, 3rem);
-}
-
-.cc-strip__controls {
-  display: flex;
-  gap: 0.5rem;
-}
-.cc-strip__btn {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: 50%;
-  border: 1px solid var(--pd-hair-strong);
-  color: var(--ink);
-  transition:
-    background-color 0.3s,
-    border-color 0.3s,
-    opacity 0.3s;
-  cursor: none;
-}
-.cc-strip__btn:hover:not(:disabled) {
-  background: var(--pd-paper);
-  border-color: var(--pd-accent-text);
-}
-.cc-strip__btn:disabled {
-  opacity: 0.3;
-}
-
-/* Starts on the content edge and runs off the right of the page, so it
-   reads as continuing; each screen snaps to that same edge. */
-.cc-strip__track {
-  --inset: max(var(--gutter), calc((100vw - var(--container-wide)) / 2));
-  display: flex;
-  gap: 1.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--inset);
-  padding-inline: var(--inset);
-  padding-bottom: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.75rem, 3vw, 2.5rem) var(--shot-gap);
+  max-width: 58rem;
+  margin-inline: auto;
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--pd-hair-strong) transparent;
 }
-
-.cc-strip__item {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
+.cc-screens__item {
+  flex: 0 0 calc((100% - var(--shot-gap) * 3) / 4);
+  min-width: 0;
 }
-.cc-strip__shot {
-  height: clamp(28rem, 72vh, 46rem);
-  width: auto;
+.cc-screens__shot {
   aspect-ratio: 1400 / 3029;
-  border-radius: 1.25rem;
-  background: #0b1a33;
-  box-shadow: 0 0 0 1px rgba(238, 241, 244, 0.1);
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px var(--pd-hair-strong),
+    0 1.75rem 3rem -2rem rgba(1, 13, 43, 0.6);
 }
-.cc-strip__num {
-  display: block;
-  margin-top: 0.8rem;
+.cc-screens__shot:focus-visible {
+  outline: 2px solid var(--pd-accent-text);
+  outline-offset: 3px;
+}
+.cc-screens__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   color: var(--pd-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+/* What each screen shows, as the figure legend under the plate. */
+.cc-legend.st-screens {
+  max-width: 58rem;
+  margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
+  padding-block: calc(var(--cc-pad) * 0.8);
+}
+.cc-legend .st-screens__list {
+  column-gap: 2rem;
+}
+.cc-legend .st-screens__btn {
+  color: var(--charcoal);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cc-legend .st-screens__btn:hover {
+    color: var(--pd-accent-text);
+  }
+}
 
-.cc-outcome {
+/* ── System ────────────────────────────────────────────────────────────── */
+
+.cc-system .st-swatch__name {
+  color: var(--ink);
+}
+.cc-system .st-swatch__chip {
+  border-radius: 0.375rem;
+}
+
+/* ── Outcome: the summary, with its ink-blue rule ──────────────────────── */
+
+.cc-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 0.7fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: end;
-  padding-top: var(--pd-section);
+  grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 0.7fr);
+  gap: clamp(1.75rem, 4vw, 4rem);
+  padding: var(--cc-pad) var(--cc-pad) calc(var(--cc-pad) * 1.1) calc(var(--cc-pad) * 1.15);
+  border: 1px solid var(--pd-hair);
+  border-left: 4px solid var(--cc-node);
+  border-radius: 0 var(--cc-r) var(--cc-r) 0;
+  background: var(--cc-card);
+  box-shadow: var(--cc-shadow);
 }
-
-.cc-outcome__text {
-  max-width: 34ch;
-  margin-top: 1.5rem;
+.cc-summary__text {
+  max-width: 42ch;
   font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
   line-height: 1.45;
   color: var(--ink);
   text-wrap: pretty;
 }
+/* Results run the full width of the card beneath the summary and its side. */
+.cc-summary__impact.st-impact {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--pd-hair);
+}
+.cc-summary .st-impact__facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--pd-hair);
+  border-radius: var(--cc-r);
+  background: var(--pd-hair);
+}
+.cc-summary .st-impact__fact {
+  padding: 1.1rem 1.25rem 1.2rem;
+  border-top: 0;
+  background: var(--cc-card);
+}
+.cc-summary .st-impact__value {
+  color: var(--pd-accent-text);
+}
 
-.cc-outcome__side {
+.cc-summary__side {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.5rem;
+  gap: 1.4rem;
   padding-left: clamp(1.25rem, 3vw, 2.5rem);
-  border-left: 1px solid var(--pd-hair-strong);
+  border-left: 1px solid var(--pd-hair);
 }
-.cc-outcome__label {
+.cc-summary__app {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.cc-summary__mark {
+  width: 3.75rem;
+  flex: none;
+  border-radius: 22%;
+}
+.cc-summary__mark img {
+  scale: 1.12;
+}
+.cc-summary__app > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.cc-summary__name {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.cc-summary__meta {
+  font-size: 0.85rem;
+  color: var(--pd-muted);
+}
+.cc-summary__label {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
@@ -423,117 +952,181 @@
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
-@media (max-width: 1000px) {
-  .cc-hero__inner {
-    grid-template-columns: 1fr;
+@media (max-width: 1180px) {
+  .cc-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* 2 → 3 turns the row: no arrow leaves the right-hand column */
+  .cc-flow__step:nth-child(2n) .cc-flow__arrow {
+    display: none;
+  }
+  .cc-spec dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below this the spine moves to the left edge and everything sits to its
+   right, read straight down. */
+@media (max-width: 959px) {
+  .cc-path {
+    --cc-indent: 1.6rem;
+    --cc-x: 0.35rem;
+  }
+  .cc-path::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--gutter) + var(--cc-x) - 0.75px);
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--cc-line);
+  }
+  .cc-block {
+    padding-left: var(--cc-indent);
+  }
+  .cc-block::before {
+    content: none;
+  }
+
+  .cc-hero {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'back'
       'copy'
-      'stack'
-      'record';
+      'dial'
+      'spec';
   }
-  .cc-stack {
-    height: clamp(22rem, 62vw, 30rem);
+  .cc-hero__dial {
+    width: min(76vw, 20rem);
   }
-  .cc-stepper {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 2.5rem;
+
+  .cc-block--split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
   }
-  .cc-outcome {
-    grid-template-columns: 1fr;
+
+  /* centred heads turn left, their node sitting on the spine */
+  .cc-head--centre {
+    text-align: left;
   }
-  .cc-outcome__side {
-    padding-left: 0;
+  .cc-head--centre .cc-kicker {
+    flex-direction: row;
+    gap: 0.7rem;
+  }
+  .cc-head--centre .cc-diamond {
+    position: absolute;
+    left: calc(var(--cc-x) - var(--cc-indent) - 0.4rem);
+    top: 0.05rem;
+  }
+  .cc-head--centre .cc-kicker {
+    margin-bottom: 0.75rem;
+  }
+
+  .cc-joint,
+  .cc-card--l .cc-joint,
+  .cc-card--r .cc-joint {
+    left: auto;
+    right: 100%;
+    width: calc(var(--cc-indent) - var(--cc-x) + 1px);
+  }
+  .cc-card--l .cc-joint::after,
+  .cc-card--r .cc-joint::after {
+    right: auto;
+    left: calc(var(--cc-node-size) / -2);
+  }
+
+  .cc-problems .st-numbered,
+  .cc-features .st-features--cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-problems .st-numbered li:nth-child(n)::after {
+    left: auto;
+    right: 100%;
+    width: calc(var(--cc-indent) - var(--cc-x));
+  }
+  .cc-features .st-features--cards::before {
+    content: none;
+  }
+  .cc-features .st-feature:nth-child(n)::before {
+    left: auto;
+    right: 100%;
+    width: calc(var(--cc-indent) - var(--cc-x) + 1px);
+  }
+  .cc-features .st-feature:nth-child(n)::after {
+    left: auto;
+    right: calc(100% + var(--cc-indent) - var(--cc-x) - var(--cc-node-size) / 2);
+  }
+
+  .cc-audience .st-audience {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-top: 0;
+  }
+  .cc-audience .st-audience::before,
+  .cc-audience .st-audience::after {
+    content: none;
+  }
+  .cc-audience .st-audience__row::before {
+    left: auto;
+    right: 100%;
+    top: 1.6rem;
+    width: calc(var(--cc-indent) - var(--cc-x));
+    height: 1.5px;
+  }
+
+  .cc-flow {
+    --flow-gap: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--flow-gap);
+  }
+  .cc-flow__step:nth-child(n) .cc-flow__arrow {
+    display: grid;
+    top: 100%;
+    left: 1.35rem;
+    width: 1.75rem;
+    height: var(--flow-gap);
+  }
+  .cc-flow__arrow svg {
+    width: calc(var(--flow-gap) - 0.5rem);
+    rotate: 90deg;
+  }
+
+  .cc-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-summary__side {
+    order: 2;
+    padding: 1.5rem 0 0;
     border-left: 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--pd-hair-strong);
+    border-top: 1px solid var(--pd-hair);
   }
 }
 
-@media (max-width: 760px) {
-  .cc-brief {
-    grid-template-columns: 1fr;
+/* A phone: the screens become a row that swipes, one and a bit in view,
+   running off the right edge so it reads as continuing. */
+@media (max-width: 719px) {
+  .cc-screens__grid {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    margin-right: calc(var(--gutter) * -1);
+    padding: 0.25rem var(--gutter) 0.5rem 0.25rem;
+    scroll-padding-inline-start: 0.25rem;
+    scrollbar-width: none;
   }
-  .cc-brief__index {
+  .cc-screens__grid::-webkit-scrollbar {
     display: none;
   }
-}
-
-@media (max-width: 560px) {
-  .cc-stepper {
-    grid-template-columns: 1fr;
+  .cc-screens__item {
+    flex: 0 0 min(58vw, 15rem);
+    scroll-snap-align: start;
   }
-  .cc-record dl {
-    grid-template-columns: 1fr 1fr;
+  .cc-spec dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cc-record dl > div,
-  .cc-record dl > div + div {
-    padding: 0.9rem 0.75rem 1rem 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--pd-hair);
+  .cc-spec dl > div {
+    padding: 0.85rem 1rem;
   }
-  .cc-stack__item--1 {
-    translate: calc(-50% - 52%) -50%;
-  }
-  .cc-stack__item--2 {
-    translate: calc(-50% + 52%) -50%;
-  }
-  .cc-strip__shot {
-    height: min(70vh, 30rem);
-  }
-}
-
-/* The app, named, at the head of the release column. The icon file carries
-   its own pale rounded rim, so it is zoomed and rounded past that radius to
-   clip the rim away. */
-.cc-outcome__app {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.cc-outcome__mark {
-  width: 4rem;
-  flex: none;
-  border-radius: 21%;
-}
-.cc-outcome__mark img {
-  scale: 1.12;
-}
-.cc-outcome__app > span {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-.cc-outcome__name {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  line-height: 1.1;
-  color: var(--ink);
-}
-.cc-outcome__meta {
-  font-size: 0.85rem;
-  color: var(--pd-muted);
-}
-
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-.cc-brief__more {
-  margin-top: 1.75rem;
-  max-width: 54ch;
-}
-
-.cc-brief__more .st-notes {
-  grid-template-columns: 1fr;
-}
-
-/* Each screen in the strip is named under its counter, at the screen's own
-   width so a long name wraps instead of widening the card. */
-.cc-strip__cap {
-  display: block;
-  width: 0;
-  min-width: 100%;
-  margin-top: 0.35rem;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--ink);
 }

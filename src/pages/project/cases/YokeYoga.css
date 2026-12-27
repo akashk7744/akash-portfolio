@@ -1,432 +1,913 @@
-/* Yoke Yoga - the feed. Warm, rounded, scroll-first. */
+/* Yoke Yoga - sunrise practice. Saffron at both ends, soft mats between. */
 
-/* ── Hero ──────────────────────────────────────────────────────────────── */
+/* The app's own palette, sampled from its screens: saffron ground, ochre,
+   parchment cards, charcoal text. The page's surfaces are drawn from these;
+   each takes its own, considered value at night below. */
+.pd--yoke-yoga {
+  --yk-saffron: #ed9a2a;
+  --yk-ochre: #dd8b1b;
+  --yk-parchment: #f3f1e2;
+  --yk-charcoal: #131415;
+  --yk-brown: #1d1307;
 
-.yk-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(2.5rem, 6vw, 6rem);
-  padding-top: var(--pd-top);
-  padding-bottom: var(--pd-section);
+  /* A mat: a soft raised surface with a warm hairline and a low shadow. */
+  --yk-mat: #fbf4e4;
+  --yk-mat-sun: color-mix(in srgb, var(--yk-saffron) 16%, var(--cream));
+  --yk-mat-edge: rgba(221, 139, 27, 0.22);
+  --yk-mat-shadow: 0 1.25rem 2.5rem -2rem rgba(122, 72, 4, 0.4);
+  --yk-r: clamp(1.25rem, 2.2vw, 1.75rem);
+
+  --yk-pill-bg: var(--yk-saffron);
+  --yk-pill-ink: var(--yk-brown);
+  /* the reel's band, and the closing card */
+  --yk-ground: color-mix(in srgb, var(--yk-saffron) 12%, var(--cream));
+  --yk-card: #fcf9f0;
+  /* small sun badges keep dark ink on every fill, in both themes */
+  --yk-dot-ink: var(--yk-brown);
 }
 
-.yk-hero__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+/* At night the mats are a warm lift off the near-black page, not a lit panel;
+   the pill dims to an ochre wash with saffron type. */
+:root[data-theme='dark'] .pd--yoke-yoga {
+  --yk-mat: #1f1912;
+  --yk-mat-sun: #2a1e10;
+  --yk-mat-edge: rgba(237, 154, 42, 0.16);
+  --yk-mat-shadow: 0 0 #0000;
+  --yk-pill-bg: #422e14;
+  --yk-pill-ink: #f6c77e;
+  --yk-ground: #1a140d;
+  --yk-card: #1c1610;
 }
 
-.yk-hero__kicker {
-  display: flex;
+/* ── Type ──────────────────────────────────────────────────────────────── */
+
+.yk-head {
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.yk-pill {
+  display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin-top: clamp(2rem, 6vh, 3.5rem);
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+  min-height: 1.875rem;
+  margin-bottom: 1rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--yk-pill-bg);
+  color: var(--yk-pill-ink);
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--pd-muted);
+}
+.yk-pill__no {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
 }
 
-.yk-hero__issue {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--pd-accent-text);
-  margin-right: 0.25rem;
+.yk-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--pd-h2);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.yk-body {
+  max-width: 60ch;
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* The challenge is set like something said aloud. */
+.yk-quote {
+  max-width: 36ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* ── Sunrise: the hero ─────────────────────────────────────────────────── */
+
+/* A surface of its own: dark ink on saffron by day, parchment on burnt ochre
+   by night. The outcome's copy stands on the same ground. */
+.yk-sunrise,
+.yk-dusk__lead {
+  --cream: var(--yk-parchment);
+  --ink: var(--yk-brown);
+  --charcoal: #2b1c08;
+  --pd-muted: #3f2a0c;
+  --pd-hair: rgba(29, 19, 7, 0.16);
+  --pd-hair-strong: rgba(29, 19, 7, 0.3);
+  --pd-paper: rgba(255, 246, 224, 0.34);
+  --pd-accent-text: #3a2200;
+  --pd-name: var(--yk-brown);
+  --pd-shadow-base: #6b3a00;
+  --yk-pill-bg: var(--yk-parchment);
+  --yk-pill-ink: #3a2200;
+  color: var(--ink);
+}
+.yk-sunrise {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: var(--pd-band);
+  background:
+    radial-gradient(60% 80% at 80% 100%, rgba(255, 220, 150, 0.45), transparent 70%),
+    linear-gradient(165deg, #f4ad48 0%, var(--yk-saffron) 45%, var(--yk-ochre) 100%);
+}
+
+/* At night the ground deepens - burnt ochre settling into near-black - and
+   the sun is a low ember behind the art rather than a glow. */
+:root[data-theme='dark'] .yk-sunrise,
+:root[data-theme='dark'] .yk-dusk__lead {
+  --cream: #17110b;
+  --ink: var(--yk-parchment);
+  --charcoal: #e8dfcb;
+  --pd-muted: #d6c6a6;
+  --pd-hair: rgba(243, 241, 226, 0.16);
+  --pd-hair-strong: rgba(243, 241, 226, 0.3);
+  --pd-paper: rgba(243, 241, 226, 0.07);
+  --pd-accent-text: #f5c06a;
+  --pd-name: #f5c06a;
+  --pd-shadow-base: #000;
+  --yk-pill-bg: rgba(243, 241, 226, 0.1);
+  --yk-pill-ink: #f5c06a;
+}
+:root[data-theme='dark'] .yk-sunrise {
+  background:
+    radial-gradient(60% 80% at 80% 100%, rgba(150, 84, 14, 0.35), transparent 70%),
+    linear-gradient(180deg, #5c3408 0%, #3a220a 50%, #17110b 100%);
+}
+
+.yk-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    'back back'
+    'copy art';
+  align-items: end;
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  row-gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding-top: var(--pd-top);
+}
+.yk-hero__back {
+  grid-area: back;
+}
+.yk-hero__copy {
+  grid-area: copy;
+  align-self: center;
+}
+.yk-hero__art {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 38rem;
+  justify-self: end;
 }
 
 .yk-hero__title {
-  margin: 0.6rem 0 1.25rem;
+  margin: 0.25rem 0 1.25rem;
   font-family: var(--font-serif);
-  font-size: clamp(3.2rem, 7vw, 6.4rem);
-  line-height: 0.98;
+  font-weight: 400;
+  font-size: clamp(3.4rem, 8vw, 7rem);
+  line-height: 0.96;
   letter-spacing: -0.02em;
   color: var(--pd-name);
 }
 
 .yk-hero__desc {
-  max-width: 42ch;
+  max-width: 44ch;
   margin-bottom: 2rem;
   font-size: clamp(1.02rem, 1.25vw, 1.2rem);
-  line-height: 1.75;
+  line-height: 1.65;
   color: var(--charcoal);
+  text-wrap: pretty;
 }
 
+/* The facts sit on small soft tiles, the way the app sets its chips. */
 .yk-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, auto));
-  gap: 1.5rem 2.5rem;
-  margin-top: clamp(2.25rem, 6vh, 3.5rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--pd-hair);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+}
+.yk-facts > div {
+  padding: 0.75rem 1.05rem;
+  border-radius: 1rem;
+  background: var(--pd-paper);
+  box-shadow: inset 0 0 0 1px var(--pd-hair);
 }
 .yk-facts dt {
+  margin-bottom: 0.2rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-muted);
-  margin-bottom: 0.3rem;
 }
 .yk-facts dd {
-  font-family: var(--font-body);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
 }
 
-/* The two store graphics are one illustration cut in half; joined with no
+/* The sun: a pale disc with two soft rings, its centre low behind the art so
+   the band's lower edge reads as the horizon it rises from. */
+.yk-sun {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 58%;
+  width: 116%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fff0cf 0%, #ffdc98 55%, #fbc66a 100%);
+  box-shadow:
+    0 0 0 clamp(1rem, 2.6vw, 2.25rem) rgba(255, 232, 180, 0.3),
+    0 0 0 clamp(2rem, 5.2vw, 4.5rem) rgba(255, 232, 180, 0.15);
+  pointer-events: none;
+}
+:root[data-theme='dark'] .yk-sun {
+  background: radial-gradient(circle closest-side, #8f5614 0%, #774510 60%, #5f360b 100%);
+  box-shadow:
+    0 0 0 clamp(1rem, 2.6vw, 2.25rem) rgba(237, 154, 42, 0.07),
+    0 0 0 clamp(2rem, 5.2vw, 4.5rem) rgba(237, 154, 42, 0.035);
+}
+
+/* The two store graphics are one illustration cut in half: joined with no
    seam, rounded only on the outer corners. */
 .yk-pano {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: 100%;
-  max-width: 40rem;
-  justify-self: end;
-  border-radius: 1.75rem;
+  border-radius: clamp(1.25rem, 2.5vw, 2rem);
   overflow: hidden;
-  box-shadow: 0 2.5rem 4.5rem -2.75rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+  box-shadow: 0 2.5rem 4rem -2.25rem color-mix(in srgb, var(--pd-shadow-base) 85%, #000);
 }
 .yk-pano__half {
   aspect-ratio: 1080 / 1920;
-  background: var(--accent);
+  background: var(--yk-saffron);
 }
 /* One image, so one zoom: the halves must not scale apart at the seam. */
 .yk-pano__half:hover img,
 .yk-pano__half:focus-visible img {
   transform: none;
 }
+/* The frame clips anything outside it, so focus draws inside each half. */
+.pd .yk-pano__half:focus-visible {
+  outline: 3px solid var(--yk-brown);
+  outline-offset: -5px;
+}
 
-/* ── The feed (desktop) ────────────────────────────────────────────────── */
+/* ── Chapters ──────────────────────────────────────────────────────────── */
 
-.yk-feed {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: clamp(3rem, 7vw, 7rem);
+/* top edge only, like every case section: two chapters meeting share a gap */
+.yk-sec {
   padding-top: var(--pd-section);
 }
 
-.yk-feed__stage {
+/* A spread: a wide column of text beside a soft mat. "In" puts the wide
+   column on the left; "flip" swaps the sides on the next chapter. Phones read
+   one column in source order. */
+.yk-spread {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .yk-spread {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .yk-spread--flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .yk-spread__full {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .yk-spread__end {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .yk-spread__start {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* the mat and the text it sits beside meet on their centres */
+  .yk-spread > .yk-mat,
+  .yk-spread > .yk-dawn {
+    align-self: center;
+  }
+}
+
+.yk-mat {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow:
+    inset 0 0 0 1px var(--yk-mat-edge),
+    var(--yk-mat-shadow);
+}
+.yk-mat--sun {
+  background: var(--yk-mat-sun);
+}
+
+/* Small numbers on a saffron disc - the badge every list on the page wears. */
+.yk-problems .st-numbered__n,
+.yk-features .st-feature__n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--yk-saffron);
+  color: var(--yk-dot-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* My role, on its mat. */
+.yk-role .st-role__summary {
+  font-size: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+/* The aims: two mats side by side. */
+.yk-goals .st-goals {
+  gap: 1rem;
+}
+.yk-goals .st-goals__col {
+  padding: clamp(1.25rem, 2.6vw, 1.85rem);
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow:
+    inset 0 0 0 1px var(--yk-mat-edge),
+    var(--yk-mat-shadow);
+}
+.yk-goals .st-goals__col:nth-child(2) {
+  background: var(--yk-mat-sun);
+}
+
+/* Discovery: each note a soft row, its label beside its text. */
+.yk-discovery .st-notes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.yk-discovery .st-note {
+  padding: clamp(1.1rem, 2.2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.6rem);
+  border: 0;
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow: inset 0 0 0 1px var(--yk-mat-edge);
+}
+.yk-discovery .st-note__text {
+  color: var(--charcoal);
+}
+@media (min-width: 640px) {
+  .yk-discovery .st-note {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+  .yk-discovery .st-note__label {
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+  .yk-discovery .st-note__text,
+  .yk-discovery .st-note__source {
+    grid-column: 2;
+  }
+}
+
+/* Who it's for: three names on the sun mat, no rules between them. */
+.yk-audience .st-audience {
+  display: grid;
+  gap: 1.1rem;
+}
+.yk-audience .st-audience__row,
+.yk-audience .st-audience__row:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+}
+.yk-audience .st-audience dt {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.yk-audience .st-audience dd {
+  color: var(--charcoal);
+}
+
+/* What the challenge meant in practice: a list on its mat. */
+.yk-problems .st-problems {
+  margin-top: 0;
+}
+.yk-problems .st-numbered {
+  gap: 0.9rem;
+}
+.yk-problems .st-numbered li,
+.yk-problems .st-numbered li:last-child {
+  grid-template-columns: 1.875rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0;
+  border: 0;
+}
+
+/* The approach's companion: the app's mark on a rising sun. */
+.yk-dawn {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.yk-dawn__disc {
+  display: grid;
+  place-items: center;
+  width: min(100%, 13.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #f9c06a 0%, var(--yk-saffron) 70%, var(--yk-ochre) 100%);
+  box-shadow:
+    0 0 0 clamp(0.9rem, 1.8vw, 1.4rem) color-mix(in srgb, var(--yk-saffron) 18%, transparent),
+    0 0 0 clamp(1.8rem, 3.6vw, 2.8rem) color-mix(in srgb, var(--yk-saffron) 8%, transparent);
+}
+:root[data-theme='dark'] .yk-dawn__disc {
+  background: radial-gradient(circle closest-side, #8f5614 0%, #774510 65%, #5f360b 100%);
+  box-shadow:
+    0 0 0 clamp(0.9rem, 1.8vw, 1.4rem) rgba(237, 154, 42, 0.08),
+    0 0 0 clamp(1.8rem, 3.6vw, 2.8rem) rgba(237, 154, 42, 0.04);
+}
+.yk-dawn__mark {
+  width: 44%;
+  border-radius: 24%;
+  box-shadow: 0 1rem 2rem -1rem rgba(70, 36, 0, 0.6);
+}
+
+/* ── The sun's path: the process ───────────────────────────────────────── */
+
+.yk-cycle {
+  --arc-h: clamp(9rem, 15vw, 14rem);
   position: relative;
 }
-
-.yk-player {
-  position: sticky;
-  top: max(5.5rem, calc(50vh - min(36vh, 22rem) - 1.5rem));
-  width: min(100%, calc(min(72vh, 44rem) * 9 / 16));
-  margin-inline: auto;
+.yk-cycle__arc {
+  display: none;
 }
-
-.yk-player__bars {
-  display: flex;
-  gap: 0.3rem;
-  margin-bottom: 0.85rem;
-}
-.yk-player__bar {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--pd-hair-strong);
-  position: relative;
-  overflow: hidden;
-}
-.yk-player__bar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease-expo);
-}
-.yk-player__bar.is-on::after {
-  transform: scaleX(1);
-}
-
-.yk-player__screen {
-  position: relative;
-  aspect-ratio: 1080 / 1920;
-  border-radius: 1.5rem;
-  overflow: hidden;
-  background: var(--accent);
-  box-shadow: 0 2.5rem 4.5rem -2.75rem color-mix(in srgb, var(--pd-shadow-base) 85%, #000);
-}
-.yk-player__screen img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.6s var(--ease-expo);
-}
-.yk-player__screen img.is-active {
-  opacity: 1;
-}
-
-.yk-player__open {
-  position: absolute;
-  inset: 0;
-  cursor: none;
-}
-.yk-player__open:focus-visible {
-  outline-offset: -0.375rem;
-}
-
-.yk-player__caption {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-  margin-top: 0.9rem;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--pd-muted);
-}
-.yk-player__caption span {
-  font-family: var(--font-display);
-  letter-spacing: 0.06em;
-  color: var(--pd-accent-text);
-}
-
-.yk-feed__beats {
+.yk-cycle__steps {
   list-style: none;
+  display: grid;
+  gap: 0.75rem;
 }
 
-/* Each beat holds the reader for a good part of a screen - long enough for
-   the frame beside it to settle on its image, short enough that a two-line
-   beat isn't an island in empty space. Beats not being read step back. */
-.yk-beat {
-  min-height: 42vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 2rem;
-  opacity: 0.32;
-  transition: opacity 0.5s var(--ease-expo);
+/* Phones and tablets: a list of mats, each step wearing its sun. */
+.yk-step {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.4rem;
+  align-items: start;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow: inset 0 0 0 1px var(--yk-mat-edge);
 }
-.yk-beat.is-active {
-  opacity: 1;
-}
-/* On near-black, light text faded to a third falls to under 2:1 - the beats
-   step back too far to be read at all. They dim less here: still clearly
-   behind the active beat, but every line keeps AA contrast. */
-:root[data-theme='dark'] .yk-beat:not(.is-active) {
-  opacity: 0.72;
-}
-/* On cream no opacity keeps the small labels at AA, so the beats step back by
-   colour instead: everything in them takes the muted ink (5:1), and the
-   active beat returns to full ink and accent. */
-:root:not([data-theme='dark']) .yk-beat {
-  opacity: 1;
-}
-:root:not([data-theme='dark']) .yk-beat:not(.is-active) * {
-  color: var(--pd-muted);
-}
-.yk-beat :is(h2, h3, p, span, li) {
-  transition: color 0.5s var(--ease-expo);
-}
-.yk-beat:last-child {
-  min-height: 42vh;
-}
-
-.yk-beat__kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin-bottom: 0.9rem;
+.yk-step__sun {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--sun, var(--yk-saffron));
+  box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--sun, var(--yk-saffron)) 22%, transparent);
+  color: var(--yk-dot-ink);
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pd-muted);
+  font-variant-numeric: tabular-nums;
 }
-.yk-beat__count {
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  color: var(--pd-accent-text);
+/* First light, morning, high sun, dusk. */
+.yk-step:nth-child(1) {
+  --sun: #fbdca2;
 }
-
-.yk-beat__title {
+.yk-step:nth-child(2) {
+  --sun: #f6bc5c;
+}
+.yk-step:nth-child(3) {
+  --sun: var(--yk-saffron);
+}
+.yk-step:nth-child(4) {
+  --sun: #cf7c1c;
+}
+.yk-step__title {
+  align-self: center;
   font-family: var(--font-serif);
-  color: var(--ink);
-  line-height: 1.05;
-  margin-bottom: 1.2rem;
-}
-.yk-beat__title--2 {
-  font-size: var(--pd-h2);
-  letter-spacing: -0.015em;
-}
-.yk-beat__title--3 {
+  font-weight: 400;
   font-size: var(--pd-h3);
+  line-height: 1.15;
+  color: var(--ink);
 }
-
-.yk-beat__body {
-  max-width: 50ch;
-  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
-  line-height: 1.7;
-  color: var(--charcoal);
-  text-wrap: pretty;
-}
-
-/* ── The feed (narrow) ─────────────────────────────────────────────────── */
-
-.yk-feed--narrow {
-  display: block;
-  padding-top: var(--pd-section);
-}
-.yk-feed--narrow .yk-feed__beats {
-  display: grid;
-  gap: var(--pd-section);
-}
-
-/* Screen and heading side by side, body full width beneath - a phone keeps a
-   readable measure and still sees each screen beside its story. */
-.yk-beat--narrow {
-  position: relative;
-  min-height: 0;
-  opacity: 1;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-  gap: 1.25rem 1.5rem;
-  align-items: start;
-}
-.yk-beat__anchor {
-  position: absolute;
-  top: -5rem;
-}
-.yk-beat__shot {
-  aspect-ratio: 1080 / 1920;
-  border-radius: 1rem;
-}
-.yk-beat--narrow .yk-beat__text {
-  display: contents;
-}
-.yk-beat--narrow .yk-beat__kicker,
-.yk-beat--narrow .yk-beat__title {
+.yk-step__desc {
   grid-column: 2;
-}
-.yk-beat--narrow .yk-beat__kicker {
-  grid-row: 1;
-  align-self: end;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin: 0;
-}
-.yk-beat--narrow .yk-beat__shot {
-  grid-row: 1 / span 2;
-}
-.yk-beat--narrow .yk-beat__title {
-  grid-row: 2;
-  align-self: start;
-  margin: 0;
-}
-.yk-beat--narrow .yk-beat__body {
-  grid-column: 1 / -1;
   max-width: 60ch;
-}
-/* The text wrapper is display: contents here, so the problem list would
-   otherwise auto-place into the thumbnail column (~7 characters a line). */
-.yk-beat--narrow .st-problems {
-  grid-column: 1 / -1;
-  margin-top: 0.25rem;
+  line-height: 1.65;
+  color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+/* Desktops: the four steps sit on the sun's arc, low at first light and
+   dusk, high through the day. Equal columns with no gap, so each sun's centre
+   lands on the arc at 12.5%, 37.5%, 62.5% and 87.5% across; --y is how far
+   down the arc's box that point is. */
+@media (min-width: 1024px) {
+  .yk-cycle__arc {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--arc-h);
+    overflow: visible;
+  }
+  .yk-cycle__arc path {
+    fill: none;
+    stroke: color-mix(in srgb, var(--yk-saffron) 60%, transparent);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .yk-cycle__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .yk-step {
+    position: relative;
+    display: block;
+    padding: calc(var(--arc-h) * var(--y) + 2.5rem) clamp(0.75rem, 1.6vw, 1.5rem) 0;
+    text-align: center;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .yk-step:nth-child(1),
+  .yk-step:nth-child(4) {
+    --y: 0.383;
+  }
+  .yk-step:nth-child(2),
+  .yk-step:nth-child(3) {
+    --y: 0.096;
+  }
+  .yk-step__sun {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--arc-h) * var(--y));
+    translate: -50% -50%;
+    width: 3rem;
+    height: 3rem;
+    box-shadow:
+      0 0 0 0.45rem color-mix(in srgb, var(--sun) 24%, transparent),
+      0 0 0 0.45rem var(--cream);
+  }
+  .yk-step:nth-child(3) .yk-step__sun {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .yk-step__title {
+    margin-bottom: 0.6rem;
+    text-wrap: balance;
+  }
+  .yk-step__desc {
+    max-width: 30ch;
+    margin-inline: auto;
+    font-size: 0.98rem;
+  }
+}
 
-.yk-outcome {
+/* ── The reel: screens ─────────────────────────────────────────────────── */
+
+/* A mat laid across the page: full bleed, its corners rounded. */
+.yk-band {
   margin-top: var(--pd-section);
   padding-block: var(--pd-band);
-  background: color-mix(in srgb, var(--accent) 13%, var(--cream));
+  border-radius: clamp(1.5rem, 4vw, 3rem);
+  background: var(--yk-ground);
 }
 
-.yk-outcome__inner {
+.yk-reel__track {
+  /* the first frame lines up with the page's content edge */
+  --yk-inset: max(var(--gutter), calc((100% - var(--container-wide)) / 2));
+  display: flex;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--yk-inset);
+  padding: 0.5rem var(--yk-inset) 0.75rem;
+  list-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.yk-reel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.yk-reel__item {
+  flex: 0 0 clamp(11rem, 17vw, 16rem);
+  scroll-snap-align: start;
+}
+.yk-reel__shot {
+  aspect-ratio: 1080 / 1920;
+  border-radius: clamp(1.1rem, 1.8vw, 1.6rem);
+  box-shadow: 0 1.5rem 2.5rem -1.75rem rgba(110, 60, 0, 0.55);
+}
+:root[data-theme='dark'] .yk-reel__shot {
+  box-shadow: 0 1.5rem 2.5rem -1.75rem #000;
+}
+.yk-reel__n {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--pd-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.yk-reel__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.yk-reel__segs {
+  flex: 1;
+  display: flex;
+  gap: 0.3rem;
+  margin-right: 0.75rem;
+}
+.yk-reel__seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--pd-hair-strong);
+}
+.yk-reel__fill {
+  display: block;
+  height: 100%;
+  background: var(--pd-accent-text);
+  transform-origin: left;
+}
+
+.yk-reel__btn {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-  gap: clamp(2rem, 7vw, 7rem);
-  align-items: start;
-}
-
-.yk-outcome__title {
-  font-family: var(--font-serif);
-  font-size: var(--pd-h2);
-  line-height: 1;
-  letter-spacing: -0.015em;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--yk-card);
   color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--pd-hair-strong);
+  cursor: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.3s var(--ease-expo),
+    color 0.3s var(--ease-expo),
+    opacity 0.3s var(--ease-expo);
+}
+.yk-reel__btn:disabled {
+  opacity: 0.4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .yk-reel__btn:not(:disabled):hover {
+    background: var(--yk-saffron);
+    color: var(--yk-brown);
+  }
 }
 
-.yk-outcome__text {
+/* What each screen shows, on the same band. */
+.yk-notes .st-screens__btn {
+  border-top-color: var(--yk-mat-edge);
+}
+
+/* ── Features, structure, system ───────────────────────────────────────── */
+
+/* Practice cards, alternately parchment and sun-washed. */
+.yk-features .st-features--cards {
+  gap: 1rem;
+}
+.yk-features .st-feature {
+  border: 0;
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow:
+    inset 0 0 0 1px var(--yk-mat-edge),
+    var(--yk-mat-shadow);
+}
+@media (min-width: 720px) {
+  .yk-features .st-feature:nth-child(4n + 2),
+  .yk-features .st-feature:nth-child(4n + 3) {
+    background: var(--yk-mat-sun);
+  }
+}
+@media (max-width: 719px) {
+  .yk-features .st-feature:nth-child(even) {
+    background: var(--yk-mat-sun);
+  }
+}
+.yk-features .st-feature__name {
+  align-items: center;
+}
+
+/* The map and the journeys on soft mats. */
+.yk-structure .st-nav__card {
+  border: 0;
+  border-radius: 1.15rem;
+  background: var(--yk-mat);
+  box-shadow: inset 0 0 0 1px var(--yk-mat-edge);
+}
+.yk-structure .st-nav__items {
+  border-top-color: var(--yk-mat-edge);
+}
+.yk-structure .st-journey {
+  border: 0;
+  border-radius: var(--yk-r);
+  background: var(--yk-mat);
+  box-shadow: inset 0 0 0 1px var(--yk-mat-edge);
+}
+
+/* The palette as four suns. */
+.yk-system .st-swatch__chip {
+  width: min(100%, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* ── Dusk: the outcome ─────────────────────────────────────────────────── */
+
+/* The hero's ground again, the gradient turned over: the copy stands on
+   saffron as it did at sunrise, the figures sit on a parchment card with the
+   sun going down behind it. */
+.yk-dusk {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-band);
+  overflow: clip;
+  background:
+    radial-gradient(60% 80% at 80% 0%, rgba(255, 220, 150, 0.4), transparent 70%),
+    linear-gradient(195deg, #f4ad48 0%, var(--yk-saffron) 50%, var(--yk-ochre) 100%);
+}
+:root[data-theme='dark'] .yk-dusk {
+  background:
+    radial-gradient(60% 80% at 80% 0%, rgba(150, 84, 14, 0.3), transparent 70%),
+    linear-gradient(0deg, #5c3408 0%, #3a220a 50%, #17110b 100%);
+}
+
+.yk-dusk__inner {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+@media (min-width: 900px) {
+  .yk-dusk__inner--split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.yk-dusk__mark {
+  width: 4rem;
+  margin-bottom: 1.5rem;
+  border-radius: 24%;
+  box-shadow: 0 1rem 2rem -1.25rem rgba(70, 36, 0, 0.7);
+}
+.yk-dusk__text {
+  max-width: 40ch;
   font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.3vw, 2rem);
-  line-height: 1.45;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.5;
   color: var(--ink);
   text-wrap: pretty;
 }
-
-.yk-outcome__foot {
+.yk-dusk__foot {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  margin-top: 2rem;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+/* tags on saffron take the soft tile the hero's facts wear */
+.yk-dusk__lead .pd-tag {
+  background: var(--pd-paper);
+  box-shadow: inset 0 0 0 1px var(--pd-hair);
+}
+
+.yk-dusk__art {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(3rem, 7vw, 6rem);
+}
+
+/* Low behind the card's upper edge, its top arc showing above it. */
+.yk-dusk__sun {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 12%;
+  width: clamp(12rem, 30vw, 24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #fff0cf 0%, #ffdc98 55%, #fbc66a 100%);
+  box-shadow:
+    0 0 0 clamp(0.9rem, 2vw, 1.75rem) rgba(255, 232, 180, 0.3),
+    0 0 0 clamp(1.8rem, 4vw, 3.5rem) rgba(255, 232, 180, 0.15);
+  pointer-events: none;
+}
+:root[data-theme='dark'] .yk-dusk__sun {
+  background: radial-gradient(circle closest-side, #8f5614 0%, #774510 60%, #5f360b 100%);
+  box-shadow:
+    0 0 0 clamp(0.9rem, 2vw, 1.75rem) rgba(237, 154, 42, 0.07),
+    0 0 0 clamp(1.8rem, 4vw, 3.5rem) rgba(237, 154, 42, 0.035);
+}
+
+.yk-closing {
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border-radius: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--yk-card);
+  box-shadow: 0 2rem 4rem -2.5rem rgba(90, 48, 0, 0.6);
+}
+:root[data-theme='dark'] .yk-closing {
+  box-shadow:
+    inset 0 0 0 1px var(--yk-mat-edge),
+    0 2rem 4rem -2.5rem #000;
+}
+
+/* The figures on small sun-washed mats; learnings and next steps beneath. */
+.yk-closing .yk-closing__impact {
+  margin-top: 0;
+}
+.yk-closing .st-impact__facts {
+  gap: 0.75rem;
+}
+.yk-closing .st-impact__fact {
+  padding: 1.15rem 1.3rem;
+  border-top: 0;
+  border-radius: 1.25rem;
+  background: var(--yk-mat-sun);
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
-@media (max-width: 1100px) {
-  .yk-hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .yk-pano {
-    justify-self: start;
-    max-width: 34rem;
-  }
-}
-
 @media (max-width: 900px) {
-  .yk-outcome__inner {
-    grid-template-columns: 1fr;
+  .yk-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'back'
+      'copy'
+      'art';
+  }
+  .yk-hero__art {
+    justify-self: center;
+    max-width: 32rem;
+    margin-top: 0.5rem;
   }
 }
 
-@media (max-width: 560px) {
-  .yk-facts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .yk-pano {
-    border-radius: 1.25rem;
+/* A decorative sun on its own would be a gap in a single column. */
+@media (max-width: 899px) {
+  .yk-dawn {
+    display: none;
   }
 }
 
-/* The app icon signs off the case study. */
-.yk-outcome__mark {
-  width: 4.5rem;
-  border-radius: 22%;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 1rem 2rem -1.25rem color-mix(in srgb, var(--pd-shadow-base) 90%, #000);
-}
-
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-/* Practice cards on a warm saffron wash, the colour of the app's own ground. */
-.yk-study .st-features--cards .st-feature {
-  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--cream));
-}
-
-.yk-notes {
-  padding-top: clamp(2rem, 4vw, 3rem);
-}
-
-.yk-beat .st-problems {
-  margin-top: 1.75rem;
+@media (max-width: 640px) {
+  .yk-reel__item {
+    flex-basis: min(62vw, 15rem);
+  }
+  .yk-hero__title {
+    font-size: clamp(3rem, 15vw, 4.25rem);
+  }
 }

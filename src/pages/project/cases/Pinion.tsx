@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   BackLink,
   Enter,
@@ -10,7 +11,7 @@ import {
   Reveal,
   ToolTags,
 } from '../shared';
-import { factsOf, pad2, type CaseProps } from '../utils';
+import { EASE, factsOf, pad2, type CaseProps } from '../utils';
 import {
   Audience,
   Discovery,
@@ -27,48 +28,103 @@ import {
 } from '../study';
 import './Pinion.css';
 
-/* Pinion - "the strata".
+/* Pinion - "the sampling plot".
 
-   A soil-data platform with no screenshots, and the shortest story of the
-   nine - so the page is quiet and typographic, built as a soil profile. Each
-   chapter is a horizon a shade deeper than the one above it, a single core
-   line runs down through all of them with each chapter marked on it, and the
-   page bottoms out in dark earth for the outcome. */
+   SoilDX's soil-data platform, laid out the way a field is surveyed: a light
+   field page with a dotted sampling grid, the brief set out as rectangular
+   plots on a twelve-column grid, each sized to what it holds. The app's own
+   colours carry the structure - its teal sidebar fills the panels that state
+   the key things, its lime active border marks every heading like a survey
+   stake - and the process is drawn as four soil cores pulled side by side. */
 
-function Stratum({
+/* Survey markers on the hero plot: grid points (cell centres) on a plot
+   eleven cells across, walked in the W a field is sampled in. The wide plot
+   is eleven cells deep; where it lies under the copy it is eight deep, so the
+   same walk is set shallower. */
+const WALK_WIDE = [
+  [1.5, 1.5],
+  [3.5, 5.5],
+  [5.5, 2.5],
+  [7.5, 5.5],
+  [9.5, 1.5],
+];
+const WALK_NARROW = [
+  [1.5, 1.5],
+  [3.5, 3.5],
+  [5.5, 2.5],
+  [7.5, 3.5],
+  [9.5, 1.5],
+];
+
+function Walk({ points, rows, className }: { points: number[][]; rows: number; className: string }) {
+  return (
+    <svg
+      className={`pn-walk ${className}`}
+      viewBox={`0 0 11 ${rows}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <polyline className="pn-walk__line" points={points.map((p) => p.join(',')).join(' ')} />
+      {points.map(([x, y], i) => (
+        <rect
+          key={`${x}-${y}`}
+          className="pn-walk__stake"
+          x={x - 0.22}
+          y={y - 0.22}
+          width={0.44}
+          height={0.44}
+          style={{ '--i': i } as CSSProperties}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** The heading idiom: a lime survey stake (a corner bracket) before the kicker. */
+function Kicker({ children }: { children: ReactNode }) {
+  return (
+    <p className="pn-kicker">
+      <span className="pn-stake" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+function Head({ kicker, title, mask = false }: { kicker: string; title: string; mask?: boolean }) {
+  return (
+    <div className="pn-head">
+      <Kicker>{kicker}</Kicker>
+      <h2 className="pn-title">{mask ? <MaskWords text={title} /> : title}</h2>
+    </div>
+  );
+}
+
+/** A plot on the field grid: a section (it carries the chapter's anchor) that
+    spans a share of the twelve columns, with its card entering as it is seen. */
+function Plot({
   id,
-  depth,
-  of,
-  label,
-  children,
+  no,
+  span,
+  teal = false,
   className,
+  children,
 }: {
   id: string;
-  depth: number;
-  /** How many horizons sit above bedrock, so each takes its share of the
-      darkening from surface to depth. */
-  of?: number;
-  label: string;
-  children: ReactNode;
+  no: string;
+  span: string;
+  teal?: boolean;
   className?: string;
+  children: ReactNode;
 }) {
-  const shade = of ? ({ '--pn-shade': depth / of } as CSSProperties) : undefined;
   return (
-    <section
-      className={`pn-stratum pn-stratum--${depth} ${of ? 'pn-stratum--graded' : ''} ${className ?? ''}`}
-      id={id}
-      style={shade}
-    >
-      <div className="pd-wrap pn-stratum__inner">
-        <div className="pn-core" aria-hidden="true">
-          <span className="pn-core__mark" />
-        </div>
-        <p className="pn-stratum__label">
-          <span>{pad2(depth)}</span>
-          {label}
-        </p>
-        <div className="pn-stratum__body">{children}</div>
-      </div>
+    <section id={id} className={`pn-cell pn-cell--${span} ${className ?? ''}`}>
+      <Reveal className={`pn-plot ${teal ? 'pn-teal' : ''}`}>
+        <span className="pn-plot__no" aria-hidden="true">
+          {no}
+        </span>
+        {children}
+      </Reveal>
     </section>
   );
 }
@@ -76,185 +132,200 @@ function Stratum({
 export default function Pinion({ detail, back, issue }: CaseProps) {
   const facts = [...factsOf(detail), { label: 'Year', value: detail.year }];
   const cs = detail.caseStudy;
+  const reduce = useReducedMotion();
 
-  /* With the case study there are ten horizons above bedrock, not three:
-     each is numbered by its place and shaded by its depth. */
-  const of = cs ? 10 : undefined;
-  let d = 0;
-  const next = () => ++d;
+  /* Plots are numbered in the order they are read; the brief's plots only
+     appear with a case study, so the count follows what is on the page. */
+  let n = 0;
+  const no = () => pad2(++n);
 
   return (
     <div className="pn">
-      {/* ── Surface ───────────────────────────────────────────────────── */}
-      <section className="pn-surface" id="overview">
-        <div className="pd-wrap pn-surface__inner">
-          <Enter className="pn-surface__back">
+      {/* ── The field: hero ───────────────────────────────────────────── */}
+      <section className="pn-hero" id="overview">
+        <div className="pd-wrap pn-hero__in">
+          <Enter className="pn-hero__back">
             <BackLink back={back} />
           </Enter>
 
-          <div className="pn-surface__main">
-            <div>
-              <Enter className="pn-kicker" delay={0.1}>
+          <div className="pn-hero__copy">
+            <Enter delay={0.1}>
+              <Kicker>
                 {issue} · {detail.category}
-              </Enter>
-              <h1 className="pn-surface__title">
-                <MaskWords text={detail.title} delay={0.15} />
-              </h1>
-            </div>
-            <Enter className="pn-surface__logo" delay={0.25}>
-              <Mark detail={detail} priority />
+              </Kicker>
             </Enter>
-          </div>
-
-          <div className="pn-surface__foot">
+            <h1 className="pn-hero__title">
+              <MaskWords text={detail.title} delay={0.15} />
+            </h1>
             <Enter delay={0.3}>
-              <p className="pn-surface__desc">{detail.heroDesc}</p>
+              <p className="pn-hero__desc">{detail.heroDesc}</p>
             </Enter>
             <Enter delay={0.4}>
               <LiveCta detail={detail} />
             </Enter>
+            <Enter delay={0.5}>
+              <dl className="pn-facts">
+                {facts.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Enter>
           </div>
 
-          <Enter delay={0.5}>
-            <dl className="pn-facts">
-              {facts.map((f) => (
-                <div key={f.label}>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
+          {/* The plot: a square of the sampling grid, a boundary pegged out,
+              stakes along the walk, and the product pinned at one point. */}
+          <Enter className="pn-hero__plot" delay={0.2} y={24}>
+            <div className="pn-map">
+              <span className="pn-map__bound" aria-hidden="true" />
+              <Walk points={WALK_WIDE} rows={11} className="pn-walk--wide" />
+              <Walk points={WALK_NARROW} rows={8} className="pn-walk--narrow" />
+              <div className="pn-pin">
+                <span className="pn-pin__stake" aria-hidden="true" />
+                <Mark detail={detail} className="pn-pin__card" priority />
+              </div>
+            </div>
           </Enter>
         </div>
       </section>
 
-      {/* ── Horizons ──────────────────────────────────────────────────── */}
-      {cs && (
-        <Stratum id="role" depth={next()} of={of} label="Overview & Role">
-          <Reveal>
-            <h2 className="pn-title">
-              <MaskWords text="Overview" />
-            </h2>
-          </Reveal>
-          <div className="pn-study">
-            <Overview cs={cs} />
-            <StudySub>My role</StudySub>
-            <Role cs={cs} />
-          </div>
-        </Stratum>
-      )}
-
-      <Stratum id="challenge" depth={next()} of={of} label="The Problem">
-        <Reveal>
-          <h2 className="pn-title">
-            <MaskWords text="Challenge" />
-          </h2>
-        </Reveal>
-        <FadeWords text={detail.challenge} className="pn-statement" />
-        {cs && <Problems cs={cs} className="pn-study" />}
-      </Stratum>
-
-      <Stratum id="approach" depth={next()} of={of} label="The Solution">
-        <Reveal>
-          <h2 className="pn-title">
-            <MaskWords text="Approach" />
-          </h2>
-        </Reveal>
-        <FadeWords text={detail.approach} className="pn-statement" />
-      </Stratum>
-
-      {cs && (
-        <>
-          <Stratum id="goals" depth={next()} of={of} label="Project Goals">
-            <Reveal>
-              <h2 className="pn-title">Goals</h2>
+      {/* ── The brief, plotted ────────────────────────────────────────── */}
+      <div className="pd-wrap pn-field">
+        {cs && (
+          <section id="role" className="pn-cell pn-cell--12 pn-pair">
+            <Reveal className="pn-plot pn-pair__main">
+              <span className="pn-plot__no" aria-hidden="true">
+                {no()}
+              </span>
+              <Head kicker="Overview & Role" title="Overview" mask />
+              <div className="pn-study">
+                <Overview cs={cs} />
+              </div>
             </Reveal>
-            <div className="pn-study">
-              <Goals cs={cs} />
-            </div>
-          </Stratum>
-
-          <Stratum id="research" depth={next()} of={of} label="Research & Discovery">
-            <Reveal>
-              <h2 className="pn-title">Discovery</h2>
+            <Reveal className="pn-plot pn-pair__side" delay={0.08}>
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
             </Reveal>
-            <div className="pn-study">
-              <Discovery cs={cs} />
-            </div>
-          </Stratum>
+          </section>
+        )}
 
-          <Stratum id="audience" depth={next()} of={of} label="Target Audience">
-            <Reveal>
-              <h2 className="pn-title">Audience</h2>
-            </Reveal>
-            <div className="pn-study">
-              <Audience cs={cs} />
-            </div>
-          </Stratum>
-        </>
-      )}
+        <Plot id="challenge" no={no()} span="7" className="pn-challenge">
+          <Head kicker="The Problem" title="Challenge" mask />
+          <FadeWords text={detail.challenge} className="pn-statement" />
+          {cs && <Problems cs={cs} className="pn-problems" />}
+        </Plot>
 
-      <Stratum id="process" depth={next()} of={of} label="Design Process">
+        <Plot id="approach" no={no()} span="5" teal className="pn-approach">
+          <Head kicker="The Solution" title="Approach" mask />
+          <FadeWords text={detail.approach} className="pn-statement pn-statement--lg" />
+        </Plot>
+
+        {cs && (
+          <>
+            <Plot id="goals" no={no()} span="5" teal className="pn-goals">
+              <Head kicker="Project Goals" title="Goals" />
+              <div className="pn-study">
+                <Goals cs={cs} />
+              </div>
+            </Plot>
+
+            <Plot id="research" no={no()} span="7" className="pn-research">
+              <Head kicker="Research & Discovery" title="Discovery" />
+              <div className="pn-study">
+                <Discovery cs={cs} />
+              </div>
+            </Plot>
+
+            <Plot id="audience" no={no()} span="12" className="pn-audience">
+              <Head kicker="Target Audience" title="Audience" />
+              <div className="pn-study">
+                <Audience cs={cs} />
+              </div>
+            </Plot>
+          </>
+        )}
+      </div>
+
+      {/* ── Process: four cores pulled side by side ───────────────────── */}
+      <section className="pd-wrap pn-process" id="process">
         <Reveal>
-          <h2 className="pn-title">How we got there</h2>
+          <Head kicker="Design Process" title="How we got there" />
         </Reveal>
-        <ol className="pn-rows">
+        <ol className="pn-cores">
           {detail.process.map((step, i) => (
-            <Reveal as="li" key={step.title} className="pn-row" delay={i * 0.06}>
-              <span className="pn-row__num">{pad2(i + 1)}</span>
-              <h3 className="pn-row__title">{step.title}</h3>
-              <p className="pn-row__desc">{step.desc}</p>
+            <Reveal as="li" key={step.title} className="pn-core" delay={i * 0.08}>
+              <span className="pn-core__tube" aria-hidden="true">
+                <motion.span
+                  className="pn-core__soil"
+                  initial={reduce ? false : { scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                  transition={{ duration: 1.1, ease: EASE, delay: 0.15 + i * 0.12 }}
+                />
+              </span>
+              <div className="pn-core__text">
+                <span className="pn-core__num">{pad2(i + 1)}</span>
+                <h3 className="pn-core__title">{step.title}</h3>
+                <p className="pn-core__desc">{step.desc}</p>
+              </div>
             </Reveal>
           ))}
         </ol>
-      </Stratum>
+      </section>
 
       {cs && (
         <>
-          <Stratum id="features" depth={next()} of={of} label="Key Features">
+          <section className="pd-wrap pn-sec pn-features" id="features">
             <Reveal>
-              <h2 className="pn-title">Features</h2>
+              <Head kicker="Key Features" title="Features" />
             </Reveal>
-            <div className="pn-study">
-              <Features cs={cs} />
-            </div>
-          </Stratum>
+            <Features cs={cs} look="cards" />
+          </section>
 
-          <Stratum id="structure" depth={next()} of={of} label="Information Architecture">
+          {/* The structure nests the way the data does: the map sits in a
+              plot, the sidebar and what opens from it in a pegged boundary. */}
+          <section className="pd-wrap pn-sec pn-structure" id="structure">
             <Reveal>
-              <h2 className="pn-title">Structure</h2>
+              <Head kicker="Information Architecture" title="Structure" />
             </Reveal>
-            <div className="pn-study st-structure">
-              <SiteMap cs={cs} />
+            <div className="st-structure">
+              <Reveal className="pn-plot pn-plot--map">
+                <SiteMap cs={cs} />
+              </Reveal>
               <Flows cs={cs} />
             </div>
-          </Stratum>
+          </section>
 
-          <Stratum id="system" depth={next()} of={of} label="Design System">
+          <section className="pd-wrap pn-sec pn-system" id="system">
             <Reveal>
-              <h2 className="pn-title">Design system</h2>
+              <Head kicker="Design System" title="Design system" />
             </Reveal>
-            <div className="pn-study">
+            <Reveal className="pn-plot">
               <Palette cs={cs} />
-            </div>
-          </Stratum>
+            </Reveal>
+          </section>
         </>
       )}
 
-      <Stratum id="outcome" depth={next()} label="The Impact" className="pn-bedrock">
-        <Reveal>
-          <h2 className="pn-title">
-            <MaskWords text="Outcome" />
-          </h2>
-        </Reveal>
-        <FadeWords text={detail.outcome} className="pn-statement" />
-        <Reveal className="pn-bedrock__foot" delay={0.1}>
-          <LiveStatus detail={detail} />
-          <ToolTags tools={detail.tools} />
-          <LiveCta detail={detail} />
-        </Reveal>
-        {cs && <Impact cs={cs} />}
-      </Stratum>
+      {/* ── Outcome: the app's sidebar, with its active border ────────── */}
+      <section className="pd-wrap pn-sec pn-outcome" id="outcome">
+        <div className="pn-teal pn-outcome__panel">
+          <div className="pn-outcome__lead">
+            <Reveal>
+              <Head kicker="The Impact" title="Outcome" mask />
+            </Reveal>
+            <FadeWords text={detail.outcome} className="pn-statement pn-statement--lg" />
+            <Reveal className="pn-outcome__foot" delay={0.1}>
+              <LiveStatus detail={detail} />
+              <ToolTags tools={detail.tools} />
+              <LiveCta detail={detail} />
+            </Reveal>
+          </div>
+          {cs && <Impact cs={cs} className="pn-impact" />}
+        </div>
+      </section>
     </div>
   );
 }

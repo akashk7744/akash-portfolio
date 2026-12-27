@@ -1,215 +1,321 @@
-/* LandRecords.ai - the sheet. Hairline frames, grid references, a title
-   block, survey green. Square corners throughout: a map sheet has no radius. */
+/* LandRecords.ai - topographic survey. Contour terrain, a pinned callout,
+   legend rows with map keys, and a parcel plotted vertex by vertex. */
 
-.lr-kicker {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pd-accent-text);
-  margin-bottom: 0.9rem;
+/* The product's own palette (declared in its CSS), plus the surfaces the map
+   is drawn on. Light: a cool survey paper under fine blue contours. Dark: a
+   night chart - deep navy ground, the secondary blue for lines and keys. */
+.pd--landrecords {
+  --lr-primary: #0b588d;
+  --lr-blue: #abc0ff;
+  --lr-light: #eef2ff;
+  --lr-green: #16a34a;
+  --lr-dark: #252525;
+
+  --lr-land: color-mix(in srgb, var(--lr-light) 80%, var(--cream));
+  --lr-panel: #fcfbf8;
+  --lr-contour: rgba(11, 88, 141, 0.12);
+  --lr-contour-index: rgba(11, 88, 141, 0.22);
+  /* the brand blue as text, glyph and line: 6.7:1 on cream, 6.9:1 on land */
+  --lr-key: var(--lr-primary);
+  --lr-pin: var(--lr-primary);
+  --lr-go: var(--lr-green);
+  --lr-frame: color-mix(in srgb, var(--lr-dark) 55%, transparent);
+  --lr-lift: 0 1.25rem 2.5rem -1.75rem rgba(11, 88, 141, 0.35);
+  --lr-lead: clamp(1.5rem, 3vw, 2.75rem);
 }
 
-.lr-section-title {
-  font-family: var(--font-serif);
-  font-size: var(--pd-h2);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+:root[data-theme='dark'] .pd--landrecords {
+  --lr-land: #0c131c;
+  --lr-panel: #151a21;
+  --lr-contour: rgba(171, 192, 255, 0.11);
+  --lr-contour-index: rgba(171, 192, 255, 0.2);
+  --lr-key: var(--lr-blue);
+  --lr-pin: #8eaaf6;
+  --lr-go: #3dbb6c;
+  --lr-frame: rgba(171, 192, 255, 0.34);
+  --lr-lift: 0 1.25rem 2.5rem -1.5rem rgba(0, 0, 0, 0.7);
 }
 
-/* ── The sheet ─────────────────────────────────────────────────────────── */
+/* ── Contours ──────────────────────────────────────────────────────────── */
 
-.lr-hero {
-  padding-top: var(--pd-top);
-}
-
-.lr-hero__back {
-  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
-}
-
-.lr-sheet {
-  --edge: 1.75rem;
+.lr-terrain {
   position: relative;
-  display: grid;
-  grid-template-columns: var(--edge) minmax(0, 1fr);
-  grid-template-rows: var(--edge) minmax(0, 1fr);
-  border: 1px solid var(--pd-hair-strong);
+  isolation: isolate;
+  overflow: clip;
+  background: var(--lr-land);
 }
 
-/* Grid references along the top and left edges, as a printed sheet has. */
-.lr-sheet__cols,
-.lr-sheet__rows {
-  display: grid;
-  list-style: none;
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--pd-muted);
+.lr-contours {
+  display: block;
+  pointer-events: none;
 }
-.lr-sheet__cols {
-  grid-column: 2;
-  grid-row: 1;
-  grid-template-columns: repeat(6, 1fr);
-  border-bottom: 1px solid var(--pd-hair-strong);
+.lr-contours path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-.lr-sheet__rows {
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-rows: repeat(4, 1fr);
-  border-right: 1px solid var(--pd-hair-strong);
+.lr-contours__minor {
+  stroke: var(--lr-contour);
+  stroke-width: 1;
 }
-.lr-sheet__cols li,
-.lr-sheet__rows li {
-  display: grid;
-  place-items: center;
-}
-.lr-sheet__cols li + li {
-  border-left: 1px solid var(--pd-hair);
-}
-.lr-sheet__rows li + li {
-  border-top: 1px solid var(--pd-hair);
+.lr-contours__index {
+  stroke: var(--lr-contour-index);
+  stroke-width: 1.6;
 }
 
-/* The field carries the survey grid the references index: six columns by
-   four rows, in hairline. */
-.lr-sheet__field {
-  grid-column: 2;
-  grid-row: 2;
+/* ── Feature labels: the heading idiom ─────────────────────────────────── */
+
+/* A drop pin: a rounded square with one sharp corner, turned to point down. */
+.lr-glyph {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
-  align-items: end;
-  gap: clamp(2rem, 5vw, 5rem);
-  min-height: min(68vh, 42rem);
-  padding: clamp(2rem, 5vw, 4.5rem);
-  background-image:
-    linear-gradient(to right, var(--pd-hair) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--pd-hair) 1px, transparent 1px);
-  background-size:
-    calc(100% / 6) 100%,
-    100% calc(100% / 4);
-  background-position:
-    -1px 0,
-    0 -1px;
+  display: block;
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50% 50% 50% 0;
+  background: var(--lr-pin);
+  transform: rotate(-45deg);
 }
-
-.lr-sheet__copy {
-  align-self: center;
-}
-
-.lr-hero__title {
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 7vw, 6.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  color: var(--pd-name);
-  margin-bottom: 1.4rem;
-}
-
-.lr-hero__desc {
-  max-width: 44ch;
-  margin-bottom: 2rem;
-  padding: 0.25rem 0;
-  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
-  line-height: 1.7;
-  color: var(--charcoal);
-  background: color-mix(in srgb, var(--cream) 85%, transparent);
-}
-
-/* The title block: ruled rows in the sheet's corner. */
-.lr-block {
+.lr-glyph::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
   background: var(--cream);
-  border: 1px solid var(--ink);
 }
-.lr-block__logo {
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--ink);
+.lr-glyph--light::after {
   background: var(--pd-plate);
 }
-.lr-block__logo .pd-mark {
-  aspect-ratio: 512 / 86;
-  width: 100%;
-  background: transparent;
+
+.lr-head {
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
 }
-.lr-block__logo .pd-mark img {
-  width: 100%;
-  height: 100%;
-}
-.lr-block__rows > div {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  border-bottom: 1px solid var(--pd-hair-strong);
-}
-.lr-block__rows > div:last-child {
-  border-bottom: 0;
-}
-.lr-block__rows dt,
-.lr-block__rows dd {
-  padding: 0.6rem 0.9rem;
-}
-.lr-block__rows dt {
+.lr-head__kicker {
+  /* set over the title's first letter, past the pin and its leader */
+  padding-left: calc(0.85rem + 0.4rem + var(--lr-lead) + 0.75rem);
+  margin-bottom: 0.55rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--pd-muted);
-  border-right: 1px solid var(--pd-hair-strong);
-  align-self: stretch;
+  color: var(--lr-key);
+}
+.lr-head__title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--pd-h2);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lr-head__mark {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  height: 1.08em;
+  /* the pin's point sits a hair below its box once turned */
+  padding-bottom: 0.1em;
 }
-.lr-block__rows dd {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--ink);
+.lr-head__leader {
+  display: block;
+  width: var(--lr-lead);
+  height: 1px;
+  background: var(--lr-key);
+  opacity: 0.55;
 }
 
-/* ── Layers ────────────────────────────────────────────────────────────── */
-
-/* Two sheets of tracing laid over one another, the second offset down and
-   across, so the solution visibly sits on top of the problem. */
-.lr-layers {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+/* Every chapter pads its top only, so neighbours share one gap. */
+.lr-sec {
   padding-top: var(--pd-section);
 }
 
-.lr-layer {
+/* ── The map: hero ─────────────────────────────────────────────────────── */
+
+.lr-hero {
+  padding-top: var(--pd-top);
+  padding-bottom: var(--pd-band);
+}
+
+.lr-hero__back {
   position: relative;
-  padding: clamp(1.75rem, 4vw, 3.25rem);
-  border: 1px solid var(--pd-hair-strong);
-  background: var(--cream);
-}
-.lr-layer--base {
-  grid-column: 1 / span 7;
-  grid-row: 1;
-  padding-bottom: clamp(6rem, 12vw, 9rem);
-}
-.lr-layer--top {
-  grid-column: 5 / -1;
-  grid-row: 1;
-  margin-top: clamp(14rem, 24vw, 19rem);
-  border-color: var(--accent);
-  box-shadow: -0.75rem -0.75rem 0 0 color-mix(in srgb, var(--accent) 10%, transparent);
+  z-index: 1;
 }
 
-.lr-anchor {
-  position: absolute;
-  top: -6rem;
-}
-
-.lr-layer__tab {
+.lr-locator {
+  --pt: 1.25rem;
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: calc(clamp(1.75rem, 4vw, 3.25rem) * -1) calc(clamp(1.75rem, 4vw, 3.25rem) * -1)
-    clamp(1.5rem, 3vw, 2.25rem);
-  padding: 0.65rem clamp(1.75rem, 4vw, 3.25rem);
-  border-bottom: 1px solid var(--pd-hair-strong);
+  flex-direction: row-reverse;
+  align-items: center;
+  padding-top: clamp(2.5rem, 4vw, 3.5rem);
+}
+
+/* The surveyed point. Everything on the map is centred on it: the terrain's
+   summit, the ping, the pin's stem. */
+.lr-site {
+  position: relative;
+  flex: none;
+  width: var(--pt);
+  height: var(--pt);
+  margin-right: clamp(6.5rem, 13vw, 13rem);
+}
+.lr-site__terrain {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 160rem;
+  height: 100rem;
+  translate: -50% -50%;
+  mask-image: radial-gradient(closest-side, #000 40%, rgba(0, 0, 0, 0.45) 78%, transparent);
+}
+.lr-site__point {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--lr-panel);
+  border: 2px solid var(--lr-pin);
+}
+.lr-site__point::after {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  border-radius: 50%;
+  background: var(--lr-pin);
+}
+.lr-site__ring {
+  position: absolute;
+  inset: -0.9rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--lr-pin);
+  opacity: 0;
+  animation: lr-ping 3.6s cubic-bezier(0.22, 0.61, 0.36, 1) 1.4s infinite;
+}
+@keyframes lr-ping {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* The pin: the product's wordmark on a badge, on a stem planted in the point. */
+.lr-pin {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  translate: -50% 0;
+}
+.lr-pin__drop {
+  position: relative;
+  padding-bottom: 2.1rem;
+}
+.lr-pin__drop::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  height: 2.1rem;
+  translate: -50% 0;
+  background: var(--lr-pin);
+}
+.lr-pin__badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.95rem 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  background: var(--pd-plate);
+  border: 1.5px solid var(--lr-pin);
+  box-shadow: var(--lr-lift);
+}
+.lr-pin__badge .lr-glyph {
+  margin-top: -0.2rem;
+}
+.lr-pin .lr-pin__mark {
+  width: clamp(7.5rem, 10vw, 9.5rem);
+  aspect-ratio: 512 / 86;
+  background: transparent;
+}
+.lr-pin .lr-pin__mark img {
+  width: 100%;
+  height: 100%;
+}
+
+/* The leader from the callout to the point, drawn out from the label. */
+.lr-locator__leader {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 3rem;
+  height: var(--pt);
+}
+.lr-locator__leader::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  translate: 0 -50%;
+  background: var(--lr-key);
+  transform-origin: left;
+  animation: lr-lead-x 1s var(--ease-expo) 0.45s both;
+}
+.lr-locator__leader::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--lr-key);
+}
+@keyframes lr-lead-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes lr-lead-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The callout label: the name, boxed as a map labels a feature. */
+.lr-callout-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem) clamp(1.25rem, 2.5vw, 2rem);
+  background: var(--lr-panel);
+  border: 1.5px solid var(--lr-key);
+  box-shadow: 0.45rem 0.45rem 0 color-mix(in srgb, var(--lr-key) 18%, transparent);
+}
+.lr-hero__title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  /* one unbreakable word about 6.7 times its size wide: below a desktop it
+     is sized to the label, the viewport less gutters and padding */
+  font-size: min(clamp(2.75rem, 5.6vw, 5.5rem), calc((100vw - 6rem) / 6.9));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--pd-name);
+}
+.lr-hero__type {
+  margin-top: 0.7rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
@@ -217,191 +323,819 @@
   text-transform: uppercase;
   color: var(--pd-muted);
 }
-.lr-layer--top .lr-layer__tab {
-  border-bottom-color: var(--accent);
-  color: var(--pd-accent-text);
+
+/* The legend: the brief, the way in, and the facts as keyed rows. */
+.lr-legend {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  background: var(--lr-panel);
+  border: 1px solid var(--lr-frame);
+  box-shadow: var(--lr-lift);
+}
+.lr-legend__cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--lr-frame);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+/* An unnumbered scale bar, as ornament: alternate filled and open segments. */
+.lr-scalebar {
+  display: flex;
+  width: 7.5rem;
+  height: 0.45rem;
+  border: 1px solid var(--ink);
+}
+.lr-scalebar span {
+  flex: 1;
+}
+.lr-scalebar span:nth-child(odd) {
+  background: var(--ink);
 }
 
-.lr-layer__title {
-  font-family: var(--font-serif);
-  font-size: var(--pd-h2);
-  line-height: 1.05;
+.lr-legend__body {
+  display: grid;
+}
+.lr-legend__lede {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+.lr-hero__desc {
+  max-width: 52ch;
+  margin-bottom: 1.6rem;
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.65;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+.lr-keys {
+  padding: 0.35rem clamp(1.25rem, 2.5vw, 2rem);
+}
+.lr-keys__row {
+  display: grid;
+  grid-template-columns: 1.75rem 6rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.85rem;
+  min-height: 2.9rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.lr-keys__row:last-child {
+  border-bottom: 0;
+}
+.lr-keys dt {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.lr-keys dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--ink);
+}
+
+/* Map keys, one symbol per row: area, line, point, hatch, track, mark. */
+.lr-key {
+  display: block;
+  justify-self: center;
+  width: 1.6rem;
+  height: 1rem;
+}
+.lr-key--0 {
+  background: color-mix(in srgb, var(--lr-key) 30%, transparent);
+  border: 1.5px solid var(--lr-key);
+}
+.lr-key--1 {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--lr-go);
+}
+.lr-key--2 {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.lr-key--3 {
+  border: 1.5px solid var(--lr-key);
+  background: repeating-linear-gradient(-45deg, var(--lr-key) 0 1px, transparent 1px 4px);
+}
+.lr-key--4 {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--lr-key) 0 5px, transparent 5px 8px);
+}
+.lr-key--5 {
+  width: 1.1rem;
+  height: 1rem;
+  background: var(--lr-blue);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ── Overview, with my role as an inset ────────────────────────────────── */
+
+.lr-role {
+  display: grid;
+  gap: clamp(1.75rem, 3.5vw, 3rem);
+  align-items: start;
+}
+.lr-role .st-context dt {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.lr-role .st-context dt::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--lr-key);
+  background: color-mix(in srgb, var(--lr-key) 25%, transparent);
+}
+
+/* An inset map: its own ground and a doubled frame. */
+.lr-inset {
+  position: relative;
+  padding: clamp(1.4rem, 2.6vw, 2.1rem);
+  background: var(--lr-land);
+  border: 1px solid var(--lr-frame);
+  outline: 1px solid var(--pd-hair-strong);
+  outline-offset: -0.45rem;
+}
+.lr-inset .st-sub {
+  color: var(--lr-key);
+  margin-bottom: 1rem;
+}
+.lr-inset .st-role__summary {
+  font-size: 1rem;
   margin-bottom: 1.1rem;
 }
+.lr-inset .st-ticks li::before {
+  top: 0.55em;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--lr-key);
+}
 
-.lr-layer__text {
-  max-width: 54ch;
+/* ── The brief: two callouts on the terrain ────────────────────────────── */
+
+.lr-band {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-band);
+}
+.lr-band__terrain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.lr-band__terrain--flip {
+  transform: scale(-1, -1);
+}
+
+.lr-brief__grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Each callout points at its place on the ground: the problem from above, an
+   open ring; the solution from below, a filled point in the survey green. */
+.lr-note {
+  position: relative;
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  background: var(--lr-panel);
+  border: 1px solid var(--lr-frame);
+  box-shadow: var(--lr-lift);
+}
+.lr-note--problem {
+  margin-top: 3rem;
+}
+.lr-note--solution {
+  margin-bottom: 3rem;
+}
+.lr-anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lr-note__leader {
+  position: absolute;
+  bottom: 100%;
+  left: clamp(1.4rem, 3vw, 2.5rem);
+  width: 1.5px;
+  height: 2.25rem;
+  background: var(--lr-key);
+}
+.lr-note__leader::after {
+  content: '';
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 2px solid var(--lr-key);
+  background: var(--lr-land);
+}
+.lr-note--solution .lr-note__leader {
+  top: 100%;
+  bottom: auto;
+  left: auto;
+  right: clamp(1.4rem, 3vw, 2.5rem);
+}
+.lr-note--solution .lr-note__leader::after {
+  top: auto;
+  bottom: -0.85rem;
+  border-color: var(--lr-go);
+  background: var(--lr-go);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lr-go) 22%, transparent);
+}
+.lr-note .lr-head {
+  margin-bottom: 1rem;
+}
+.lr-note__text {
+  max-width: 60ch;
   font-size: clamp(1.02rem, 1.2vw, 1.15rem);
   line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
 
-/* ── Process in grid squares ───────────────────────────────────────────── */
+/* ── Split chapters: label left, legend right ──────────────────────────── */
 
-.lr-process {
-  padding-top: var(--pd-section);
+.lr-split__body {
+  min-width: 0;
 }
 
-.lr-process__head {
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+/* Problems: numbered features, each number boxed as a map reference. */
+.lr-problems .st-problems {
+  margin-top: 0;
 }
-
-.lr-grid {
+.lr-problems .st-numbered li {
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding-block: 1.05rem;
+  font-size: 1.05rem;
+}
+.lr-problems .st-numbered li > span:last-child {
+  padding-top: 0.2rem;
+}
+.lr-problems .st-numbered__n {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lr-key);
+  border: 1.5px solid var(--lr-key);
+  background: color-mix(in srgb, var(--lr-key) 8%, transparent);
+}
+
+/* Goals: two legend groups, each with its own key. */
+.lr-goals .st-goals {
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+.lr-goals .st-ticks {
+  gap: 0;
+}
+.lr-goals .st-ticks li {
+  padding: 0.8rem 0 0.8rem 2rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.lr-goals .st-ticks li:last-child {
+  border-bottom: 1px solid var(--pd-hair);
+}
+.lr-goals .st-ticks li::before {
+  top: calc(0.8rem + 0.45em);
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 1px;
+  background: var(--lr-go);
+}
+.lr-goals .st-goals__col + .st-goals__col .st-ticks li::before {
+  top: calc(0.8rem + 0.72em);
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--lr-key);
+}
+
+/* ── Discovery and audience, side by side ──────────────────────────────── */
+
+.lr-pair {
+  display: grid;
+  column-gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.lr-research .st-notes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.lr-research .st-note {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 1.1rem;
   border-top: 1px solid var(--pd-hair-strong);
-  border-left: 1px solid var(--pd-hair-strong);
-  list-style: none;
+}
+.lr-research .st-note:last-child {
+  border-bottom: 1px solid var(--pd-hair-strong);
+}
+.lr-research .st-note::before {
+  content: '';
+  grid-row: 1 / span 3;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  border: 1.5px solid var(--lr-key);
+  background: repeating-linear-gradient(-45deg, var(--lr-key) 0 1px, transparent 1px 4px);
+}
+.lr-research .st-note > * {
+  grid-column: 2;
 }
 
-.lr-square {
+.lr-audience .st-audience__row {
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+  align-items: start;
+  padding-block: 1.1rem;
+  border-top-color: var(--pd-hair-strong);
+}
+.lr-audience .st-audience__row:last-child {
+  border-bottom-color: var(--pd-hair-strong);
+}
+.lr-audience .st-audience__row::before {
+  content: '';
+  grid-row: 1 / span 2;
+  justify-self: center;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: 0.15rem;
+  border-radius: 50%;
+  background: var(--lr-key);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lr-key) 20%, transparent);
+}
+.lr-audience .st-audience__row:nth-child(2)::before {
+  background: var(--lr-go);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lr-go) 22%, transparent);
+}
+.lr-audience .st-audience__row:nth-child(3)::before {
+  background: var(--lr-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lr-blue) 35%, transparent);
+}
+.lr-audience .st-audience dt,
+.lr-audience .st-audience dd {
+  grid-column: 2;
+}
+
+/* ── The process: a parcel plotted vertex by vertex ────────────────────── */
+
+.lr-plot {
   position: relative;
-  min-height: 15rem;
-  padding: clamp(2.75rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem);
-  border-right: 1px solid var(--pd-hair-strong);
-  border-bottom: 1px solid var(--pd-hair-strong);
-  transition: background-color 0.4s var(--ease-expo);
+  margin-top: clamp(0.5rem, 1.5vw, 1rem);
 }
-.lr-square:hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
-
-.lr-square__ref {
+.lr-plot__svg {
   position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0.4rem 0.65rem;
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--pd-accent-text);
-  border-right: 1px solid var(--pd-hair-strong);
-  border-bottom: 1px solid var(--pd-hair-strong);
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.lr-plot__area {
+  fill: url(#lr-hatch);
+}
+.lr-plot__hatch {
+  stroke: color-mix(in srgb, var(--lr-key) 14%, transparent);
+  stroke-width: 1;
+}
+.lr-plot__guide {
+  fill: none;
+  stroke: var(--pd-hair-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 7;
+}
+.lr-plot__edge {
+  fill: none;
+  stroke: var(--lr-key);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 
-.lr-square__title {
+.lr-plot__steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'a b'
+    'd c';
+  gap: clamp(2.5rem, 4vw, 3.5rem) clamp(3rem, 7vw, 7rem);
+  padding: clamp(4rem, 5.5vw, 5rem) clamp(4rem, 6vw, 5.5rem);
+}
+.lr-vertex--0 {
+  grid-area: a;
+}
+.lr-vertex--1 {
+  grid-area: b;
+}
+.lr-vertex--2 {
+  grid-area: c;
+}
+.lr-vertex--3 {
+  grid-area: d;
+}
+
+/* Placed on the stage by the same fractions the boundary is drawn from. */
+.lr-vertex__mark {
+  position: absolute;
+  top: calc(var(--vy) * 100%);
+  left: calc(var(--vx) * 100%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 2px solid var(--lr-key);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--lr-key);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Labels carry a halo of the page, as map labels do over hatching. */
+.lr-vertex__label {
+  max-width: 30rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--cream);
+}
+.lr-vertex--1 .lr-vertex__label,
+.lr-vertex--2 .lr-vertex__label {
+  margin-left: auto;
+}
+.lr-vertex__title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  line-height: 1.1;
+  font-size: var(--pd-h3);
+  line-height: 1.12;
   color: var(--ink);
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.55rem;
 }
-.lr-square__desc {
-  max-width: 44ch;
+.lr-vertex__desc {
   font-size: 0.98rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
-
-.lr-outcome {
-  padding-top: var(--pd-section);
+.lr-plot__line {
+  display: none;
 }
 
+/* ── Features: the legend table ────────────────────────────────────────── */
+
+.lr-features .st-ftable-wrap {
+  padding: 0 clamp(1.25rem, 2.5vw, 2rem);
+  background: var(--lr-panel);
+  border: 1px solid var(--lr-frame);
+}
+.lr-features .st-ftable thead th {
+  padding-top: 1.1rem;
+  border-bottom: 1px solid var(--lr-frame);
+}
+.lr-features .st-ftable tbody tr:last-child > * {
+  border-bottom: 0;
+}
+@media (min-width: 760px) {
+  .lr-features .st-ftable tbody th {
+    width: 24%;
+  }
+}
+.lr-features .st-ftable tbody th::before {
+  content: '';
+  display: block;
+  width: 1.6rem;
+  height: 1rem;
+  margin-bottom: 0.75rem;
+}
+/* point, nested areas, graduated fill, shared line */
+.lr-features .st-ftable tbody tr:nth-child(4n + 1) th::before {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--lr-key);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lr-key) 22%, transparent);
+}
+.lr-features .st-ftable tbody tr:nth-child(4n + 2) th::before {
+  border: 1.5px solid var(--lr-key);
+  box-shadow:
+    inset 0 0 0 3px var(--lr-panel),
+    inset 0 0 0 10px color-mix(in srgb, var(--lr-key) 45%, transparent);
+}
+.lr-features .st-ftable tbody tr:nth-child(4n + 3) th::before {
+  background: linear-gradient(
+    90deg,
+    var(--lr-light) 0 33%,
+    var(--lr-blue) 33% 66%,
+    var(--lr-primary) 66%
+  );
+  box-shadow: inset 0 0 0 1px var(--pd-hair-strong);
+}
+.lr-features .st-ftable tbody tr:nth-child(4n + 4) th::before {
+  height: 0.9rem;
+  background:
+    radial-gradient(circle at 0.35rem 50%, var(--lr-go) 0.3rem, transparent 0.32rem),
+    radial-gradient(circle at calc(100% - 0.35rem) 50%, var(--lr-go) 0.3rem, transparent 0.32rem),
+    linear-gradient(var(--lr-go), var(--lr-go)) center / 100% 2px no-repeat;
+}
+
+/* ── Structure ─────────────────────────────────────────────────────────── */
+
+.lr-structure .st-nav__card,
+.lr-structure .st-journey {
+  border-radius: 0.25rem;
+}
+
+/* ── System: the palette as legend rows ────────────────────────────────── */
+
+.lr-system .st-swatches {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1.75rem;
+}
+.lr-system .st-swatch {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.lr-system .st-swatch__chip {
+  grid-row: 1 / span 3;
+  align-self: start;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 0.2rem;
+}
+
+/* ── Outcome: the legend box ───────────────────────────────────────────── */
+
+.lr-outcome {
+  padding-block: var(--pd-band);
+}
+
+/* A neatline: the frame, and a second hairline just outside it. */
+.lr-neat {
+  margin: 0.45rem;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  background: var(--lr-panel);
+  border: 1.5px solid var(--lr-frame);
+  outline: 1px solid var(--lr-frame);
+  outline-offset: 0.35rem;
+  box-shadow: var(--lr-lift);
+}
+.lr-neat__grid {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
 .lr-outcome__text {
-  max-width: 34ch;
-  margin-top: clamp(1.25rem, 3vw, 2rem);
+  max-width: 38ch;
   font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
-  line-height: 1.35;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.45;
   color: var(--ink);
   text-wrap: pretty;
 }
-
-.lr-outcome__foot {
+.lr-outcome__status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem 2rem;
-  margin-top: 2.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.75rem;
+}
+.lr-outcome__keys {
+  align-self: stretch;
+}
+.lr-outcome__keys > div {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.lr-outcome__keys > div:first-child {
+  padding-top: 0.25rem;
+}
+.lr-outcome__keys dt {
+  margin-bottom: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.lr-impact.st-impact {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--pd-hair-strong);
+}
+.lr-impact .st-impact__fact {
+  border-top: 0;
+  padding-top: 0;
+}
+.lr-impact .st-impact__value {
+  color: var(--lr-key);
 }
 
-/* ── Responsive ────────────────────────────────────────────────────────── */
+/* ── Wider screens ─────────────────────────────────────────────────────── */
 
-@media (max-width: 1000px) {
-  .lr-sheet__field {
-    grid-template-columns: minmax(0, 1fr);
+@media (min-width: 720px) {
+  .lr-legend__body {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .lr-legend__lede {
+    border-right: 1px solid var(--pd-hair-strong);
+  }
+}
+
+@media (min-width: 900px) {
+  .lr-role {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .lr-brief__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .lr-neat__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+  .lr-outcome__status {
+    padding-left: clamp(1.5rem, 3vw, 2.5rem);
+    border-left: 1px solid var(--pd-hair-strong);
+  }
+}
+
+@media (min-width: 960px) {
+  .lr-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lr-split {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: clamp(2.5rem, 5vw, 5rem);
     align-items: start;
-    min-height: 0;
   }
-  .lr-block {
-    max-width: 26rem;
-  }
-  .lr-layer--base,
-  .lr-layer--top {
-    grid-column: 1 / -1;
-  }
-  .lr-layer--base {
-    padding-bottom: clamp(1.75rem, 4vw, 3.25rem);
-  }
-  .lr-layer--top {
-    grid-row: 2;
-    margin: -1px 0 0 clamp(1.5rem, 6vw, 4rem);
+  .lr-split > .lr-head {
+    position: sticky;
+    top: 7rem;
   }
 }
 
-@media (max-width: 640px) {
-  .lr-sheet {
-    --edge: 1.35rem;
-  }
-  /* The name is one unbreakable word, about 6.6 times its font size wide; at
-     its 3rem floor it ran out of the sheet's frame on every phone. It is sized
-     to the field instead - the viewport less gutters, edge rail and padding. */
-  .lr-hero__title {
-    font-size: min(3rem, calc((100vw - 7rem) / 6.7));
-  }
-  .lr-sheet__field {
-    padding: 1.5rem 1.25rem;
-    background-size:
-      calc(100% / 3) 100%,
-      100% calc(100% / 6);
-  }
-  .lr-grid {
-    grid-template-columns: 1fr;
-  }
-  .lr-square {
-    min-height: 0;
-  }
-  .lr-layer--top {
-    margin-left: 0.75rem;
-  }
-  .lr-layer__tab {
+/* ── Phones and tablets ────────────────────────────────────────────────── */
+
+/* The map turns upright: the pin above, its leader dropping to the label. */
+@media (max-width: 899px) {
+  .lr-locator {
+    --x: min(60%, calc(100% - 6.75rem));
     flex-direction: column;
-    gap: 0.2rem;
+    align-items: stretch;
+    padding-top: 0;
+  }
+  .lr-site {
+    align-self: flex-start;
+    margin: 6.75rem 0 0 calc(var(--x) - var(--pt) / 2);
+  }
+  .lr-site__terrain {
+    width: 110rem;
+    height: 68.75rem;
+  }
+  .lr-locator__leader {
+    flex: none;
+    align-self: flex-start;
+    min-width: 0;
+    width: var(--pt);
+    height: 2.5rem;
+    margin-left: calc(var(--x) - var(--pt) / 2);
+  }
+  .lr-locator__leader::before {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    right: auto;
+    width: 1.5px;
+    height: auto;
+    translate: -50% 0;
+    transform-origin: bottom;
+    animation-name: lr-lead-y;
+  }
+  .lr-locator__leader::after {
+    top: auto;
+    bottom: -0.25rem;
+    left: 50%;
+    translate: -50% 0;
   }
 }
 
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-/* Further layers, offset left and right on the sheet's twelve columns. They
-   step down without overlapping, so no layer hides another's text. */
-.lr-stack {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  row-gap: clamp(1.5rem, 3vw, 2.25rem);
-  padding-top: clamp(3rem, 6vw, 4.5rem);
+/* The parcel unfolds into a traverse: one line down the four vertices. */
+@media (max-width: 759px) {
+  .lr-plot__svg {
+    display: none;
+  }
+  .lr-plot__steps {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 1.75rem;
+    padding: 0;
+  }
+  .lr-vertex.lr-vertex {
+    position: relative;
+    grid-area: auto;
+    padding-left: 3.5rem;
+  }
+  .lr-vertex__mark {
+    top: 0;
+    left: 0;
+    translate: none;
+  }
+  .lr-vertex__label,
+  .lr-vertex--1 .lr-vertex__label,
+  .lr-vertex--2 .lr-vertex__label {
+    max-width: none;
+    margin: 0;
+    padding: 0.35rem 0 0;
+    background: none;
+  }
+  .lr-plot__line {
+    display: block;
+    position: absolute;
+    top: 1.25rem;
+    bottom: 0;
+    left: calc(1.25rem - 1px);
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--pd-hair-strong) 0 0.4rem,
+      transparent 0.4rem 0.8rem
+    );
+  }
+  .lr-plot__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--lr-key);
+    transform: scaleY(var(--draw, 1));
+    transform-origin: top;
+  }
+  /* the traverse stops at the last vertex */
+  .lr-vertex:last-child::before {
+    content: '';
+    position: absolute;
+    top: 2.5rem;
+    bottom: 0;
+    left: 0.5rem;
+    width: 1.5rem;
+    background: var(--cream);
+  }
+  .lr-scalebar {
+    width: 5.5rem;
+  }
+  .lr-keys__row {
+    grid-template-columns: 1.6rem 5.25rem minmax(0, 1fr);
+    column-gap: 0.7rem;
+  }
 }
 
-.lr-layer--stack {
-  grid-column: 1 / span 8;
+@media (max-width: 719px) {
+  .lr-legend__lede {
+    border-bottom: 1px solid var(--pd-hair-strong);
+  }
 }
 
-.lr-layer--stack.lr-layer--right {
-  grid-column: 5 / -1;
-}
-
-.lr-layer--stack .st-problems {
-  margin-top: 0;
-}
-
-@media (max-width: 900px) {
-  .lr-layer--stack,
-  .lr-layer--stack.lr-layer--right {
-    grid-column: 1 / -1;
+@media (prefers-reduced-motion: reduce) {
+  .lr-site__ring {
+    animation: none;
+  }
+  .lr-locator__leader::before {
+    animation: none;
   }
 }

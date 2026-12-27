@@ -1,448 +1,1062 @@
-/* Culture Max - the game. Condensed display caps, chunky shapes, one deep
-   teal band. The deep teal is constant across themes: it is a surface with
-   its own light text, like the site's other dark panels. */
+/* Culture Max - the game board. A deep navy board ruled in faint squares;
+   every chapter is set out on chunky bevelled tiles in the game's teal, deep
+   blue and coin gold. The board is navy in both themes: it re-declares the
+   page tokens as a dark surface, and each teal or gold tile re-declares them
+   again with navy ink. */
 
-.pd--culture-max {
-  --cm-deep: color-mix(in srgb, var(--accent) 48%, #03161a);
-  --cm-on-deep: #f5f0e8;
+/* ── The board ─────────────────────────────────────────────────────────── */
+
+/* Both selectors: the dark one out-ranks shared.css's dark `.pd` block. */
+.pd.pd--culture-max,
+:root[data-theme='dark'] .pd.pd--culture-max {
+  /* the game's own colours, from its published screens */
+  --cm-teal: #04acb1;
+  --cm-gold: #f6e498;
+  --cm-gold-edge: #b7963a;
+  --cm-navy: #021634;
+  /* light mode: a brighter navy board with brighter blue tiles */
+  --cm-board: #05224b;
+  --cm-raise: #0b3466;
+  --cm-face: #0a4c92;
+  --cm-r: 1.4rem;
+
+  --cream: var(--cm-board);
+  --ink: #f3f7fc;
+  --charcoal: #dbe5f1;
+  --mist: var(--cm-raise);
+  --stone: #a6bbd3;
+  --pd-hair: rgba(243, 247, 252, 0.14);
+  --pd-hair-strong: rgba(243, 247, 252, 0.3);
+  --pd-paper: rgba(243, 247, 252, 0.06);
+  --pd-muted: #b6c9de;
+  --pd-accent-text: #7fe3e6;
+  --pd-name: var(--cm-gold);
+  /* the pager's project names mix toward the light ink, so the deeper
+     brand colours still read on navy */
+  --pd-name-mix: 55%;
+  --pd-shadow-base: #000;
+  --pd-plate: #eef3f8;
+  --pd-shot-bg: var(--cm-raise);
+  --pd-edge: rgba(255, 255, 255, 0.12);
+  --pd-edge-style: solid;
+
+  --st-radius: var(--cm-r);
+
+  color: var(--ink);
+  background-color: var(--cm-board);
+  background-image:
+    radial-gradient(70rem 40rem at 88% -6rem, rgba(4, 172, 177, 0.2), transparent 70%),
+    linear-gradient(rgba(243, 247, 252, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 247, 252, 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    3rem 3rem,
+    3rem 3rem;
 }
 
-.cm-label {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pd-accent-text);
-  margin-bottom: 0.75rem;
+/* At night the board sits a step deeper, so it reads as a board rather than
+   a lit panel on the near-black site. */
+:root[data-theme='dark'] .pd.pd--culture-max {
+  --cm-board: #020c1d;
+  --cm-raise: #08203f;
+  --cm-face: #063b74;
 }
 
-.cm-heading {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--pd-h2);
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+/* ── Tiles ─────────────────────────────────────────────────────────────── */
+
+/* One bevelled tile: a top highlight, an inner shade along the bottom, and
+   a thick solid edge underneath, like a wooden or plastic game piece. Study
+   parts that sit on the board as tiles share the same rule. */
+.cm-tile,
+.cm-goals .st-goals__col,
+.cm-research .st-note,
+.cm-modes .st-feature,
+.cm-map .st-journey,
+.cm-system .st-swatch,
+.cm-system .st-system__patterns,
+.cm-win .st-impact__fact {
+  --cm-c: var(--cm-face);
+  position: relative;
+  border-radius: var(--cm-r);
+  background: var(--cm-c);
+  box-shadow:
+    inset 0 0.15rem 0 rgba(255, 255, 255, 0.22),
+    inset 0 -0.2rem 0 rgba(0, 0, 0, 0.16),
+    0 0.4rem 0 color-mix(in srgb, var(--cm-c) 52%, #000),
+    0 0.9rem 1.5rem -0.5rem rgba(0, 0, 0, 0.55);
+}
+
+.cm-tile--raise {
+  --cm-c: var(--cm-raise);
+}
+.cm-tile--teal,
+.cm-goals .st-goals__col:first-child,
+.cm-modes .st-feature:nth-child(4n + 1),
+.cm-modes .st-feature:nth-child(4n + 4),
+.cm-map .st-journey:first-child,
+.cm-system .st-system__patterns {
+  --cm-c: var(--cm-teal);
+}
+.cm-tile--gold,
+.cm-win .st-impact__fact {
+  --cm-c: var(--cm-gold);
+}
+
+/* Navy ink on the teal and gold faces: teal is too light to carry white
+   text, so these tiles re-declare the tokens the shared parts read. */
+.cm-tile--teal,
+.cm-tile--gold,
+.cm-goals .st-goals__col:first-child,
+.cm-modes .st-feature:nth-child(4n + 1),
+.cm-modes .st-feature:nth-child(4n + 4),
+.cm-map .st-journey:first-child,
+.cm-system .st-system__patterns,
+.cm-win .st-impact__fact {
+  --accent: var(--cm-navy);
+  --cream: #e8fbfb;
+  --ink: var(--cm-navy);
+  --charcoal: #04223f;
+  --pd-muted: #0a3048;
+  --pd-accent-text: #022a50;
+  --pd-hair: rgba(2, 22, 52, 0.2);
+  --pd-hair-strong: rgba(2, 22, 52, 0.38);
+  --pd-paper: rgba(255, 255, 255, 0.16);
   color: var(--ink);
 }
 
-/* ── Hero ──────────────────────────────────────────────────────────────── */
+/* ── Section heads: the round, on a gold coin ──────────────────────────── */
+
+.cm-sec {
+  padding-top: var(--pd-section);
+}
+
+.cm-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.cm-coin {
+  --d: clamp(3.9rem, 3.2rem + 1.6vw, 4.75rem);
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  color: var(--cm-navy);
+  background: radial-gradient(circle at 34% 28%, #fffbe6 0 10%, var(--cm-gold) 46%, #e3c86a 100%);
+  box-shadow:
+    inset 0 0 0 0.2rem #efd77f,
+    inset 0 0 0 0.32rem rgba(2, 22, 52, 0.12),
+    0 0.3rem 0 var(--cm-gold-edge),
+    0 0.7rem 1rem -0.4rem rgba(0, 0, 0, 0.55);
+  rotate: -8deg;
+}
+.cm-coin__k {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cm-coin__n {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: calc(var(--d) * 0.36);
+  line-height: 1;
+}
+
+.cm-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-accent-text);
+  margin-bottom: 0.4rem;
+}
+
+.cm-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--pd-h2);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.cm-title .pd-word {
+  padding-bottom: 0.04em;
+}
+
+/* Sub-titles inside a round: the display caps a size down, led by a small
+   gold square - a counter on the board. */
+.pd--culture-max .st-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--pd-h3);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin-bottom: 1.1rem;
+}
+.pd--culture-max .st-sub::before {
+  content: '';
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 0.2rem;
+  background: var(--cm-gold);
+  box-shadow: 0 0.15rem 0 var(--cm-gold-edge);
+}
+
+.cm-text {
+  max-width: 62ch;
+  font-size: clamp(1.02rem, 0.95rem + 0.25vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* ── Start: the hero ───────────────────────────────────────────────────── */
 
 .cm-hero {
   padding-top: var(--pd-top);
 }
 
-.cm-hero__stage {
-  position: relative;
-  margin-top: clamp(2rem, 6vh, 3.5rem);
-}
-
-/* The title is the poster: set in the same condensed caps as the store art,
-   as wide as the column allows. */
-.cm-hero__title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(4.5rem, 17vw, 16rem);
-  line-height: 0.86;
-  letter-spacing: -0.005em;
-  text-transform: uppercase;
-  color: var(--pd-name);
-  max-width: 9ch;
-}
-.cm-hero__title .pd-word {
-  padding-bottom: 0;
-}
-
-/* The app icon, set down on the title like a game piece. */
-.cm-hero__piece {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: clamp(8rem, 20vw, 17rem);
-  translate: 0 -50%;
-}
-.cm-hero__piece .pd-mark {
-  border-radius: 22%;
-  rotate: 8deg;
-  box-shadow: 0 2rem 3.5rem -2rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
-  transition: rotate 0.6s var(--ease-back);
-}
-.cm-hero__piece:hover .pd-mark {
-  rotate: -4deg;
-}
-
-.cm-hero__foot {
+.cm-hero__grid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  margin-top: clamp(2rem, 5vh, 3rem);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas:
+    'piece card'
+    'piece stats';
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* The game's icon, set on its own teal tile like the first piece out of the
+   box, on a field of board dots. */
+.cm-hero__piece {
+  grid-area: piece;
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 5vw, 4rem);
+  overflow: hidden;
+}
+.cm-hero__dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(2, 22, 52, 0.18) 0.16rem, transparent 0.19rem) 0 0 / 1.6rem 1.6rem;
+  mask-image: radial-gradient(circle at 50% 50%, transparent 28%, #000 78%);
+  pointer-events: none;
+}
+.cm-hero__mark.pd-mark {
+  position: relative;
+  width: min(78%, 21rem);
+  border-radius: 22%;
+  rotate: -6deg;
+  box-shadow:
+    0 0.55rem 0 rgba(2, 22, 52, 0.4),
+    0 1.6rem 2.4rem -1rem rgba(2, 22, 52, 0.7);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cm-hero__mark.pd-mark {
+    transition: rotate 0.6s var(--ease-back);
+  }
+  .cm-hero__piece:hover .cm-hero__mark {
+    rotate: 3deg;
+  }
+}
+
+.cm-hero__card {
+  grid-area: card;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
 }
 
 .cm-hero__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0.4rem 0.8rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-muted);
-  white-space: nowrap;
 }
 .cm-hero__issue {
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1;
-  color: var(--pd-accent-text);
+  letter-spacing: 0.02em;
+  color: var(--cm-gold);
+}
+
+.cm-hero__title {
+  margin: 0.6rem 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 1.6rem + 5.6vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--pd-name);
+}
+.cm-hero__title .pd-word {
+  padding-bottom: 0.02em;
 }
 
 .cm-hero__desc {
   max-width: 52ch;
-  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.2rem);
   line-height: 1.7;
   color: var(--charcoal);
 }
 
-/* ── Scoreboard ────────────────────────────────────────────────────────── */
-
-.cm-score {
-  margin-top: clamp(2rem, 4vw, 3rem);
+/* The facts as small stat tiles, scored in gold. */
+.cm-hero__stats {
+  grid-area: stats;
 }
-.cm-score dl {
+.cm-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  border: 2px solid var(--ink);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1rem);
+}
+.cm-stat {
+  padding: 0.95rem 1.1rem 1.05rem;
   border-radius: 1rem;
-  overflow: hidden;
 }
-.cm-score__cell {
-  padding: 1.1rem 1.35rem 1.25rem;
-  border-right: 2px solid var(--ink);
-  margin-right: -2px;
-}
-.cm-score dt {
+.cm-stat dt {
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-muted);
   margin-bottom: 0.35rem;
 }
-.cm-score dd {
+.cm-stat dd {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2vw, 1.65rem);
-  line-height: 1.1;
-  letter-spacing: 0.01em;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--cm-gold);
 }
 
-/* ── The hand ──────────────────────────────────────────────────────────── */
-
-.cm-deal {
-  padding-top: var(--pd-section);
-  overflow: hidden;
+/* The CTA fills with coin gold, navy label over it. */
+.pd--culture-max .pd-cta__fill {
+  background: var(--cm-gold);
+}
+.pd--culture-max .pd-cta:hover,
+.pd--culture-max .pd-cta:focus-visible {
+  color: var(--cm-navy);
 }
 
-.cm-deal__head {
-  text-align: center;
+/* ── Round 1: the game, and my part in it ──────────────────────────────── */
+
+.cm-role {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.cm-role__over,
+.cm-role__mine {
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+}
+.cm-role__over .st-overview__text {
+  max-width: 40ch;
+}
+.cm-role__over .st-context dd {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cm-gold);
+}
+.cm-role__mine .st-role__summary {
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
-.cm-hand {
-  --card: clamp(8.5rem, 16vw, 15rem);
-  --spread: clamp(4rem, 8.4vw, 8.5rem);
-  --turn: 7deg;
-  position: relative;
-  height: calc(var(--card) * 800 / 480 + 8rem);
-  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+/* ── Round 2: the screens, as a board of tiles ─────────────────────────── */
+
+/* Four across, two rows: seven screens and the notes as the eighth tile.
+   Every other column sits half a step lower, so the board staggers. The
+   list is a subgrid, so its tiles and the notes share one set of tracks. */
+.cm-screens__board {
+  --cm-stagger: clamp(1.5rem, 3vw, 2.75rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-bottom: var(--cm-stagger);
+}
+.cm-shots {
+  grid-column: 1 / -1;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
   list-style: none;
 }
-
-.cm-hand__card {
-  position: absolute;
-  left: 50%;
-  top: 1.5rem;
-  width: var(--card);
-  margin-left: calc(var(--card) / -2);
-  z-index: calc(10 + var(--i));
-  transform-origin: 50% 140%;
-  transform: translateX(calc(var(--o) * var(--spread) * (var(--count) - 1) / 2))
-    translateY(calc(var(--o2) * 1.75rem)) rotate(calc(var(--o) * var(--turn) * 3));
-  transition: transform 0.9s var(--ease-expo) calc(var(--i) * 55ms);
+.cm-shot {
+  position: relative;
+  align-self: start;
+}
+.cm-shot:nth-child(even),
+.cm-notes {
+  translate: 0 var(--cm-stagger);
 }
 
-/* Undealt: the stack, before the hand scrolls in. */
-@media (prefers-reduced-motion: no-preference) {
-  .cm-hand:not(.is-revealed) .cm-hand__card {
-    transform: translateY(2rem) rotate(calc((var(--i) - 3) * 1deg));
+.cm-shot__tile {
+  padding: 0.5rem;
+}
+.cm-shot__btn {
+  aspect-ratio: 480 / 800;
+  border-radius: 1rem;
+}
+/* the screen's number, on a gold counter at the tile's corner */
+.cm-shot__n {
+  position: absolute;
+  top: -0.6rem;
+  left: -0.6rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--cm-gold);
+  box-shadow: 0 0.2rem 0 var(--cm-gold-edge);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--cm-navy);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cm-shot__tile {
+    transition: transform 0.45s var(--ease-back);
+  }
+  .cm-shot:hover .cm-shot__tile {
+    transform: translateY(-0.3rem);
   }
 }
 
-.cm-hand__card:hover,
-.cm-hand__card:focus-within {
-  z-index: 30;
+.cm-notes.st-screens {
+  grid-column: 4;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 0;
+  padding: clamp(1rem, 1.5vw, 1.25rem) clamp(1rem, 1.5vw, 1.35rem);
+}
+.cm-notes .st-screens__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cm-notes .st-screens__btn {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  padding: 0.45rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.cm-notes li:first-child .st-screens__btn {
+  border-top: 0;
+}
+.cm-notes .st-screens__n {
+  color: var(--cm-gold);
 }
 
-.cm-hand__shot {
-  aspect-ratio: 480 / 800;
-  border-radius: 1rem;
-  border: 0.3rem solid var(--pd-plate);
-  box-shadow: 0 1.5rem 2.5rem -1.5rem rgba(3, 22, 26, 0.6);
-  transition:
-    translate 0.5s var(--ease-expo),
-    box-shadow 0.5s var(--ease-expo);
-}
-.cm-hand__card:hover .cm-hand__shot,
-.cm-hand__shot:focus-visible {
-  translate: 0 -1.75rem;
-  box-shadow: 0 2.5rem 3.5rem -1.75rem rgba(3, 22, 26, 0.7);
-}
-
-/* ── Question and answer ───────────────────────────────────────────────── */
+/* ── Rounds 3 and 4: the challenge, and the move that answers it ──────── */
 
 .cm-qa {
   display: grid;
-  /* side by side only when each card keeps a comfortable line (~45 chars) */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: clamp(1rem, 2.5vw, 2rem);
-  padding-top: var(--pd-section);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: stretch;
 }
-
+.cm-qa__q,
 .cm-qa__card {
-  position: relative;
+  padding: clamp(1.4rem, 3.5vw, 2.75rem);
+}
+.cm-qa__a {
+  display: grid;
+}
+.cm-qa__card {
   overflow: hidden;
-  padding: clamp(1.75rem, 4vw, 3.25rem);
-  border-radius: 1.5rem;
-  border: 2px solid var(--ink);
 }
-
-.cm-qa__card--a {
-  background: var(--cm-deep);
-  border-color: var(--cm-deep);
-  color: var(--cm-on-deep);
-}
-.cm-qa__card--a .cm-label {
-  color: color-mix(in srgb, var(--accent) 45%, #fff);
-}
-
-.cm-qa__anchor {
+/* a corner of board dots, so the shorter tile ends on the board */
+.cm-qa__card::after {
+  content: '';
   position: absolute;
-  top: -6rem;
+  right: 0;
+  bottom: 0;
+  width: 60%;
+  height: 45%;
+  background: radial-gradient(circle, rgba(2, 22, 52, 0.12) 0.16rem, transparent 0.19rem) 0 0 / 1.6rem 1.6rem;
+  mask-image: linear-gradient(135deg, transparent 35%, #000 90%);
+  pointer-events: none;
 }
 
-.cm-qa__glyph {
-  position: absolute;
-  right: clamp(1rem, 3vw, 2.5rem);
-  top: clamp(0.25rem, 1vw, 1rem);
+/* What that meant: three sunken slots in the tile. */
+.cm-problems.st-problems {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+.cm-problems .st-numbered {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+}
+.cm-problems .st-numbered li,
+.cm-problems .st-numbered li:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--cm-face) 55%, #000);
+  box-shadow:
+    inset 0 0.22rem 0 rgba(0, 0, 0, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+.cm-problems .st-numbered__n {
+  padding-top: 0;
   font-family: var(--font-display);
-  font-size: clamp(5rem, 9vw, 8rem);
-  line-height: 1;
-  color: color-mix(in srgb, var(--accent) 22%, transparent);
-  user-select: none;
-}
-/* At 22% the outlined card's glyph is a pale watermark on cream but all but
-   disappears on near-black; it needs more of the accent to read as the same
-   faint mark. */
-:root[data-theme='dark'] .cm-qa__glyph {
-  color: color-mix(in srgb, var(--accent) 38%, transparent);
-}
-.cm-qa__card--a .cm-qa__glyph {
-  color: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-.cm-qa__title {
-  font-family: var(--font-display);
+  font-size: 1.5rem;
   font-weight: 400;
-  font-size: var(--pd-h2);
   line-height: 1;
-  text-transform: uppercase;
-  margin-bottom: 1.25rem;
+  color: var(--cm-gold);
 }
 
-.cm-qa__text {
-  position: relative;
-  max-width: min(48ch, calc(100% - 4.5rem));
-  font-size: clamp(1rem, 1.2vw, 1.12rem);
-  line-height: 1.7;
+/* ── Round 5: what winning looks like, and who's playing ───────────────── */
+
+.cm-goals .st-goals {
+  gap: clamp(1rem, 2vw, 1.5rem);
 }
-.cm-qa__card--q .cm-qa__text {
+@media (min-width: 720px) {
+  .cm-goals .st-goals {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.cm-goals .st-goals__col {
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+}
+.cm-goals .st-goals__col .st-ticks {
+  font-size: 1.05rem;
+}
+
+.cm-goals__more {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+  align-items: start;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.cm-research .st-notes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.cm-research .st-note {
+  padding: clamp(1.15rem, 2vw, 1.5rem);
+  border-top: 0;
+}
+.cm-research .st-note__label {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cm-gold);
+}
+.cm-research .st-note__text {
   color: var(--charcoal);
 }
 
-/* ── Levels ────────────────────────────────────────────────────────────── */
+/* Who's playing: one tile, a pawn for each player. */
+.cm-players__tile {
+  padding: clamp(0.6rem, 1.5vw, 1rem) clamp(1.15rem, 2vw, 1.5rem);
+}
+.cm-players .st-audience__row,
+.cm-players .st-audience__row:last-child {
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  grid-template-areas:
+    'pawn name'
+    'pawn need';
+  align-items: start;
+  gap: 0.2rem 1rem;
+  padding-block: 1rem;
+  border-bottom: 0;
+}
+.cm-players .st-audience__row:first-child {
+  border-top: 0;
+}
+.cm-players .st-audience__row::before {
+  --pawn: var(--cm-teal);
+  content: '';
+  grid-area: pawn;
+  width: 1.6rem;
+  height: 2rem;
+  margin-top: 0.1rem;
+  background:
+    radial-gradient(circle at 50% 0.45rem, var(--pawn) 0.42rem, transparent 0.46rem),
+    linear-gradient(var(--pawn), var(--pawn)) 50% 1rem / 0.6rem 0.75rem no-repeat,
+    linear-gradient(var(--pawn), var(--pawn)) 50% 100% / 100% 0.42rem no-repeat;
+  border-radius: 0 0 0.25rem 0.25rem;
+}
+.cm-players .st-audience__row:nth-child(3n + 2)::before {
+  --pawn: var(--cm-gold);
+}
+.cm-players .st-audience__row:nth-child(3n + 3)::before {
+  --pawn: #8fc8f2;
+}
+.cm-players .st-audience dt {
+  grid-area: name;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.cm-players .st-audience dd {
+  grid-area: need;
+  color: var(--charcoal);
+}
 
-.cm-levels {
-  margin-top: var(--pd-section);
-  padding-block: var(--pd-band);
-  background: var(--cm-deep);
-  color: var(--cm-on-deep);
-}
-.cm-levels .cm-heading {
-  color: var(--cm-on-deep);
-}
-.cm-levels .cm-label {
-  color: color-mix(in srgb, var(--accent) 45%, #fff);
-}
+/* ── Round 6: the process, a winding path of four squares ──────────────── */
 
-.cm-levels__grid {
+/* The squares zig-zag between two rows. Each joins the next with a dotted
+   track that leaves at square height, runs through the empty corner of the
+   board and drops (or climbs) into the next square - never across a step's
+   copy. The columns have no gap, so a track one column wide lands exactly
+   on the next square's centre. */
+.cm-path__list {
+  --sq: clamp(4.25rem, 3.5rem + 1.8vw, 5.5rem);
+  --zig: calc(var(--sq) * 1.5);
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3vw, 2.5rem);
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
   list-style: none;
 }
 
-.cm-level__num {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 7vw, 6rem);
-  line-height: 0.9;
-  color: color-mix(in srgb, var(--accent) 60%, #fff);
-}
-
-/* Progress through the levels, filling a quarter more at each. */
-.cm-level__bar {
-  display: block;
-  height: 0.4rem;
-  margin: 1rem 0 1.25rem;
-  border-radius: 1rem;
-  background: rgba(245, 240, 232, 0.16);
+.cm-step {
   position: relative;
-  overflow: hidden;
+  padding-right: clamp(1rem, 2.5vw, 2.25rem);
 }
-.cm-level__bar::after {
-  content: '';
+.cm-step:nth-child(even) {
+  padding-top: var(--zig);
+}
+
+.cm-step__link {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--accent) 55%, #fff);
-  transform: scaleX(var(--fill));
-  transform-origin: left;
+  top: 0;
+  left: calc(var(--sq) / 2);
+  width: 100%;
+  height: calc(var(--sq) + var(--zig));
+  overflow: visible;
+  pointer-events: none;
+}
+.cm-step__link path {
+  fill: none;
+  stroke: var(--cm-gold);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 13;
 }
 
-.cm-level__title {
-  font-family: var(--font-ui);
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin-bottom: 0.6rem;
-}
-.cm-level__desc {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: rgba(245, 240, 232, 0.82);
-}
-
-/* ── Outcome ───────────────────────────────────────────────────────────── */
-
-.cm-outcome {
+.cm-step__sq.cm-tile {
+  --cm-c: var(--cm-teal);
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  gap: clamp(1.75rem, 3.5vw, 2.5rem) clamp(2rem, 6vw, 6rem);
-  align-items: end;
-  padding-top: var(--pd-section);
+  place-items: center;
+  width: var(--sq);
+  height: var(--sq);
+  border-radius: 1.15rem;
+  font-family: var(--font-display);
+  font-size: calc(var(--sq) * 0.4);
+  line-height: 1;
+  color: var(--cm-navy);
+  rotate: -4deg;
+}
+.cm-step:nth-child(even) .cm-step__sq {
+  --cm-c: var(--cm-face);
+  color: var(--ink);
+  rotate: 3deg;
+}
+/* the last square is the finish */
+.cm-step:last-child .cm-step__sq {
+  --cm-c: var(--cm-gold);
+  color: var(--cm-navy);
 }
 
-.cm-outcome__title {
+.cm-step__copy {
+  position: relative;
+  margin-top: 1.25rem;
+}
+.cm-step__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(4rem, 12vw, 10rem);
-  line-height: 0.85;
+  font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--pd-accent-text);
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+.cm-step__desc {
+  max-width: 34ch;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--charcoal);
 }
 
-.cm-outcome__body {
+/* ── Round 7: game modes, a checkerboard ───────────────────────────────── */
+
+.cm-modes .st-features--cards {
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.cm-modes .st-feature {
+  gap: 1.1rem;
+  padding: clamp(1.4rem, 2.8vw, 2.25rem);
+  border: 0;
+}
+.cm-modes .st-feature__name {
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.75rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.cm-modes .st-feature__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  background: rgba(2, 22, 52, 0.28);
+  font-size: 1.05rem;
+  color: var(--cm-gold);
+}
+.cm-modes .st-feature:nth-child(4n + 1) .st-feature__n,
+.cm-modes .st-feature:nth-child(4n + 4) .st-feature__n {
+  background: var(--cm-navy);
+}
+.cm-modes .st-feature__dl {
+  gap: 0;
+}
+.cm-modes .st-feature__dl > div {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--pd-hair);
+}
+.cm-modes .st-feature__dl dt {
+  margin: 0.2rem 0 0;
+}
+.cm-modes .st-feature__dl dd {
+  color: var(--charcoal);
+}
+
+/* ── Round 8: the map of the game ──────────────────────────────────────── */
+
+.cm-map__grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.cm-map__tree {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+.cm-map .st-nav__app {
+  background: var(--cm-gold);
+  color: var(--cm-navy);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  box-shadow: 0 0.25rem 0 var(--cm-gold-edge);
+}
+.cm-map .st-nav__app::before {
+  background: var(--cm-navy);
+}
+.cm-map .st-nav {
+  --st-line: color-mix(in srgb, var(--cm-gold) 55%, transparent);
+}
+.cm-map .st-nav__card {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--cm-face);
+  box-shadow:
+    inset 0 0.15rem 0 rgba(255, 255, 255, 0.2),
+    0 0.3rem 0 color-mix(in srgb, var(--cm-face) 52%, #000);
+}
+.cm-map .st-nav__items {
+  color: var(--charcoal);
+}
+.cm-map .st-journeys {
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.cm-map .st-journey {
+  border: 0;
+}
+@media (min-width: 1200px) {
+  .cm-map .st-journeys {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── Round 9: the colours on the board ─────────────────────────────────── */
+
+@media (min-width: 900px) {
+  .cm-system .st-system {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    column-gap: clamp(1rem, 2vw, 1.5rem);
+  }
+}
+.cm-system .st-swatches {
+  gap: clamp(0.9rem, 1.6vw, 1.25rem);
+}
+.cm-system .st-swatch {
+  --cm-c: var(--cm-raise);
+  padding: 0.55rem 0.55rem 1rem;
+  border-radius: 1.15rem;
+}
+.cm-system .st-swatch > :not(.st-swatch__chip) {
+  padding-inline: 0.45rem;
+}
+.cm-system .st-swatch__chip {
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  box-shadow:
+    inset 0 0.15rem 0 rgba(255, 255, 255, 0.3),
+    inset 0 -0.3rem 0 rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px var(--pd-hair-strong);
+}
+.cm-system .st-swatch__name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cm-system .st-system__patterns {
+  padding: clamp(1.4rem, 2.8vw, 2.25rem);
+}
+
+/* ── Final round: the winner's tile ────────────────────────────────────── */
+
+.cm-win.cm-tile {
+  --cm-c: var(--cm-face);
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(1.4rem, 4vw, 3.25rem);
+  border: 0.3rem solid var(--cm-gold);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(40rem 22rem at 100% 0%, rgba(246, 228, 152, 0.16), transparent 70%),
+    var(--cm-c);
+  box-shadow:
+    inset 0 0.15rem 0 rgba(255, 255, 255, 0.2),
+    0 0.5rem 0 var(--cm-gold-edge),
+    0 1.4rem 2.4rem -0.8rem rgba(0, 0, 0, 0.6),
+    0 0 4rem -1rem rgba(246, 228, 152, 0.28);
+}
+.cm-win .cm-coin {
+  --d: clamp(4.25rem, 3.5rem + 2vw, 5.25rem);
+}
+
+.cm-win__text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 1rem + 1.2vw, 1.9rem);
+  line-height: 1.4;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.cm-win__foot {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.25rem;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
-.cm-outcome__text {
-  font-family: var(--font-serif);
-  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
-  line-height: 1.4;
+.pd--culture-max .cm-win .pd-tag {
+  background: rgba(246, 228, 152, 0.14);
   color: var(--ink);
 }
 
-/* ── Responsive ────────────────────────────────────────────────────────── */
-
-@media (max-width: 1000px) {
-  .cm-hero__foot {
-    grid-template-columns: 1fr;
-    align-items: start;
-    gap: 1.25rem;
-  }
-  .cm-levels__grid {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 3rem;
-  }
+/* The impact's parts join the winner's grid: the figures beside the
+   outcome, the learnings and next steps across the foot. */
+.cm-win .st-impact {
+  display: contents;
 }
-
-@media (max-width: 800px) {
-  .cm-qa,
-  .cm-outcome {
-    grid-template-columns: 1fr;
-  }
+.cm-win .st-impact__facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: clamp(0.9rem, 1.6vw, 1.25rem);
 }
-
-/* A phone holds the hand tighter: smaller cards, more overlap, a flatter fan -
-   all seven stay in view and the strip never scrolls. */
-@media (max-width: 600px) {
-  .cm-hero__piece {
-    position: relative;
-    top: auto;
-    translate: none;
-    width: 7rem;
-    margin: 1.5rem 0 0 auto;
-  }
-  .cm-hand {
-    --card: 34vw;
-    --spread: 9.5vw;
-    --turn: 4deg;
-  }
-  .cm-score dl {
-    grid-template-columns: 1fr 1fr;
-  }
-  .cm-score__cell {
-    border-bottom: 2px solid var(--ink);
-    margin-bottom: -2px;
-  }
-  .cm-levels__grid {
-    grid-template-columns: 1fr;
-  }
+.cm-win .st-impact__fact {
+  padding: 1.2rem 1.25rem 1.3rem;
+  border-top: 0;
+  border-radius: 1.15rem;
 }
-
-/* ── Case-study chapters (study.tsx), set in the game's display caps ───── */
-
-.pd--culture-max {
-  --st-title-font: var(--font-display);
-  --st-title-case: uppercase;
-  --st-title-track: 0.01em;
-  --st-title-size: var(--pd-h2);
-  --st-radius: 1.25rem;
+.cm-win .st-impact__value {
+  font-size: clamp(2.6rem, 2rem + 2.5vw, 4rem);
+  color: var(--cm-navy);
 }
-
-/* Game modes as chunky tiles, like the cards they describe. */
-.cm-study .st-features--cards .st-feature {
-  border: 2px solid var(--pd-hair-strong);
+.cm-win .st-impact__label {
+  font-weight: 600;
 }
-
-.cm-study .st-feature__n {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
-.cm-deal .st-screens {
-  margin-top: clamp(3rem, 6vw, 4.5rem);
-}
-
-/* The grid's row gap already parts it from the head - no margin on top. */
-.cm-outcome__impact {
+.cm-win .st-impact__cols {
   grid-column: 1 / -1;
-  margin-top: 0;
+  padding-top: clamp(1.5rem, 3vw, 2rem);
+  border-top: 2px dashed rgba(246, 228, 152, 0.4);
+}
+.cm-win .st-ticks li::before {
+  background: var(--cm-gold);
+}
+.cm-win .st-ticks--open li::before {
+  background: transparent;
+  border-color: var(--cm-gold);
+}
+
+/* ── Tablet ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1099px) {
+  /* Three across: the seventh screen, then the notes across two columns. */
+  .cm-screens__board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cm-shots {
+    grid-row: 1 / span 3;
+  }
+  .cm-shot:nth-child(even) {
+    translate: none;
+  }
+  .cm-shot:nth-child(3n + 2) {
+    translate: 0 var(--cm-stagger);
+  }
+  .cm-notes.st-screens {
+    grid-column: 2 / span 2;
+    grid-row: 3;
+  }
+  .cm-goals__more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .cm-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'piece'
+      'card'
+      'stats';
+  }
+  .cm-hero__piece {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+  }
+  .cm-hero__mark.pd-mark {
+    width: clamp(7rem, 30vw, 11rem);
+  }
+  .cm-role,
+  .cm-qa,
+  .cm-win.cm-tile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Phone ─────────────────────────────────────────────────────────────── */
+
+/* The path runs straight down: squares on a dotted line, copy beside. */
+@media (max-width: 700px) {
+  .cm-path__list {
+    --sq: 3.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .cm-step,
+  .cm-step:nth-child(even) {
+    display: grid;
+    grid-template-columns: var(--sq) minmax(0, 1fr);
+    gap: 1.1rem;
+    padding: 0;
+  }
+  .cm-step__link {
+    display: none;
+  }
+  .cm-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--sq) / 2 - 0.16rem);
+    top: calc(var(--sq) + 0.5rem);
+    bottom: -1.5rem;
+    width: 0.32rem;
+    background: radial-gradient(circle, var(--cm-gold) 0.15rem, transparent 0.17rem) 0 0 / 0.32rem 0.8rem repeat-y;
+  }
+  .cm-step__copy {
+    margin-top: 0.35rem;
+  }
+}
+
+/* Screens become a strip that swipes, one tile and a bit at a time; the
+   notes follow below it. */
+@media (max-width: 600px) {
+  .cm-screens__board {
+    display: block;
+    padding-bottom: 0;
+  }
+  .cm-shots {
+    display: flex;
+    gap: 1rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.85rem var(--gutter) 1.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .cm-shots::-webkit-scrollbar {
+    display: none;
+  }
+  .cm-shot {
+    flex: 0 0 min(58vw, 15rem);
+    scroll-snap-align: start;
+  }
+  .cm-shot:nth-child(n) {
+    translate: none;
+  }
+  .cm-notes.st-screens {
+    translate: none;
+    margin-top: 0.75rem;
+  }
+  .cm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cm-modes .st-feature__dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-modes .st-feature__dl dt {
+    margin: 0;
+  }
 }

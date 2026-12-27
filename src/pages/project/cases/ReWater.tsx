@@ -1,14 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { observeReveal } from '@/hooks/useReveal';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionStyle,
-} from 'framer-motion';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   BackLink,
   Enter,
@@ -35,61 +27,44 @@ import {
   Role,
   ScreenNotes,
   SiteMap,
-  StudySection,
   StudySub,
 } from '../study';
 import './ReWater.css';
 
-/* Plataforma RE Water - "the flow".
+/* Plataforma RE Water - "the meter statement".
 
-   Water made from air, metered and paid for in an app. The page runs as one
-   current: the story on the left and the six screens cascading down the
-   right in two staggered streams that drift at different speeds as you
-   scroll. Between challenge and approach a graduated gauge fills like a
-   measuring cylinder - the metering at the heart of the product - and each
-   process step is marked by a drop that fills as it arrives. */
-
-const SPRING = { stiffness: 140, damping: 30, mass: 0.4 };
+   Water made from air, metered and paid for in an app. The page reads like a
+   well-made utility statement: a letterhead with the product's mark, a meter
+   readout beside the title, then every chapter set as a statement section -
+   its heading a line item with a dotted leader to a drop, its lists itemised
+   rows with leaders of their own. Challenge and approach stand as before and
+   after; the screens stand in a tank of water; the process is read off four
+   gauges; and the outcome closes the statement as its total. */
 
 export default function ReWater({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
-  const facts = factsOf(detail);
-  const flowRef = useRef<HTMLDivElement>(null);
-  const gaugeRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const wide = useMediaQuery('(min-width: 961px)');
-  const drift = !reduce && wide;
   const cs = detail.caseStudy;
-
-  /* Two streams, two speeds: the left one lags, the right one leads. */
-  const { scrollYProgress: flow } = useScroll({
-    target: flowRef,
-    offset: ['start end', 'end start'],
-  });
-  const leftY = useTransform(flow, [0, 1], ['4%', '-6%']);
-  const rightY = useTransform(flow, [0, 1], ['12%', '-14%']);
-
-  const { scrollYProgress: level } = useScroll({
-    target: gaugeRef,
-    offset: ['start 70%', 'end 55%'],
-  });
-  const fill = useSpring(level, SPRING);
-
-  const streams = [shots.filter((_, i) => i % 2 === 0), shots.filter((_, i) => i % 2 === 1)];
+  const readings = [...factsOf(detail), { label: 'Year', value: detail.year }];
 
   return (
     <>
-      <div className="rw-flow pd-wrap" ref={flowRef}>
-        {/* ── The story ─────────────────────────────────────────────── */}
-        <div className="rw-story">
-          <section className="rw-hero" id="overview">
-            <Enter>
-              <BackLink back={back} />
-            </Enter>
-            <Enter className="rw-kicker" delay={0.1}>
-              <span className="rw-kicker__issue">{issue}</span>
-              {detail.category} · {detail.year}
-            </Enter>
+      {/* ── Statement header ──────────────────────────────────────────── */}
+      <section className="rw-hero pd-wrap" id="overview">
+        <Enter>
+          <BackLink back={back} />
+        </Enter>
+
+        <Enter className="rw-letterhead" delay={0.08}>
+          <Mark detail={detail} className="rw-letterhead__mark" priority />
+          <p className="rw-letterhead__cat">{detail.category}</p>
+          <p className="rw-letterhead__no">
+            <span className="rw-letterhead__nolabel">No.</span>
+            {issue}
+          </p>
+        </Enter>
+
+        <div className="rw-hero__grid">
+          <div className="rw-hero__copy">
             <h1 className="rw-hero__title">
               <MaskWords text={detail.title} delay={0.15} />
             </h1>
@@ -99,184 +74,183 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
             <Enter delay={0.4}>
               <LiveCta detail={detail} />
             </Enter>
-            <Enter delay={0.5}>
-              <dl className="rw-readouts">
-                {facts.map((f) => (
-                  <div key={f.label}>
-                    <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Enter>
-          </section>
+          </div>
 
-          {/* The source: what the product is, and my part in it. */}
-          {cs && (
-            <section className="rw-passage rw-passage--lead" id="role">
-              <Reveal>
-                <p className="rw-kicker">Overview &amp; Role</p>
-                <h2 className="rw-title">
-                  <MaskWords text="The source" />
-                </h2>
-              </Reveal>
-              <div className="rw-passage__study">
-                <Overview cs={cs} />
-                <StudySub>My role</StudySub>
-                <Role cs={cs} />
-              </div>
-            </section>
-          )}
-
-          {/* Challenge and approach share one graduated gauge. */}
-          <div className="rw-gauge" ref={gaugeRef}>
-            <span className="rw-gauge__tube" aria-hidden="true">
-              <motion.span
-                className="rw-gauge__water"
-                style={{ '--level': reduce ? 1 : fill } as unknown as MotionStyle}
-              />
+          {/* The meter: a display window of readings, and a flow bar. */}
+          <Enter className="rw-meter" delay={0.22} y={24}>
+            <div className="rw-meter__top">
+              <LiveStatus detail={detail} className="rw-meter__status" />
+              <span className="rw-meter__pips" aria-hidden="true" />
+            </div>
+            <dl className="rw-meter__window">
+              {readings.map((f) => (
+                <div className="rw-meter__row" key={f.label}>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <span className="rw-meter__bar" aria-hidden="true">
+              <span className="rw-meter__fill" />
             </span>
-
-            <section className="rw-passage" id="challenge">
-              <Reveal>
-                <p className="rw-kicker">The Problem</p>
-                <h2 className="rw-title">
-                  <MaskWords text="Challenge" />
-                </h2>
-              </Reveal>
-              <FadeWords text={detail.challenge} className="rw-passage__text" />
-              {cs && <Problems cs={cs} />}
-            </section>
-
-            <section className="rw-passage" id="approach">
-              <Reveal>
-                <p className="rw-kicker">The Solution</p>
-                <h2 className="rw-title">
-                  <MaskWords text="Approach" />
-                </h2>
-              </Reveal>
-              <FadeWords text={detail.approach} className="rw-passage__text" />
-            </section>
-          </div>
-
-          {/* Downstream of the brief: aims, what informed them, who they serve. */}
-          {cs && (
-            <section className="rw-passage rw-passage--after" id="goals">
-              <Reveal>
-                <p className="rw-kicker">Project Goals</p>
-                <h2 className="rw-title">
-                  <MaskWords text="What it should do" />
-                </h2>
-              </Reveal>
-              <div className="rw-passage__study">
-                <Goals cs={cs} />
-                <StudySub id="research">Research &amp; discovery</StudySub>
-                <Discovery cs={cs} />
-                <StudySub id="audience">Who it’s for</StudySub>
-                <Audience cs={cs} />
-              </div>
-            </section>
-          )}
+            <span className="rw-meter__scale" aria-hidden="true" />
+          </Enter>
         </div>
+      </section>
 
-        {/* ── The cascade ───────────────────────────────────────────── */}
-        {shots.length > 0 && (
-          <div className="rw-cascade" aria-label="Project screenshots" role="group">
-            {streams.map((stream, s) => (
-              <motion.ul
-                key={s}
-                className={`rw-stream rw-stream--${s}`}
-                style={drift ? { y: s === 0 ? leftY : rightY } : undefined}
-              >
-                {stream.map((src) => {
-                  const i = shots.indexOf(src);
-                  return (
-                    <Reveal as="li" key={src} className="rw-stream__item" delay={s * 0.12}>
-                      <ShotButton
-                        src={src}
-                        index={i}
-                        title={detail.title}
-                        open={open}
-                        priority={i < 2}
-                        caption={cs?.captions?.[i]}
-                        className="rw-shot"
-                      />
-                    </Reveal>
-                  );
-                })}
-              </motion.ul>
-            ))}
-          </div>
-        )}
-      </div>
-
+      {/* ── Overview & role ───────────────────────────────────────────── */}
       {cs && (
-        <div className="pd-wrap rw-notes" id="screens">
-          <ScreenNotes cs={cs} open={open} />
-        </div>
+        <section className="rw-sec pd-wrap" id="role">
+          <Head kicker="Overview & Role" title="The source" />
+          <div className="rw-role">
+            <Overview cs={cs} />
+            <Reveal className="rw-paper rw-role__card" delay={0.08}>
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
+            </Reveal>
+          </div>
+        </section>
       )}
 
-      {/* ── Process: drops filling ────────────────────────────────────── */}
-      <section className="rw-process pd-wrap" id="process">
-        <Reveal className="rw-process__head">
-          <p className="rw-kicker">Design Process</p>
-          <h2 className="rw-title">How we got there</h2>
-        </Reveal>
-        <Steps steps={detail.process} />
+      {/* ── Before and after ──────────────────────────────────────────── */}
+      <div className="rw-ba pd-wrap">
+        <section className="rw-ba__col rw-paper" id="challenge">
+          <p className="rw-ba__tag">Before</p>
+          <Head kicker="The Problem" title="Challenge" />
+          <FadeWords text={detail.challenge} className="rw-ba__text" />
+          {cs && <Problems cs={cs} className="rw-problems" />}
+        </section>
+
+        <section className="rw-ba__col rw-ba__col--after" id="approach">
+          <p className="rw-ba__tag">After</p>
+          <Head kicker="The Solution" title="Approach" />
+          <FadeWords text={detail.approach} className="rw-ba__text rw-ba__text--after" />
+        </section>
+      </div>
+
+      {/* ── Goals, discovery, audience ────────────────────────────────── */}
+      {cs && (
+        <section className="rw-sec pd-wrap" id="goals">
+          <Head kicker="Project Goals" title="What it should do" />
+          <Goals cs={cs} />
+          <StudySub id="research">Research &amp; discovery</StudySub>
+          <Discovery cs={cs} />
+          <StudySub id="audience">Who it’s for</StudySub>
+          <Audience cs={cs} />
+        </section>
+      )}
+
+      {/* ── Screens, standing in the tank ─────────────────────────────── */}
+      {(shots.length > 0 || cs) && (
+        <section className="rw-sec pd-wrap" id="screens">
+          <Head kicker="Project Screenshots" title="In the app" />
+          {shots.length > 0 && (
+            <div className="rw-tank">
+              <span className="rw-tank__marks" aria-hidden="true" />
+              <ul className="rw-tank__row" aria-label="Project screenshots">
+                {shots.map((src, i) => (
+                  <Reveal as="li" key={src} className="rw-tank__item" delay={i * 0.06}>
+                    <ShotButton
+                      src={src}
+                      index={i}
+                      title={detail.title}
+                      open={open}
+                      priority={i < 2}
+                      caption={cs?.captions?.[i]}
+                      className="rw-phone"
+                    />
+                    <span className="rw-tank__n" aria-hidden="true">
+                      {pad2(i + 1)}
+                    </span>
+                  </Reveal>
+                ))}
+              </ul>
+              <span className="rw-tank__water" aria-hidden="true" />
+            </div>
+          )}
+          {cs && <ScreenNotes cs={cs} open={open} className="rw-notes" />}
+        </section>
+      )}
+
+      {/* ── Process, read off four gauges ─────────────────────────────── */}
+      <section className="rw-sec pd-wrap" id="process">
+        <Head kicker="Design Process" title="How we got there" />
+        <Gauges steps={detail.process} />
       </section>
 
       {cs && (
         <>
-          <StudySection id="features" label="Key Features" title="Clear water, clear numbers" className="rw-study">
-            <Features cs={cs} />
-          </StudySection>
+          <section className="rw-sec pd-wrap" id="features">
+            <Head kicker="Key Features" title="Clear water, clear numbers" />
+            <div className="rw-paper rw-features">
+              <Features cs={cs} />
+            </div>
+          </section>
 
-          <StudySection
-            id="structure"
-            label="Information Architecture"
-            title="Where everything flows"
-            layout="stack"
-            className="rw-study"
-          >
+          <section className="rw-sec pd-wrap" id="structure">
+            <Head kicker="Information Architecture" title="Where everything flows" />
             <div className="st-structure">
               <SiteMap cs={cs} />
               <Flows cs={cs} />
             </div>
-          </StudySection>
+          </section>
 
-          <StudySection id="system" label="Design System" title="Aqua, teal and mist" className="rw-study">
+          <section className="rw-sec pd-wrap" id="system">
+            <Head kicker="Design System" title="Aqua, teal and mist" />
             <Palette cs={cs} />
-          </StudySection>
+          </section>
         </>
       )}
 
-      {/* ── Outcome ───────────────────────────────────────────────────── */}
-      <section className="rw-outcome" id="outcome">
-        <div className="pd-wrap rw-outcome__inner">
-          <div>
-            <Reveal>
-              <p className="rw-kicker">The Impact</p>
-              <h2 className="rw-title">Outcome</h2>
-            </Reveal>
-            <FadeWords text={detail.outcome} className="rw-outcome__text" />
-            <Reveal className="rw-outcome__foot" delay={0.1}>
-              <LiveStatus detail={detail} />
-              <ToolTags tools={detail.tools} />
-              <LiveCta detail={detail} />
-            </Reveal>
-            {cs && <Impact cs={cs} />}
+      {/* ── The statement total ───────────────────────────────────────── */}
+      <section className="rw-sec pd-wrap" id="outcome">
+        <div className="rw-total">
+          <div className="rw-total__head">
+            <Head kicker="The Impact" title="Outcome" />
+            <Mark detail={detail} className="rw-total__mark" decorative />
           </div>
-          <Reveal className="rw-outcome__mark" delay={0.15}>
-            <Mark detail={detail} />
-          </Reveal>
+          <div className="rw-total__grid">
+            <div className="rw-total__lead">
+              <FadeWords text={detail.outcome} className="rw-total__text" />
+              <Reveal className="rw-total__foot" delay={0.1}>
+                <LiveStatus detail={detail} />
+                <ToolTags tools={detail.tools} />
+                <LiveCta detail={detail} />
+              </Reveal>
+            </div>
+            {cs && <Impact cs={cs} className="rw-total__impact" />}
+          </div>
         </div>
       </section>
     </>
   );
 }
 
-/** Each step is marked by a drop that fills, in turn, once the list is seen. */
-function Steps({ steps }: { steps: { title: string; desc: string }[] }) {
+/** A section head set as a statement line: the kicker above, the title with
+    a dotted leader running out to a drop. */
+function Head({ kicker, title }: { kicker: string; title: string }) {
+  return (
+    <Reveal className="rw-head">
+      <p className="rw-head__kicker">{kicker}</p>
+      <div className="rw-head__line">
+        <h2 className="rw-title">
+          <MaskWords text={title} />
+        </h2>
+        <span className="rw-head__leader" aria-hidden="true" />
+        <span className="rw-drop" aria-hidden="true" />
+      </div>
+    </Reveal>
+  );
+}
+
+/* A 270° meter dial, opening at the bottom, in a 120-unit box: the scale on
+   r = 50 and its graduations just outside on r = 57. pathLength = 100 lets
+   the stylesheet fill each dial to its share of the process. */
+const DIAL = 'M24.645 95.355 A50 50 0 1 1 95.355 95.355';
+const TICKS = 'M19.695 100.305 A57 57 0 1 1 100.305 100.305';
+
+/** Each step a gauge, filling in turn to its share of the whole once seen. */
+function Gauges({ steps }: { steps: { title: string; desc: string }[] }) {
   const ref = useRef<HTMLOListElement>(null);
   const reduce = useReducedMotion();
 
@@ -287,14 +261,30 @@ function Steps({ steps }: { steps: { title: string; desc: string }[] }) {
   }, [reduce]);
 
   return (
-    <ol className="rw-steps" ref={ref}>
+    <ol className="rw-gauges" ref={ref}>
       {steps.map((step, i) => (
-        <li key={step.title} className="rw-step" style={{ '--d': `${i * 0.15}s` } as CSSProperties}>
-          <span className="rw-drop" aria-hidden="true">
-            <span className="rw-drop__num">{pad2(i + 1)}</span>
+        <li
+          key={step.title}
+          className="rw-gauge"
+          style={
+            {
+              '--p': String(((i + 1) / steps.length) * 100),
+              '--d': `${0.2 + i * 0.18}s`,
+            } as CSSProperties
+          }
+        >
+          <span className="rw-gauge__dial" aria-hidden="true">
+            <svg viewBox="0 0 120 120" focusable="false">
+              <path className="rw-gauge__ticks" d={TICKS} pathLength={100} />
+              <path className="rw-gauge__track" d={DIAL} pathLength={100} />
+              <path className="rw-gauge__arc" d={DIAL} pathLength={100} />
+            </svg>
+            <span className="rw-gauge__num">{pad2(i + 1)}</span>
           </span>
-          <h3 className="rw-step__title">{step.title}</h3>
-          <p className="rw-step__desc">{step.desc}</p>
+          <div className="rw-gauge__body">
+            <h3 className="rw-gauge__title">{step.title}</h3>
+            <p className="rw-gauge__desc">{step.desc}</p>
+          </div>
         </li>
       ))}
     </ol>

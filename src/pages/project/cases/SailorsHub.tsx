@@ -26,102 +26,73 @@ import {
   Role,
   ScreenNotes,
   SiteMap,
-  StudySection,
   StudySub,
 } from '../study';
 import './SailorsHub.css';
 
-/* SailorsHUB - "the log".
+/* SailorsHUB - "open water".
 
-   A professional network for seafarers, told the way a ship records its
-   passage: the facts ruled into a logbook header, the brief entered as
-   numbered log entries, the three screens standing on a horizon, and the
-   process plotted as a route between four waypoints that draws itself as
-   you scroll. The app's mark is a porthole, so it is cropped to one. */
+   A professional network for seafarers, told as one ship's log carried by
+   the app's own sea. The page opens and closes on deep water - the store
+   art's teal swells, its rings, the porthole mark sending out a ping - and
+   between them every chapter is a numbered log entry on a ruled line. The
+   brief is laid out the way a passage is planned: where we are (overview
+   beside my role), the problem and the heading set against each other, the
+   soundings taken, who is on board; then the screens on the horizon, the
+   route plotted on a chart, and landfall. */
 
 export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
-  const logHead = [
+  const cs = detail.caseStudy;
+  const particulars = [
     { label: 'No.', value: issue },
     ...factsOf(detail),
     { label: 'Category', value: detail.category },
     { label: 'Year', value: detail.year },
   ];
 
-  const cs = detail.caseStudy;
-
-  /* The brief, entered in the log. The original challenge and approach keep
-     their entries; the case study adds its own, in the order a voyage is
-     planned: the vessel, the problem, the solution, the heading, the
-     soundings taken, and who is on board. */
-  const entries: { id: string; kicker: string; title: string; body: string; more?: ReactNode }[] = [
-    ...(cs
-      ? [
-          {
-            id: 'role',
-            kicker: 'The Vessel & My Role',
-            title: 'Overview',
-            body: '',
-            more: (
-              <>
-                <Overview cs={cs} />
-                <StudySub>My role</StudySub>
-                <Role cs={cs} />
-              </>
-            ),
-          },
-        ]
-      : []),
-    {
-      id: 'challenge',
-      kicker: 'The Problem',
-      title: 'Challenge',
-      body: detail.challenge,
-      more: cs && <Problems cs={cs} />,
-    },
-    { id: 'approach', kicker: 'The Solution', title: 'Approach', body: detail.approach },
-    ...(cs
-      ? [
-          { id: 'goals', kicker: 'The Heading', title: 'Goals', body: '', more: <Goals cs={cs} /> },
-          { id: 'research', kicker: 'Soundings', title: 'Discovery', body: '', more: <Discovery cs={cs} /> },
-          { id: 'audience', kicker: 'On Board', title: 'Audience', body: '', more: <Audience cs={cs} /> },
-        ]
-      : []),
-  ];
+  /* Log entries are numbered in the order they are read. The brief's entries
+     only appear with a case study, so the count follows what is on the page. */
+  let n = 0;
+  const no = () => pad2(++n);
 
   return (
     <>
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="sh-hero pd-wrap" id="overview">
-        <Enter className="sh-hero__back">
-          <BackLink back={back} />
-        </Enter>
-
-        <Enter className="sh-hero__port" delay={0.1} y={30}>
-          <Mark detail={detail} className="sh-porthole" priority />
-        </Enter>
-
-        <div className="sh-hero__copy">
-          <Enter className="sh-kicker" delay={0.12}>
-            {detail.category}
+      {/* ── Open water: the hero ──────────────────────────────────────── */}
+      <section className="sh-deep sh-open" id="overview">
+        <div className="sh-open__swell" aria-hidden="true" />
+        <div className="sh-hero pd-wrap">
+          <Enter className="sh-hero__back">
+            <BackLink back={back} />
           </Enter>
-          <h1 className="sh-hero__title">
-            <MaskWords text={detail.title} delay={0.18} />
-          </h1>
-          <Enter delay={0.3}>
-            <p className="sh-hero__desc">{detail.heroDesc}</p>
-          </Enter>
-          <Enter delay={0.4}>
-            <LiveCta detail={detail} />
+
+          <div className="sh-hero__copy">
+            <Enter className="sh-kicker" delay={0.12}>
+              {detail.category}
+            </Enter>
+            <h1 className="sh-hero__title">
+              <MaskWords text={detail.title} delay={0.18} />
+            </h1>
+            <Enter delay={0.3}>
+              <p className="sh-hero__desc">{detail.heroDesc}</p>
+            </Enter>
+            <Enter delay={0.4}>
+              <LiveCta detail={detail} />
+            </Enter>
+          </div>
+
+          <Enter className="sh-hero__port" delay={0.1} y={30}>
+            <span className="sh-sonar" aria-hidden="true">
+              <span className="sh-sonar__ping" />
+            </span>
+            <Mark detail={detail} className="sh-porthole" priority />
           </Enter>
         </div>
-      </section>
 
-      {/* ── The logbook: facts as a ruled header, the brief as entries ─ */}
-      <section className="sh-log pd-wrap" id="log">
-        <Reveal>
-          <dl className="sh-log__head">
-            {logHead.map((f) => (
+        {/* The ship's particulars, ruled across the foot of the water. */}
+        <Reveal className="pd-wrap sh-open__foot">
+          <dl className="sh-particulars">
+            {particulars.map((f) => (
               <div key={f.label}>
                 <dt>{f.label}</dt>
                 <dd>{f.value}</dd>
@@ -129,48 +100,76 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
             ))}
           </dl>
         </Reveal>
-
-        {entries.map((e, i) => (
-          <article className="sh-entry" id={e.id} key={e.id}>
-            <Reveal className="sh-entry__no">
-              <span className="sh-entry__label">Entry</span>
-              <span className="sh-entry__num">{pad2(i + 1)}</span>
-            </Reveal>
-            <Reveal className="sh-entry__head" delay={0.05}>
-              <p className="sh-kicker">{e.kicker}</p>
-              <h2 className="sh-entry__title">
-                <MaskWords text={e.title} />
-              </h2>
-            </Reveal>
-            <div className="sh-entry__text">
-              {e.body && <FadeWords text={e.body} />}
-              {e.more}
-            </div>
-          </article>
-        ))}
       </section>
+
+      {cs && (
+        /* ── Where we are: the overview beside my part in it ─────────── */
+        <Chapter id="role" no={no()} kicker="The Vessel & My Role" title="Overview" className="sh-brief">
+          <div className="sh-brief__grid">
+            <Overview cs={cs} />
+            <Reveal className="sh-card sh-brief__role" delay={0.08}>
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
+            </Reveal>
+          </div>
+        </Chapter>
+      )}
+
+      {/* ── The problem, and the heading set against it ──────────────── */}
+      <section className="sh-bearing pd-wrap">
+        <div className="sh-bearing__legs">
+          <article className="sh-leg sh-card" id="challenge">
+            <Head no={no()} kicker="The Problem" title="Challenge" />
+            <FadeWords text={detail.challenge} className="sh-leg__text" />
+          </article>
+          <span className="sh-bearing__turn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.75">
+              <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <article className="sh-leg sh-leg--heading sh-deep" id="approach">
+            <Head no={no()} kicker="The Solution" title="Approach" />
+            <FadeWords text={detail.approach} className="sh-leg__text" />
+          </article>
+        </div>
+        {cs && <Problems cs={cs} className="sh-problems" />}
+      </section>
+
+      {cs && (
+        <>
+          {/* ── The passage plan: heading, soundings, who is on board ─── */}
+          <Chapter id="goals" no={no()} kicker="The Heading" title="Goals" className="sh-goals">
+            <Goals cs={cs} />
+          </Chapter>
+          <Chapter id="research" no={no()} kicker="Soundings" title="Discovery" className="sh-soundings">
+            <Discovery cs={cs} />
+          </Chapter>
+          <Chapter id="audience" no={no()} kicker="On Board" title="Audience" className="sh-manifest">
+            <Audience cs={cs} />
+          </Chapter>
+        </>
+      )}
 
       {/* ── Screens on the horizon ────────────────────────────────────── */}
       {shots.length > 0 && (
-        <section className="sh-sea" id="screens">
-          <Reveal className="pd-wrap sh-sea__head">
-            <p className="sh-kicker">Project Screenshots</p>
-            <h2 className="sh-section-title">A look inside</h2>
-          </Reveal>
-          <div className="sh-sea__line">
-            <span className="sh-sea__horizon" aria-hidden="true" />
-            <ul className="sh-sea__shots">
+        <section className="sh-horizon" id="screens">
+          <div className="pd-wrap">
+            <Head no={no()} kicker="Project Screenshots" title="A look inside" />
+          </div>
+          <div className="sh-horizon__stage">
+            <span className="sh-horizon__sea" aria-hidden="true" />
+            <ul className="sh-horizon__shots">
               {shots.map((src, i) => (
-                <Reveal as="li" key={src} className="sh-sea__item" delay={i * 0.1}>
+                <Reveal as="li" key={src} className="sh-horizon__item" delay={i * 0.1}>
                   <ShotButton
                     src={src}
                     index={i}
                     title={detail.title}
                     open={open}
                     caption={cs?.captions?.[i]}
-                    className="sh-sea__shot"
+                    className="sh-horizon__shot"
                   />
-                  <span className="sh-sea__num" aria-hidden="true">
+                  <span className="sh-horizon__num" aria-hidden="true">
                     {pad2(i + 1)}
                   </span>
                 </Reveal>
@@ -181,62 +180,92 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
         </section>
       )}
 
-      {/* ── The route ─────────────────────────────────────────────────── */}
-      <Route steps={detail.process} />
+      {/* ── The route, plotted on a chart ─────────────────────────────── */}
+      <Route no={no()} steps={detail.process} />
 
       {cs && (
         <>
-          {/* ── What's aboard ───────────────────────────────────────────── */}
-          <StudySection id="features" label="Key Features" title="What’s aboard" className="sh-study">
-            <Features cs={cs} />
-          </StudySection>
+          <Chapter id="features" no={no()} kicker="Key Features" title="What’s aboard" className="sh-aboard">
+            <Features cs={cs} look="cards" />
+          </Chapter>
 
-          {/* ── The chart: navigation and journeys ─────────────────────── */}
-          <StudySection
-            id="structure"
-            label="Information Architecture"
-            title="The chart"
-            layout="stack"
-            className="sh-study"
-          >
+          <Chapter id="structure" no={no()} kicker="Information Architecture" title="The chart">
             <div className="st-structure">
               <SiteMap cs={cs} />
               <Flows cs={cs} />
             </div>
-          </StudySection>
+          </Chapter>
 
-          {/* ── Signal colours ──────────────────────────────────────────── */}
-          <StudySection id="system" label="Design System" title="Signal colours" className="sh-study">
+          <Chapter id="system" no={no()} kicker="Design System" title="Signal colours">
             <Palette cs={cs} />
-          </StudySection>
+          </Chapter>
         </>
       )}
 
-      {/* ── Outcome ───────────────────────────────────────────────────── */}
-      <section className="sh-outcome pd-wrap" id="outcome">
-        <Reveal className="sh-outcome__aside">
-          <Mark detail={detail} className="sh-porthole sh-porthole--sm" decorative />
-          <div>
-            <p className="sh-kicker">The Impact</p>
-            <h2 className="sh-section-title">Outcome</h2>
+      {/* ── Landfall: the outcome, back on deep water ─────────────────── */}
+      <section className="sh-deep sh-landfall" id="outcome">
+        <div className="sh-open__swell sh-open__swell--top" aria-hidden="true" />
+        <div className="pd-wrap sh-outcome">
+          <div className="sh-outcome__aside">
+            <Mark detail={detail} className="sh-porthole sh-porthole--sm" decorative />
+            <Head no={no()} kicker="The Impact" title="Outcome" />
           </div>
-        </Reveal>
-        <div className="sh-outcome__body">
-          <FadeWords text={detail.outcome} className="sh-outcome__text" />
-          <Reveal className="sh-outcome__foot" delay={0.1}>
-            <LiveStatus detail={detail} />
-            <ToolTags tools={detail.tools} />
-            <LiveCta detail={detail} />
-          </Reveal>
-          {cs && <Impact cs={cs} />}
+          <div className="sh-outcome__body">
+            <FadeWords text={detail.outcome} className="sh-outcome__text" />
+            <Reveal className="sh-outcome__foot" delay={0.1}>
+              <LiveStatus detail={detail} />
+              <ToolTags tools={detail.tools} />
+              <LiveCta detail={detail} />
+            </Reveal>
+            {cs && <Impact cs={cs} />}
+          </div>
         </div>
       </section>
     </>
   );
 }
 
+/** A log entry's heading: its number, a ruled line, the kicker, the title. */
+function Head({ no, kicker, title }: { no: string; kicker: string; title: string }) {
+  return (
+    <Reveal className="sh-head">
+      <p className="sh-head__meta">
+        <span className="sh-head__no">{no}</span>
+        <span className="sh-head__rule" aria-hidden="true" />
+        <span className="sh-head__kicker">{kicker}</span>
+      </p>
+      <h2 className="sh-title">
+        <MaskWords text={title} />
+      </h2>
+    </Reveal>
+  );
+}
+
+function Chapter({
+  id,
+  no,
+  kicker,
+  title,
+  className,
+  children,
+}: {
+  id: string;
+  no: string;
+  kicker: string;
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className={`sh-chapter pd-wrap ${className ?? ''}`}>
+      <Head no={no} kicker={kicker} title={title} />
+      <div className="sh-chapter__body">{children}</div>
+    </section>
+  );
+}
+
 /** Four waypoints on one line, which draws itself as the section is read. */
-function Route({ steps }: { steps: { title: string; desc: string }[] }) {
+function Route({ no, steps }: { no: string; steps: { title: string; desc: string }[] }) {
   const ref = useRef<HTMLOListElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] });
@@ -244,27 +273,26 @@ function Route({ steps }: { steps: { title: string; desc: string }[] }) {
 
   return (
     <section className="sh-route pd-wrap" id="process">
-      <Reveal className="sh-route__head">
-        <p className="sh-kicker">Design Process</p>
-        <h2 className="sh-section-title">How we got there</h2>
-      </Reveal>
-      <ol className="sh-route__list" ref={ref}>
-        <span className="sh-route__line" aria-hidden="true">
-          <motion.span
-            className="sh-route__fill"
-            /* one value; the stylesheet decides whether the line runs across or down */
-            style={{ '--draw': reduce ? 1 : draw } as unknown as MotionStyle}
-          />
-        </span>
-        {steps.map((step, i) => (
-          <Reveal as="li" key={step.title} className="sh-waypoint" delay={i * 0.1}>
-            <span className="sh-waypoint__pin" aria-hidden="true" />
-            <span className="sh-waypoint__num">{pad2(i + 1)}</span>
-            <h3 className="sh-waypoint__title">{step.title}</h3>
-            <p className="sh-waypoint__desc">{step.desc}</p>
-          </Reveal>
-        ))}
-      </ol>
+      <div className="sh-route__chart">
+        <Head no={no} kicker="Design Process" title="How we got there" />
+        <ol className="sh-route__list" ref={ref}>
+          <span className="sh-route__line" aria-hidden="true">
+            <motion.span
+              className="sh-route__fill"
+              /* one value; the stylesheet decides whether the line runs across or down */
+              style={{ '--draw': reduce ? 1 : draw } as unknown as MotionStyle}
+            />
+          </span>
+          {steps.map((step, i) => (
+            <Reveal as="li" key={step.title} className="sh-waypoint" delay={i * 0.1}>
+              <span className="sh-waypoint__pin" aria-hidden="true" />
+              <span className="sh-waypoint__num">{pad2(i + 1)}</span>
+              <h3 className="sh-waypoint__title">{step.title}</h3>
+              <p className="sh-waypoint__desc">{step.desc}</p>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

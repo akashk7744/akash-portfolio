@@ -1,43 +1,69 @@
-/* Soul33 - the beacon. A violet night that climbs into day. */
+/* Soul33 - lunar calendar. Blush ground, plum ink, a moon on every head. */
 
-/* Both skies resolve against the page's own tokens here, before the night
-   island re-declares them. */
-.pd--soul33 {
-  --sl-night: color-mix(in srgb, var(--accent) 12%, #0d070c);
-  --sl-dusk: color-mix(in srgb, var(--accent) 46%, var(--sl-night));
-  --sl-day: color-mix(in srgb, var(--accent) 10%, var(--cream));
-}
-/* Dark mode keeps the climb from dark to light inside a dark palette: the
-   page's own "day" is near-black there, nearly the night's colour, so the
-   night is taken deeper and the day is lifted to a dusk-rose surface. */
-:root[data-theme='dark'] .pd--soul33 {
-  --sl-night: color-mix(in srgb, var(--accent) 9%, #08050a);
-  --sl-dusk: color-mix(in srgb, var(--accent) 30%, #120b11);
-  --sl-day: color-mix(in srgb, var(--accent) 16%, #1b1519);
-}
+/* ── Ground and tokens ─────────────────────────────────────────────────── */
 
-/* The night re-declares the palette the way the site's always-dark islands
-   do, so the shared pill, CTA and tags take their dark form inside it and
-   the night looks the same in either theme. */
-.sl-night {
-  --cream: #1a1018;
-  --ink: #f5edf2;
-  --charcoal: #ddd0d8;
-  --mist: #2a1b27;
-  --stone: #a08f9a;
-  --pd-hair: rgba(245, 237, 242, 0.12);
-  --pd-hair-strong: rgba(245, 237, 242, 0.26);
-  --pd-paper: rgba(245, 237, 242, 0.06);
-  --pd-muted: #b8a6b1;
-  --pd-accent-text: color-mix(in srgb, var(--accent) 60%, #fff);
-  --pd-name: color-mix(in srgb, var(--accent) 72%, #fff);
-  background: var(--sl-night);
+/* The app's own palette: Night plum, Magenta, Blush, Voice note. The page
+   takes the blush as its ground and the plum as its ink, so the shared pill,
+   CTA, tags and study parts all draw in the app's colours. */
+.pd.pd--soul33 {
+  --sl-plum: #32214c;
+  --sl-magenta: #9e4179;
+  --sl-blush: #fcebf5;
+  --sl-voice: #6acae0;
+
+  --cream: var(--sl-blush);
+  --ink: var(--sl-plum);
+  --charcoal: #46345f;
+  --mist: #f6dcec;
+  --stone: #85738f;
+  --pd-muted: #6b5a7b;
+  --pd-hair: rgba(50, 33, 76, 0.13);
+  --pd-hair-strong: rgba(50, 33, 76, 0.24);
+  --pd-paper: rgba(255, 255, 255, 0.62);
+  --pd-accent-text: var(--sl-magenta);
+  --pd-name: var(--sl-plum);
+  --pd-shot-bg: #f7dcec;
+  --pd-shadow-base: var(--sl-plum);
+
+  /* the cards' own surface, and the line an arch is drawn with */
+  --sl-card: rgba(255, 255, 255, 0.66);
+  --sl-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* a moon drawn in ink on paper: the lit part in magenta, the dark part a
+     tint of the accent, ringed so the new moon still reads */
+  --sl-moon-lit: var(--sl-magenta);
+  --sl-moon-dark: color-mix(in srgb, var(--accent) 20%, var(--sl-blush));
+  --sl-moon-ring: color-mix(in srgb, var(--sl-magenta) 55%, transparent);
+
+  background: var(--cream);
   color: var(--ink);
 }
 
-.sl-day {
-  background: var(--sl-day);
+/* Night: not the blush turned over but the app's own plum sky, deepened.
+   Blush is the ink, and the moons are lit in it, so they glow. */
+:root[data-theme='dark'] .pd.pd--soul33 {
+  --cream: #170f20;
+  --ink: var(--sl-blush);
+  --charcoal: #ecd9e6;
+  --mist: #21172d;
+  --stone: #a48fa8;
+  --pd-muted: #c4adc4;
+  --pd-hair: rgba(252, 235, 245, 0.13);
+  --pd-hair-strong: rgba(252, 235, 245, 0.25);
+  --pd-paper: rgba(252, 235, 245, 0.05);
+  --pd-accent-text: #eaa8cf;
+  --pd-name: var(--sl-blush);
+  --pd-shot-bg: #2a1d38;
+  --pd-shadow-base: #000;
+  --pd-plate: #f3e2ec;
+
+  --sl-card: #201629;
+  --sl-line: color-mix(in srgb, var(--accent) 50%, transparent);
+  --sl-moon-lit: var(--sl-blush);
+  --sl-moon-dark: #33244a;
+  --sl-moon-ring: rgba(252, 235, 245, 0.4);
 }
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
 
 .sl-kicker {
   font-family: var(--font-ui);
@@ -46,464 +72,735 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--pd-accent-text);
-  margin-bottom: 1rem;
 }
 
-.sl-h2 {
+.sl-title {
   font-family: var(--font-serif);
   font-size: var(--pd-h2);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.sl-night dt,
-.sl-night .sl-rating__label {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pd-muted);
+/* ── The moon ──────────────────────────────────────────────────────────── */
+
+/* Two halves, lit on the side the light comes from, and an ellipse over the
+   terminator (see Moon in Soul33.tsx). */
+.sl-moon {
+  --sl-w: 1;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--sl-moon-size, 1.6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--sl-moon-dark) 50%, var(--sl-moon-lit) 50%);
+  box-shadow: 0 0 0 1px var(--sl-moon-ring);
+}
+.sl-moon.is-waning {
+  background: linear-gradient(90deg, var(--sl-moon-lit) 50%, var(--sl-moon-dark) 50%);
+}
+.sl-moon::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 50%;
+  width: calc(var(--sl-w) * (100% + 2px));
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--sl-moon-dark);
+}
+.sl-moon.is-gibbous::after {
+  background: var(--sl-moon-lit);
+}
+
+/* ── Chapter heads: centred, a moon above the kicker ───────────────────── */
+
+.sl-sec {
+  padding-top: var(--pd-section);
+}
+
+.sl-head {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  text-align: center;
+}
+.sl-head .sl-title {
+  max-width: 22ch;
+}
+
+/* Sub-heads inside a chapter: centred, between two short rules. */
+.pd--soul33 .sl-sec .st-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+.pd--soul33 .sl-sec .st-sub::before,
+.pd--soul33 .sl-sec .st-sub::after {
+  content: '';
+  flex: 0 0 2rem;
+  height: 1px;
+  background: var(--sl-line);
+}
+.pd--soul33 .sl-sec * + .st-sub {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+/* The reading column every chapter is centred on. */
+.sl-column {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+/* ── An arch-topped card ───────────────────────────────────────────────── */
+
+/* The top is an ellipse, so a wide card stays a gentle arch instead of a
+   dome; the crown is left clear for the card's heading. */
+.sl-arch-card {
+  position: relative;
+  padding: clamp(3rem, 6vw, 4.25rem) clamp(1.4rem, 3.5vw, 2.75rem) clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--sl-line);
+  border-radius: 50% 50% 1.25rem 1.25rem / clamp(3.5rem, 8vw, 6rem) clamp(3.5rem, 8vw, 6rem) 1.25rem 1.25rem;
+  background: var(--sl-card);
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 
 .sl-hero {
-  padding-top: var(--pd-top);
-  padding-bottom: var(--pd-section);
-}
-
-.sl-hero__back {
-  margin-bottom: clamp(2rem, 6vh, 3.5rem);
-}
-
-/* The name as wide as the night allows, the icon hung beside it. */
-.sl-hero__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: clamp(1rem, 3vw, 3rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-areas:
+    'back back'
+    'copy window';
+  align-items: center;
+  column-gap: clamp(2.5rem, 6vw, 6.5rem);
+  row-gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding-top: var(--pd-top);
 }
-.sl-hero__top .sl-kicker {
-  grid-column: 1 / -1;
-  margin-bottom: clamp(0.5rem, 1.5vw, 1.25rem);
+.sl-hero__back {
+  grid-area: back;
+}
+.sl-hero__copy {
+  grid-area: copy;
+  min-width: 0;
 }
 
 .sl-hero__title {
+  margin-top: 1rem;
   font-family: var(--font-serif);
-  font-size: clamp(5rem, 21vw, 19rem);
+  font-size: clamp(3.6rem, 9vw, 8.25rem);
   font-weight: 400;
-  line-height: 0.84;
-  letter-spacing: -0.035em;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   margin-left: -0.04em;
   color: var(--pd-name);
 }
 
-.sl-hero__moon {
-  margin-top: clamp(0.5rem, 2.5vw, 2.5rem);
-}
-.sl-hero__mark {
-  width: clamp(4rem, 9vw, 8.5rem);
-  border-radius: 23%;
-  box-shadow: 0 0 0 1px var(--pd-hair-strong);
-}
-
-/* Copy, store art, facts. The art is pulled up to stand on the name's
-   baseline, so the two read as one object - without hiding any letter. */
-.sl-hero__body {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
-  gap: clamp(1.5rem, 3.5vw, 3.5rem);
-  align-items: start;
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.sl-hero__intro,
-.sl-hero__facts {
-  padding-top: clamp(0.25rem, 1.5vw, 1.5rem);
-}
-
 .sl-hero__desc {
-  max-width: 36ch;
-  margin-bottom: 2rem;
+  max-width: 40ch;
+  margin-top: clamp(1.25rem, 2.2vw, 1.75rem);
   font-size: clamp(1.02rem, 1.25vw, 1.18rem);
   line-height: 1.7;
   color: var(--charcoal);
 }
 
+/* The rating, large, with the other published facts set small beside it. */
+.sl-rating__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem clamp(1.5rem, 3vw, 2.75rem);
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  padding-top: clamp(1.25rem, 2.2vw, 1.6rem);
+  border-top: 1px solid var(--pd-hair-strong);
+}
+.sl-rating__value {
+  font-family: var(--font-serif);
+  font-size: clamp(3.25rem, 5.6vw, 5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--pd-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.sl-rating__label,
+.sl-facts dt {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.sl-rating__label {
+  margin-top: 0.6rem;
+}
+
+.sl-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.5rem;
+}
+.sl-facts dd {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.sl-hero__cta {
+  margin-top: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+/* The window: an arch with a second line drawn around it, the store art
+   inside. The halves crop only at their outer edges, so the join holds. */
+.sl-window {
+  grid-area: window;
+  justify-self: center;
+  width: min(100%, 30rem);
+}
+.sl-window__arch {
+  padding: clamp(0.5rem, 1vw, 0.8rem);
+  border: 1px solid var(--sl-line);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
 .sl-pano {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: calc(-1 * clamp(1.5rem, 3.8vw, 3.75rem));
-  border-radius: clamp(1rem, 2vw, 1.75rem);
+  aspect-ratio: 0.86;
+  border-radius: 999px 999px 0 0;
   overflow: hidden;
 }
 .sl-pano__half {
-  aspect-ratio: 1000 / 2167;
+  height: 100%;
 }
+.sl-pano__half:first-child img {
+  object-position: 100% 50%;
+}
+.sl-pano__half:last-child img {
+  object-position: 0% 50%;
+}
+/* A zoom on one half would break the join. */
 .sl-pano__half:hover img,
 .sl-pano__half:focus-visible img {
   transform: none;
 }
+/* The sill the window stands on. */
+.sl-window::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-inline: -1.25rem;
+  background: var(--pd-hair-strong);
+}
 
-.sl-hero__facts dl {
-  display: grid;
-  gap: 1.1rem;
+/* ── Overview & role ───────────────────────────────────────────────────── */
+
+.sl-overview .st-overview__text {
+  text-align: center;
+  color: var(--ink);
 }
-.sl-hero__facts dl > div {
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--pd-hair);
+.sl-overview .st-context {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  text-align: center;
 }
-.sl-hero__facts dd {
-  margin-top: 0.35rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
-  line-height: 1.3;
+.sl-overview .st-context__row {
+  border-top-color: var(--pd-hair);
+}
+
+.sl-role {
+  max-width: 46rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+}
+.pd--soul33 .sl-role .st-sub {
+  margin-bottom: 1rem;
+}
+.sl-role .st-role__summary {
+  text-align: center;
   color: var(--ink);
 }
 
-/* ── Rating ────────────────────────────────────────────────────────────── */
-
-/* The role chapter below pads its own top: one gap, not two. */
-.sl-rating {
-  padding-bottom: 0;
+/* Ticks: small full moons instead of squares. */
+.pd--soul33 .st-ticks li::before {
+  top: 0.55em;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--sl-moon-lit);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.pd--soul33 .st-ticks--open li::before {
+  background: transparent;
+  border: 1.5px solid var(--sl-moon-lit);
+  box-shadow: none;
 }
 
-.sl-rating__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem 4rem;
-  padding-top: clamp(2rem, 4vw, 3rem);
-  border-top: 1px solid var(--pd-hair-strong);
-}
+/* ── Challenge and approach: a facing pair ─────────────────────────────── */
 
-.sl-rating__score {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.5rem;
-}
-.sl-rating__value {
-  font-family: var(--font-serif);
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
-  line-height: 0.85;
-  letter-spacing: -0.03em;
-  color: var(--pd-name);
-  font-variant-numeric: tabular-nums;
-}
-
-.sl-rating__facts {
-  display: flex;
-  gap: clamp(2rem, 5vw, 4.5rem);
-}
-.sl-rating__facts dd {
-  margin-top: 0.35rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-  color: var(--ink);
-}
-
-/* ── Challenge / Approach ──────────────────────────────────────────────── */
-
-/* Two voices: the answer starts lower and keeps a rule on its left, the way
-   a reply is indented under what it answers. */
-.sl-dialogue {
+/* The two face each other across a hairline: the problem set toward the
+   line from the left, the answer from the right. */
+.sl-pair__faces {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(2rem, 6vw, 7rem);
-  align-items: start;
-  /* Top only - the goals chapter after it pads its own top. */
-  padding-top: var(--pd-section);
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
 }
-
-.sl-voice .sl-h2 {
-  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+.sl-pair__axis {
+  background: linear-gradient(to bottom, transparent, var(--sl-line) 18%, var(--sl-line) 82%, transparent);
 }
-
-.sl-voice--answer {
-  margin-top: clamp(2rem, 5vw, 4.5rem);
-  padding-left: clamp(2rem, 4vw, 4rem);
-  border-left: 1px solid var(--pd-hair-strong);
+.sl-face {
+  display: grid;
+  align-content: start;
 }
-
-.sl-voice__text {
-  max-width: 34ch;
+.sl-face .sl-head {
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+}
+.sl-face--left {
+  justify-items: end;
+}
+.sl-face--left .sl-head {
+  justify-items: end;
+  text-align: right;
+}
+.sl-face--right .sl-head {
+  justify-items: start;
+  text-align: left;
+}
+.sl-face__text {
+  max-width: 36ch;
   font-family: var(--font-serif);
-  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
-  line-height: 1.55;
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  line-height: 1.6;
   color: var(--charcoal);
   text-wrap: pretty;
 }
-
-/* ── Screens ───────────────────────────────────────────────────────────── */
-
-/* Night holds for the heading, then the sky warms through dusk to the day
-   the rest of the page is set in. */
-.sl-horizon {
-  padding-bottom: clamp(2rem, 5vw, 4.5rem);
-  background: linear-gradient(
-    to bottom,
-    var(--sl-night) 0%,
-    var(--sl-night) 36%,
-    var(--sl-dusk) 72%,
-    var(--sl-day) 100%
-  );
+.sl-face--left .sl-face__text {
+  text-align: right;
 }
 
-.sl-horizon__head {
-  margin-bottom: clamp(1.5rem, 3.5vw, 2.75rem);
+/* What that meant in practice: three notes across, centred under the pair. */
+.sl-problems.st-problems {
+  max-width: 62rem;
+  margin: clamp(2.5rem, 5vw, 3.75rem) auto 0;
+  text-align: center;
+}
+.sl-problems .st-numbered {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+}
+.sl-problems .st-numbered li,
+.sl-problems .st-numbered li:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--pd-hair);
+}
+.sl-problems .st-numbered__n {
+  padding-top: 0;
 }
 
-/* Each screen a step higher than the last. */
-.sl-rise {
-  --rise: clamp(1.5rem, 4.5vw, 4.5rem);
+/* ── Goals, discovery, audience ────────────────────────────────────────── */
+
+/* Goals: two arched cards, one for the people and one for the product. */
+.sl-goals .st-goals {
+  max-width: 62rem;
+  margin-inline: auto;
+  gap: 1.25rem;
+}
+.sl-goals .st-goals__col {
+  padding: clamp(3rem, 6vw, 4rem) clamp(1.4rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--sl-line);
+  border-radius: 50% 50% 1.25rem 1.25rem / clamp(3.5rem, 7vw, 5rem) clamp(3.5rem, 7vw, 5rem) 1.25rem 1.25rem;
+  background: var(--sl-card);
+}
+.sl-goals .st-kicker {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+/* Discovery: three short notes under hairlines, in the reading measure. */
+.sl-discovery .st-notes {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.sl-discovery .st-note {
+  border-top-color: var(--pd-hair);
+}
+.sl-discovery .st-note__label {
+  color: var(--ink);
+}
+
+/* Audience: three arched cards side by side. */
+.sl-audience .st-audience {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  max-width: 62rem;
+  margin-inline: auto;
+}
+.sl-audience .st-audience__row,
+.sl-audience .st-audience__row:last-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.6rem;
+  padding: clamp(2.75rem, 5vw, 3.5rem) 1.5rem 1.6rem;
+  border: 1px solid var(--sl-line);
+  border-radius: 50% 50% 1.25rem 1.25rem / 3.5rem 3.5rem 1.25rem 1.25rem;
+  background: var(--sl-card);
+  text-align: center;
+}
+.sl-audience .st-audience dd {
+  color: var(--charcoal);
+}
+
+/* ── Screens: arched frames on a gentle arc ────────────────────────────── */
+
+.sl-arcade {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: clamp(1rem, 2.5vw, 2.5rem);
+  gap: clamp(1rem, 2.5vw, 2.25rem);
   align-items: start;
   width: 100%;
-  max-width: calc(70rem + var(--gutter) * 2);
+  max-width: calc(64rem + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
   list-style: none;
 }
-.sl-rise__item {
-  margin-top: calc(var(--step) * var(--rise));
+.sl-arcade__item {
+  padding-top: calc(var(--arc, 0) * clamp(1rem, 3vw, 2.5rem));
 }
-.sl-rise__shot {
+/* Each frame is an arch with a second line drawn a step outside it, the
+   way the hero's window is drawn. */
+.sl-arcade__shot {
   aspect-ratio: 1000 / 2167;
-  border-radius: clamp(0.9rem, 1.6vw, 1.5rem);
+  border-radius: 50% 50% 0.9rem 0.9rem / 15% 15% 0.9rem 0.9rem;
+  box-shadow:
+    0 0 0 1px var(--sl-line),
+    0 0 0 0.4rem var(--cream),
+    0 0 0 calc(0.4rem + 1px) var(--pd-hair-strong),
+    0 1.75rem 3rem -2rem color-mix(in srgb, var(--pd-shadow-base) 55%, transparent);
 }
 
-/* ── Process ───────────────────────────────────────────────────────────── */
-
-/* The notes above end flush, so this is the one gap between them. */
-.sl-process {
-  padding-top: var(--pd-section);
+.sl-notes.st-screens {
+  max-width: calc(60rem + var(--gutter) * 2);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.sl-notes .st-kicker {
+  text-align: center;
 }
 
-.sl-process__head {
-  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
-}
+/* ── Process: the four principal phases on one line ────────────────────── */
 
-/* The staircase carries on in daylight: each step's rule sits higher than
-   the one before it. */
-.sl-steps {
-  --rise: clamp(1.5rem, 3.5vw, 3.25rem);
+.sl-phases {
+  --sl-moon-size: clamp(2.75rem, 4.5vw, 3.5rem);
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.5vw, 2.5rem);
-  align-items: start;
+  gap: clamp(1.25rem, 3vw, 3rem);
   list-style: none;
 }
-.sl-step {
-  margin-top: calc(var(--step) * var(--rise));
+/* the line the phases sit on, through their centres */
+.sl-phases::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--sl-moon-size) / 2);
+  left: calc(100% / var(--n) / 2);
+  right: calc(100% / var(--n) / 2);
+  height: 1px;
+  background: var(--sl-line);
 }
-.sl-step__inner {
-  padding-top: 1.25rem;
-  border-top: 2px solid var(--pd-accent-text);
+.sl-phase {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1.25rem;
+  text-align: center;
 }
-
-.sl-step__num {
-  display: block;
-  margin-bottom: 1rem;
+/* a ring of the ground around each moon, so the line stops short of it */
+.sl-phase__moon {
+  box-shadow:
+    0 0 0 1px var(--sl-moon-ring),
+    0 0 0 0.6rem var(--cream);
+}
+.sl-phase__title {
   font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
-  line-height: 1;
-  color: var(--pd-accent-text);
-}
-.sl-step__title {
-  font-family: var(--font-serif);
-  font-size: clamp(1.35rem, 1.9vw, 1.65rem);
+  font-size: clamp(1.3rem, 1.8vw, 1.55rem);
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--ink);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.6rem;
 }
-.sl-step__desc {
-  max-width: 32ch;
-  font-size: 0.96rem;
-  line-height: 1.75;
+.sl-phase__desc {
+  max-width: 30ch;
+  margin-inline: auto;
+  font-size: 0.95rem;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+/* ── Features, structure, system ───────────────────────────────────────── */
 
-.sl-outcome {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: start;
-  padding-block: var(--pd-band);
+.sl-features .st-feature__name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 400;
+  color: var(--ink);
+}
+.sl-features .st-feature__n {
+  color: var(--pd-accent-text);
 }
 
-.sl-outcome__badge {
-  display: grid;
-  justify-items: start;
-  gap: 1.25rem;
+.pd--soul33 .st-nav__card,
+.pd--soul33 .st-journey,
+.pd--soul33 .st-swatch {
+  background: var(--sl-card);
 }
-.sl-outcome__mark {
-  width: clamp(6rem, 12vw, 10rem);
-  border-radius: 23%;
-  box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+.pd--soul33 .st-nav__card {
+  border-top-color: var(--sl-magenta);
+  border-radius: 1.75rem 1.75rem 0.75rem 0.75rem;
+}
+:root[data-theme='dark'] .pd--soul33 .st-nav__card {
+  border-top-color: var(--accent);
+}
+
+/* ── Outcome: the sanctum ──────────────────────────────────────────────── */
+
+/* An island of the night plum in either theme, arched like the window that
+   opened the page, a full moon in its crown. */
+.sl-sanctum {
+  --cream: var(--sl-plum);
+  --ink: var(--sl-blush);
+  --charcoal: #f0dce9;
+  --mist: #3f2c5c;
+  --stone: #b9a3c0;
+  --pd-muted: #d0bdd3;
+  --pd-hair: rgba(252, 235, 245, 0.16);
+  --pd-hair-strong: rgba(252, 235, 245, 0.3);
+  --pd-paper: rgba(252, 235, 245, 0.07);
+  --pd-accent-text: #f2b9da;
+  --pd-plate: #f3e2ec;
+  --sl-line: rgba(252, 235, 245, 0.3);
+  --sl-moon-lit: var(--sl-blush);
+  position: relative;
+  isolation: isolate;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.4rem, 5vw, 4.5rem) var(--pd-band);
+  border-radius: 50% 50% 1.75rem 1.75rem / clamp(4rem, 12vw, 10rem) clamp(4rem, 12vw, 10rem) 1.75rem 1.75rem;
+  background:
+    radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--sl-magenta) 40%, transparent), transparent 75%),
+    var(--sl-plum);
+  color: var(--ink);
+  text-align: center;
+}
+/* At night the plum is a step lighter than the page, with an edge. */
+:root[data-theme='dark'] .sl-sanctum {
+  --cream: #2b1d42;
+  background:
+    radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--sl-magenta) 32%, transparent), transparent 75%),
+    #2b1d42;
+  box-shadow: inset 0 0 0 1px rgba(252, 235, 245, 0.12);
+}
+
+.sl-fullmoon {
+  display: block;
+  width: clamp(3.75rem, 7vw, 5.5rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fff 0%, var(--sl-blush) 45%, #ecc7dd 100%);
+  box-shadow:
+    0 0 0 0.6rem rgba(252, 235, 245, 0.08),
+    0 0 3rem 0.5rem rgba(252, 235, 245, 0.22);
 }
 
 .sl-outcome__text {
-  max-width: 32ch;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  max-width: 34ch;
+  margin-inline: auto;
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
-  line-height: 1.4;
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+  line-height: 1.45;
   color: var(--ink);
   text-wrap: pretty;
+}
+
+.sl-outcome__badge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+.sl-outcome__mark {
+  width: 3.25rem;
+  border-radius: 23%;
 }
 
 .sl-outcome__foot {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 1.25rem 2rem;
-  margin-top: 2.25rem;
+  margin-top: 1.5rem;
+}
+.sl-outcome__foot .pd-tags {
+  justify-content: center;
+}
+
+.sl-impact.st-impact {
+  max-width: 52rem;
+  margin: clamp(2.25rem, 4.5vw, 3.25rem) auto 0;
+}
+.sl-impact .st-impact__fact {
+  justify-items: center;
+  text-align: center;
+}
+.sl-impact .st-impact__value {
+  font-family: var(--font-serif);
+  color: var(--ink);
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
-/* Tablet: the art takes the right half and still rises into the name;
-   copy and facts stack in the left half. */
-@media (max-width: 1024px) {
-  .sl-hero__body {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .sl-pano {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .sl-hero__intro {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .sl-hero__facts {
-    grid-column: 1;
-    grid-row: 2;
+/* Problems, notes and audiences come in threes: three across once there is
+   room, never two and an orphan. */
+@media (min-width: 760px) {
+  .sl-problems .st-numbered,
+  .sl-discovery .st-notes,
+  .sl-audience .st-audience {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 900px) {
-  .sl-steps {
-    --rise: 0rem;
+@media (max-width: 1024px) {
+  .sl-phases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 2.75rem;
   }
-}
-
-@media (max-width: 800px) {
-  .sl-dialogue {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sl-voice--answer {
-    margin-top: clamp(3rem, 10vw, 4.5rem);
-    padding-left: clamp(1.25rem, 4vw, 2rem);
-  }
-  .sl-outcome {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sl-outcome__badge {
-    grid-template-columns: auto 1fr;
-    align-items: center;
+  .sl-phases::before {
+    content: none;
   }
 }
 
-/* Phone: one column, the art below the copy instead of inside the name, and
-   the staircase becomes a strip you swipe up its steps. */
+/* Tablet and phone: one column. The copy first, the window after it. */
+@media (max-width: 860px) {
+  .sl-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'back'
+      'copy'
+      'window';
+  }
+  .sl-window {
+    width: min(100%, 26rem);
+  }
+}
+
+/* The pair faces each other down to a large phone; below that it stacks. */
 @media (max-width: 700px) {
-  .sl-hero__body {
+  .sl-pair__faces {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(2rem, 6vw, 3rem);
+  }
+  .sl-pair__axis {
+    justify-self: center;
+    width: 4rem;
+    height: 1px;
+    background: var(--sl-line);
+  }
+  .sl-face,
+  .sl-face--left,
+  .sl-face--left .sl-head,
+  .sl-face--right .sl-head {
+    justify-items: center;
+    text-align: center;
+  }
+  .sl-face--left .sl-face__text,
+  .sl-face__text {
+    text-align: left;
+    margin-inline: auto;
+  }
+}
+
+/* Phone: the screens become a strip that swipes, one arch at a time; the
+   phases run down their line. */
+@media (max-width: 640px) {
+  .sl-rating__row {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sl-pano,
-  .sl-hero__intro,
-  .sl-hero__facts {
-    grid-column: 1;
-    grid-row: auto;
+  /* a long centred paragraph is hard to follow on a phone */
+  .sl-overview .st-overview__text,
+  .sl-role .st-role__summary {
+    text-align: left;
   }
-  .sl-pano {
-    margin-top: 0.5rem;
-  }
-  .sl-hero__facts dl > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1.5rem;
-  }
-  .sl-hero__facts dd {
-    margin-top: 0;
-    text-align: right;
+  .sl-window::after {
+    margin-inline: -0.5rem;
   }
 
-  .sl-rating__row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .sl-rise {
-    --rise: 1.75rem;
+  .sl-arcade {
     display: flex;
     gap: 1rem;
     max-width: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
+    padding-bottom: 0.5rem;
     scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
-  .sl-rise::-webkit-scrollbar {
+  .sl-arcade::-webkit-scrollbar {
     display: none;
   }
-  .sl-rise__item {
-    flex: 0 0 min(58vw, 15rem);
+  .sl-arcade__item {
+    flex: 0 0 min(60vw, 15rem);
+    padding-top: 0;
     scroll-snap-align: start;
   }
+
+  .sl-phases {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+  }
+  .sl-phases::before {
+    content: '';
+    top: calc(var(--sl-moon-size) / 2);
+    bottom: 2rem;
+    left: calc(var(--sl-moon-size) / 2);
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .sl-phase {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 1.25rem;
+    text-align: left;
+  }
+  .sl-phase__desc {
+    margin-inline: 0;
+  }
 }
 
-/* Smallest phones: the name and the icon beside it no longer fit one row -
-   the icon ran into the "33". It moves up beside the kicker instead and the
-   name takes the full width. */
-@media (max-width: 359px) {
-  .sl-hero__top .sl-kicker {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-  }
-  .sl-hero__moon {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0 0 0.75rem;
-  }
-  .sl-hero__title {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
-@media (max-width: 520px) {
-  .sl-steps {
+@media (max-width: 380px) {
+  .sl-facts {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ── Case-study chapters (study.tsx): the serif voice, a size larger ──── */
-
-.pd--soul33 {
-  --st-title-size: var(--pd-h2);
-  --st-title-track: -0.015em;
-}
-
-.sl-notes.st-screens {
-  margin-top: 0;
-  padding-block: clamp(1rem, 2vw, 1.5rem) 0;
-}
+/* No motion beyond the shared entrances, which already honour reduced
+   motion; the moons and the window are still. */

@@ -1,9 +1,104 @@
-/* Pinion - the strata. Quiet type over horizons that deepen with each
-   chapter. The tints mix the accent into the page colour, so in dark mode
-   the profile simply runs darker. */
+/* Pinion - the sampling plot. A light field page with a dotted sampling grid,
+   the brief set out as plots on a twelve-column grid, four soil cores for the
+   process, and the app's own teal sidebar, active border and all, for the
+   outcome. Teal (#005565, the app's sidebar) is the structure; lime (#BCCF05,
+   its active border) is the signal - marks and edges only, never text on a
+   light ground. The earth tones belong to the cores alone. */
 
-.pn-kicker,
-.pn-stratum__label {
+/* ── Tokens ────────────────────────────────────────────────────────────── */
+
+/* .pd.pd--pinion: the same element as .pd, so --pd-muted (stone pulled toward
+   ink) resolves against the cooler stone set here. */
+.pd.pd--pinion {
+  --pn-teal: #005565;
+  --pn-teal-deep: #003a45;
+  --pn-lime: #bccf05;
+  --pn-teal-text: #005565;
+  /* the plot paper: a step lighter than the field page */
+  --pn-paper: #f9fbf8;
+  --pn-line: rgba(0, 85, 101, 0.16);
+  --pn-line-strong: rgba(0, 85, 101, 0.3);
+  --pn-dot: rgba(0, 85, 101, 0.16);
+  --pn-dot-plot: rgba(0, 85, 101, 0.34);
+  --pn-stake-ring: #005565;
+  --pn-sleeve: rgba(0, 85, 101, 0.07);
+  --pn-gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  --pn-pad: clamp(1.25rem, 2.6vw, 2.25rem);
+  --pn-radius: 0.625rem;
+
+  /* the field page: green-grey, a little cooler than the site's cream */
+  --cream: #edf1ec;
+  --stone: #6c7a76;
+  --pd-accent-text: var(--pn-teal-text);
+  --pd-hair: rgba(0, 55, 65, 0.12);
+  --pd-hair-strong: rgba(0, 55, 65, 0.24);
+  --pd-plate: #fff;
+  background: var(--cream);
+}
+
+/* Night: a deep teal-black field, the grid in faint light. */
+:root[data-theme='dark'] .pd.pd--pinion {
+  --pn-teal-text: #86ccd6;
+  --pn-paper: #0f1d20;
+  --pn-line: rgba(160, 214, 222, 0.13);
+  --pn-line-strong: rgba(160, 214, 222, 0.26);
+  --pn-dot: rgba(214, 236, 238, 0.09);
+  --pn-dot-plot: rgba(214, 236, 238, 0.2);
+  --pn-stake-ring: #0a1416;
+  --pn-sleeve: rgba(214, 236, 238, 0.06);
+
+  --cream: #0a1416;
+  --ink: #ebf2f0;
+  --charcoal: #d4e0dd;
+  --stone: #9db1ad;
+  --pd-hair: rgba(214, 236, 238, 0.13);
+  --pd-hair-strong: rgba(214, 236, 238, 0.25);
+  --pd-paper: rgba(214, 236, 238, 0.06);
+  --pd-plate: #eef3f1;
+}
+
+/* The page's parts take teal as their accent (the inline accent is the
+   page's earth brown, which the cores keep). Declared on the composition's
+   own root, below the inline style on .pd. */
+.pn {
+  --accent: var(--pn-teal);
+}
+:root[data-theme='dark'] .pn {
+  --accent: #3b9dab;
+}
+
+/* The app's sidebar as a surface: an island that redeclares the tokens, so
+   whatever sits on it (study parts, the CTA, tags) reads on teal. */
+.pn-teal {
+  --cream: var(--pn-teal);
+  --ink: #f3f8f7;
+  --charcoal: #dcebe9;
+  --stone: #a9c6c6;
+  --pd-muted: #c0d9d9;
+  --pd-hair: rgba(243, 248, 247, 0.16);
+  --pd-hair-strong: rgba(243, 248, 247, 0.32);
+  --pd-paper: rgba(243, 248, 247, 0.07);
+  /* lime on the sidebar teal: 4.8:1, so it may be text here */
+  --pd-accent-text: var(--pn-lime);
+  --accent: var(--pn-lime);
+  --pn-line: rgba(243, 248, 247, 0.16);
+  --pn-line-strong: rgba(243, 248, 247, 0.3);
+  --pd-plate: #f3f8f7;
+  color: var(--ink);
+  background-color: var(--pn-teal);
+}
+:root[data-theme='dark'] .pn-teal {
+  --pn-teal: #0b4a56;
+  --cream: #0b4a56;
+}
+
+/* ── Type: the survey stake and the heads ──────────────────────────────── */
+
+.pn-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
@@ -12,53 +107,247 @@
   color: var(--pd-accent-text);
 }
 
+/* A corner bracket - two thick lime lines meeting - with a teal keyline on
+   its inside edge so it holds on the light field as well as on teal. */
+.pn-stake {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-top: 3px solid var(--pn-lime);
+  border-left: 3px solid var(--pn-lime);
+  box-shadow: inset 1.5px 1.5px 0 var(--pn-teal);
+  translate: 0 0.1rem;
+}
+.pn-teal .pn-stake {
+  box-shadow: none;
+}
+
+.pn-head {
+  margin-bottom: clamp(1.1rem, 2.2vw, 1.6rem);
+}
+
 .pn-title {
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-/* ── Surface ───────────────────────────────────────────────────────────── */
-
-.pn-surface {
-  padding-top: var(--pd-top);
-  padding-bottom: var(--pd-section);
-}
-
-.pn-surface__main {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
-  margin-top: clamp(2.5rem, 7vh, 4.5rem);
-}
-
-.pn-surface__title {
-  margin-top: 0.6rem;
+.pn-statement {
+  max-width: 36ch;
   font-family: var(--font-serif);
-  font-size: clamp(4.5rem, 14vw, 13rem);
-  line-height: 0.85;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.pn-statement--lg {
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  line-height: 1.4;
+}
+
+/* ── The field: hero ───────────────────────────────────────────────────── */
+
+.pn-hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--pd-top);
+}
+/* the sampling grid across the field, fading out before the plots */
+.pn-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -4rem;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--pn-dot) 1.1px, transparent 1.6px);
+  background-size: 1.75rem 1.75rem;
+  background-position: center top;
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+.pn-hero__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'back'
+    'copy'
+    'plot';
+  row-gap: clamp(1.75rem, 4vw, 2.75rem);
+}
+.pn-hero__back {
+  grid-area: back;
+}
+.pn-hero__copy {
+  grid-area: copy;
+  min-width: 0;
+}
+.pn-hero__plot {
+  grid-area: plot;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.pn-hero__title {
+  margin: 0.35rem 0 clamp(1.1rem, 2.5vw, 1.6rem);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3.75rem, 10vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
   color: var(--pd-name);
 }
 
-.pn-surface__logo {
-  flex: none;
-  width: clamp(9rem, 18vw, 15rem);
-  margin-bottom: 1.25rem;
+.pn-hero__desc {
+  max-width: 44ch;
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+  line-height: 1.7;
+  color: var(--charcoal);
 }
-/* The plate takes its height from the logo plus even padding, so the
-   wordmark's descender and the ring are never cropped. */
-.pn-surface__logo .pd-mark {
+
+/* The facts, as a field sheet: key, a dotted leader, value. */
+.pn-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  max-width: 34rem;
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--pn-line-strong);
+}
+.pn-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--pn-line);
+}
+.pn-facts dt {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.pn-facts dt::after {
+  content: '';
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1.5px dotted var(--pn-line-strong);
+}
+.pn-facts dd {
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* The plot: eleven cells across, a dot at the centre of each. Stakes and
+   the pin are placed in those cells (see Pinion.tsx), so they sit on dots.
+   Eleven by eleven on a wide screen; eleven by eight where it lies under the
+   copy, so it stays a band rather than a tall square. */
+.pn-map {
+  --rows: 8;
+  --pin-y: 4.5;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 11 / var(--rows);
+  overflow: hidden;
+  border: 1px solid var(--pn-line-strong);
+  border-radius: var(--pn-radius);
+  background-color: var(--pn-paper);
+  background-image: radial-gradient(circle, var(--pn-dot-plot) 1.4px, transparent 1.9px);
+  background-size: calc(100% / 11) calc(100% / var(--rows));
+}
+
+/* the boundary, pegged out along the outer ring of dots */
+.pn-map__bound {
+  position: absolute;
+  inset: calc(50% / var(--rows)) calc(50% / 11);
+  border: 1.5px dashed color-mix(in srgb, var(--pn-teal-text) 55%, transparent);
+  border-radius: 2px;
+}
+
+.pn-walk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pn-walk--wide {
+  display: none;
+}
+.pn-walk__line {
+  fill: none;
+  stroke: var(--pn-teal-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+  animation: pn-fade 0.9s ease-out 0.9s both;
+}
+.pn-walk__stake {
+  fill: var(--pn-lime);
+  stroke: var(--pn-stake-ring);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pn-stake 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.55s + var(--i, 0) * 0.1s) both;
+}
+@keyframes pn-stake {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+@keyframes pn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The product, pinned at one point of the plot. */
+.pn-pin {
+  position: absolute;
+  left: calc(200% / 11);
+  width: calc(700% / 11);
+  top: calc(var(--pin-y) / var(--rows) * 100%);
+}
+.pn-pin__stake {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 1.05rem;
+  height: 1.05rem;
+  translate: -50% -50%;
+  background: var(--pn-lime);
+  border: 2px solid var(--pn-stake-ring);
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--pn-lime) 35%, transparent);
+}
+/* The plate takes its height from the wordmark plus even padding, so its
+   descender and ring are never cropped. */
+.pn .pn-pin__card {
   display: block;
   aspect-ratio: auto;
-  padding: 0.9rem 1.15rem;
-  border-radius: 0.75rem;
-  box-shadow: 0 0 0 1px var(--pd-hair);
+  padding: clamp(0.8rem, 3.6cqi, 1.4rem) clamp(1rem, 4.6cqi, 1.75rem);
+  border-radius: var(--pn-radius);
+  box-shadow:
+    0 0 0 1px var(--pn-line-strong),
+    0 1.25rem 2.25rem -1.25rem rgba(0, 40, 48, 0.45);
 }
-.pn-surface__logo .pd-mark img {
+.pn .pn-pin__card img {
   display: block;
   width: 100%;
   height: auto;
@@ -66,257 +355,516 @@
   object-fit: contain;
 }
 
-.pn-surface__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem 3rem;
-  margin-top: clamp(2rem, 5vh, 3rem);
-  padding-top: clamp(1.5rem, 3vh, 2rem);
-  border-top: 1px solid var(--pd-hair-strong);
+@media (prefers-reduced-motion: reduce) {
+  .pn-walk__line,
+  .pn-walk__stake {
+    animation: none;
+  }
 }
 
-.pn-surface__desc {
-  max-width: 48ch;
-  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
-  line-height: 1.75;
-  color: var(--charcoal);
+@media (min-width: 480px) {
+  .pn-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.pn-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem clamp(2rem, 5vw, 4rem);
-  margin-top: clamp(2.5rem, 6vh, 3.5rem);
-}
-.pn-facts dt {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--pd-muted);
-  margin-bottom: 0.3rem;
-}
-.pn-facts dd {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-/* ── Strata ────────────────────────────────────────────────────────────── */
-
-/* each horizon is its own band, so it pads both edges (the band value)
-   and the change of ground marks the step between them */
-.pn-stratum {
-  padding-block: var(--pd-band);
-}
-.pn-stratum--1 {
-  background: color-mix(in srgb, var(--accent) 8%, var(--cream));
-}
-.pn-stratum--2 {
-  background: color-mix(in srgb, var(--accent) 15%, var(--cream));
-}
-.pn-stratum--3 {
-  background: color-mix(in srgb, var(--accent) 23%, var(--cream));
+@media (min-width: 900px) {
+  .pn-hero__in {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas:
+      'back back'
+      'copy plot';
+    column-gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .pn-hero__plot {
+    justify-self: end;
+    max-width: 34rem;
+  }
+  .pn-map {
+    --rows: 11;
+    --pin-y: 7.5;
+  }
+  .pn-walk--wide {
+    display: block;
+  }
+  .pn-walk--narrow {
+    display: none;
+  }
 }
 
-.pn-stratum__inner {
-  position: relative;
+/* ── The brief, plotted ────────────────────────────────────────────────── */
+
+/* Twelve columns of plots; each sized to what it holds. The grid's gap is
+   the path between plots, so neighbours never double their spacing. */
+.pn-field {
   display: grid;
-  grid-template-columns: 2.5rem minmax(9rem, 0.3fr) minmax(0, 1fr);
-  gap: clamp(1rem, 4vw, 3.5rem);
-  align-items: start;
-}
-
-/* The core: one line running down through every horizon, unbroken from
-   band to band because each band draws its own full-height segment. */
-.pn-core {
-  position: absolute;
-  top: calc(clamp(4rem, 10vw, 7.5rem) * -1);
-  bottom: calc(clamp(4rem, 10vw, 7.5rem) * -1);
-  left: calc(var(--gutter) + 1.25rem - 0.5px);
-  width: 1px;
-  background: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.pn-core__mark {
-  position: absolute;
-  top: calc(clamp(4rem, 10vw, 7.5rem) + 0.3rem);
-  left: 50%;
-  width: 0.7rem;
-  height: 0.7rem;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-.pn-stratum__label {
-  grid-column: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding-top: 0.2rem;
-}
-.pn-stratum__label span {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  letter-spacing: 0.04em;
-  line-height: 1;
-}
-
-.pn-stratum__body {
-  grid-column: 3;
-}
-
-.pn-statement {
-  max-width: 34ch;
-  margin-top: clamp(1.25rem, 3vw, 2rem);
-  font-family: var(--font-serif);
-  font-size: clamp(1.45rem, 2.6vw, 2.25rem);
-  line-height: 1.4;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-.pn-rows {
-  margin-top: clamp(1.75rem, 4vw, 2.5rem);
-  list-style: none;
-  border-top: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.pn-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 1rem clamp(1rem, 3vw, 2.5rem);
-  align-items: baseline;
-  padding-block: 1.4rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.pn-row__num {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
-  color: var(--pd-accent-text);
-}
-.pn-row__title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.3rem, 2vw, 1.65rem);
-  line-height: 1.15;
-  color: var(--ink);
-}
-.pn-row__desc {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--charcoal);
-}
-
-/* Dark mode: mixed into a near-black ground the same tints lighten as they
-   go down, and the third band lands on the bedrock's own colour, so the
-   descent stops reading. The bands step more gently here and the bedrock
-   is set in a richer earth, so each layer is still one step deeper. */
-:root[data-theme='dark'] .pn-stratum--1 {
-  background: color-mix(in srgb, var(--accent) 6%, var(--cream));
-}
-:root[data-theme='dark'] .pn-stratum--2 {
-  background: color-mix(in srgb, var(--accent) 11%, var(--cream));
-}
-:root[data-theme='dark'] .pn-stratum--3 {
-  background: color-mix(in srgb, var(--accent) 16%, var(--cream));
-}
-:root[data-theme='dark'] .pn-bedrock {
-  background: color-mix(in srgb, var(--accent) 34%, #1a1108);
-}
-
-/* ── Bedrock: dark earth ───────────────────────────────────────────────── */
-
-.pn-bedrock {
-  --cream: #17110b;
-  --ink: #f3ece2;
-  --charcoal: #e2d8c9;
-  --stone: #a5967f;
-  --pd-hair: rgba(243, 236, 226, 0.14);
-  --pd-hair-strong: rgba(243, 236, 226, 0.26);
-  --pd-muted: #b9ab95;
-  --pd-accent-text: color-mix(in srgb, var(--accent) 50%, #fff);
-  background: color-mix(in srgb, var(--accent) 30%, #120c07);
-  color: var(--ink);
-}
-.pn-bedrock .pn-core {
-  bottom: 0;
-}
-
-.pn-bedrock__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem 2rem;
-  margin-top: 2.25rem;
-}
-
-/* The page continues on the plain surface after bedrock. */
-.pd--pinion .pd-pager {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--pn-gap);
   padding-top: var(--pd-section);
 }
 
-/* ── Responsive ────────────────────────────────────────────────────────── */
-
-@media (max-width: 900px) {
-  .pn-stratum__inner {
-    grid-template-columns: 2rem minmax(0, 1fr);
-  }
-  .pn-core {
-    left: calc(var(--gutter) + 1rem - 0.5px);
-  }
-  .pn-stratum__label,
-  .pn-stratum__body {
-    grid-column: 2;
-  }
-  .pn-stratum__label {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.7rem;
-  }
-  .pn-row {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-  }
-  .pn-row__desc {
-    grid-column: 2;
-  }
+.pn-cell {
+  display: grid;
+  grid-column: span 12;
+  min-width: 0;
 }
 
-@media (max-width: 600px) {
-  .pn-surface__main {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .pn-surface__logo {
-    margin-bottom: 0;
-  }
+.pn-plot {
+  position: relative;
+  min-width: 0;
+  padding: var(--pn-pad);
+  border: 1px solid var(--pn-line);
+  border-radius: var(--pn-radius);
+  background: var(--pn-paper);
+}
+.pn-plot.pn-teal {
+  border-color: transparent;
+  background: var(--pn-teal);
 }
 
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-/* Ten horizons instead of three: each takes its share of the same descent,
-   from the first stratum's tint to the third's - the darkest above bedrock
-   matches the original deepest horizon in either theme. */
-.pn-stratum--graded {
-  background: color-mix(in srgb, var(--accent) calc(5% + 18% * var(--pn-shade)), var(--cream));
-  /* the deeper horizons are darker grounds: secondary text leans further
-     toward ink on them so it still clears 4.5:1 */
-  --pd-muted: color-mix(in srgb, var(--stone) 55%, var(--ink));
+/* each plot's number, top right, like a plot code on a survey sheet */
+.pn-plot__no {
+  position: absolute;
+  top: var(--pn-pad);
+  right: var(--pn-pad);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  color: var(--pd-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pn-plot__no + .pn-head .pn-kicker {
+  padding-right: 2.25rem;
 }
 
-:root[data-theme='dark'] .pn-stratum--graded {
-  background: color-mix(in srgb, var(--accent) calc(4% + 12% * var(--pn-shade)), var(--cream));
+/* Overview beside my role: a plot of two plots. */
+.pn-pair {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--pn-gap);
+}
+.pn-pair__main,
+.pn-pair__side {
+  grid-column: span 12;
+}
+.pn-pair__side .st-sub {
+  margin-bottom: 1rem;
+}
+.pn-pair__side .st-role__summary {
+  font-size: 1rem;
+  margin-bottom: 1.2rem;
 }
 
 .pn-study {
-  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  margin-top: 0;
 }
 
-/* The body column is narrow: features read name over their three parts. */
-.pn .st-features--rows .st-feature {
+.pn-challenge .pn-statement {
+  max-width: 40ch;
+}
+.pn-problems.st-problems {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+
+/* Discovery's notes: plots within the plot, set on the field's own ground. */
+.pn-research .st-notes {
+  gap: var(--pn-gap);
+}
+.pn-research .st-note {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--pn-line);
+  border-radius: 0.5rem;
+  background: var(--cream);
+}
+
+.pn-audience .st-audience__row:first-child {
+  border-top-color: var(--pn-line-strong);
+}
+
+/* Goals sit in a half or five-twelfths plot: one list under the other. */
+.pn-goals .st-goals {
   grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+/* Plots pair up across the field: problem beside solution, goals beside
+   discovery, each pair weighted toward the plot that holds more. */
+@media (min-width: 720px) {
+  .pn-cell--5,
+  .pn-cell--7 {
+    grid-column: span 6;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pn-cell--5 {
+    grid-column: span 5;
+  }
+  .pn-cell--7 {
+    grid-column: span 7;
+  }
+  /* Audience: a long, low plot - its head on the left, the people it is for
+     side by side on the right, below the plot's number. Names and needs share
+     rows across both, so the needs line up whatever a name's length. */
+  .pn-audience > .pn-plot {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--pn-pad);
+    align-items: start;
+  }
+  .pn-audience .pn-head {
+    margin-bottom: 0;
+  }
+  .pn-audience .st-audience {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    column-gap: var(--pn-pad);
+    margin-top: 2.25rem;
+  }
+  .pn-audience .st-audience__row,
+  .pn-audience .st-audience__row:first-child,
+  .pn-audience .st-audience__row:last-child {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: 0.5rem;
+    padding-block: 0.9rem 0;
+    border-bottom: 0;
+    border-top: 2px solid var(--accent);
+  }
+
+  .pn-pair__main {
+    grid-column: span 8;
+  }
+  .pn-pair__side {
+    grid-column: span 4;
+  }
+}
+
+/* ── Process: four soil cores ──────────────────────────────────────────── */
+
+.pn-process,
+.pn-sec {
+  padding-top: var(--pd-section);
+}
+
+.pn-cores {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pn-gap);
+}
+
+.pn-core {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 1.6vw, 1.35rem);
+  padding: clamp(1rem, 1.6vw, 1.25rem);
+  border: 1px solid var(--pn-line);
+  border-radius: var(--pn-radius);
+  background: var(--pn-paper);
+}
+
+/* The sampler's sleeve: a tall rounded tube, clear, with the soil inside. */
+.pn-core__tube {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: clamp(2.75rem, 3.6vw, 3.5rem);
+  min-height: clamp(12.5rem, 16vw, 15rem);
+  padding: 0.28rem;
+  border-radius: 999px;
+  background: var(--pn-sleeve);
+  box-shadow: inset 0 0 0 1px var(--pn-line-strong);
+  overflow: hidden;
+}
+/* light from the left, shade to the right: it reads round */
+.pn-core__tube::after {
+  content: '';
+  position: absolute;
+  inset: 0.28rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0) 38%,
+    rgba(0, 0, 0, 0) 62%,
+    rgba(0, 0, 0, 0.26)
+  );
+  pointer-events: none;
+}
+
+/* Horizons, top to bottom: the organic mat, topsoil, subsoil in the page's
+   own earth, clay, the pale parent material. Each core is cut at its own
+   depths. Fine flecks over the bands for texture. */
+.pn-core__soil {
+  --l0: #3d4a26;
+  --l1: #4a3324;
+  --l2: #6b4e31;
+  --l3: #8a6d3b;
+  --l4: #b8a06e;
+  --a: 7%;
+  --b: 30%;
+  --c: 58%;
+  --d: 84%;
+  display: block;
+  flex: 1;
+  border-radius: 999px;
+  transform-origin: top;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.16) 0.9px, transparent 1.3px) 0 0 / 0.55rem 0.7rem,
+    radial-gradient(circle, rgba(0, 0, 0, 0.14) 0.9px, transparent 1.4px) 0.25rem 0.3rem / 0.7rem 0.6rem,
+    linear-gradient(
+      180deg,
+      var(--l0) 0 var(--a),
+      var(--l1) var(--a) var(--b),
+      var(--l2) var(--b) var(--c),
+      var(--l3) var(--c) var(--d),
+      var(--l4) var(--d) 100%
+    );
+}
+.pn-core:nth-child(2) .pn-core__soil {
+  --a: 5%;
+  --b: 22%;
+  --c: 49%;
+  --d: 78%;
+}
+.pn-core:nth-child(3) .pn-core__soil {
+  --a: 9%;
+  --b: 36%;
+  --c: 55%;
+  --d: 88%;
+}
+.pn-core:nth-child(4) .pn-core__soil {
+  --a: 6%;
+  --b: 26%;
+  --c: 63%;
+  --d: 80%;
+}
+:root[data-theme='dark'] .pn-core__soil {
+  --l0: #36421f;
+  --l1: #45301f;
+  --l2: #64492d;
+  --l3: #81653a;
+  --l4: #a68f61;
+}
+
+.pn-core__text {
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+.pn-core__num {
+  display: block;
+  margin-bottom: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--pd-accent-text);
+}
+.pn-core__title {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.pn-core__desc {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--charcoal);
+}
+
+/* Two by two where there is room for a sleeve beside its words. */
+@media (min-width: 600px) {
+  .pn-cores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .pn-cores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* On a phone the cores lie in a tray that swipes, one at a time, the next
+   peeking in from the edge. */
+@media (max-width: 599px) {
+  .pn-cores {
+    display: flex;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pn-cores::-webkit-scrollbar {
+    display: none;
+  }
+  .pn-core {
+    flex: 0 0 min(80vw, 19rem);
+    scroll-snap-align: start;
+  }
+}
+
+/* ── Features, structure, system ───────────────────────────────────────── */
+
+.pn .st-features--cards {
+  gap: var(--pn-gap);
+}
+.pn .st-features--cards .st-feature {
+  border-color: var(--pn-line);
+  border-radius: var(--pn-radius);
+  background: var(--pn-paper);
+}
+/* Two across, three features: the last takes the whole row, its three parts
+   set side by side, instead of standing alone in half of it. */
+@media (min-width: 720px) and (max-width: 1099px) {
+  .pn .st-features--cards .st-feature:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .pn .st-features--cards .st-feature:last-child:nth-child(odd) .st-feature__dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* Structure nests the way the data does - client, farm, field: the map in a
+   plot, the sidebar drawn in the app's own teal with its lime active border,
+   and what opens from it inside a pegged-out boundary. */
+.pn .st-structure {
+  gap: var(--pn-gap);
+}
+.pn-plot--map .st-nav__caption {
+  border-bottom-color: var(--pn-line);
+}
+
+.pn .st-nav__sidebar {
+  --ink: #f3f8f7;
+  --cream: var(--pn-teal);
+  --pd-muted: #c0d9d9;
+  --pd-accent-text: var(--pn-lime);
+  --accent: var(--pn-lime);
+  --pd-hair: rgba(243, 248, 247, 0.16);
+  border: 0;
+  background: var(--pn-teal);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .pn .st-nav__sidebar {
+  --pn-teal: #0b4a56;
+  --cream: #0b4a56;
+}
+.pn .st-nav__brand {
+  background: var(--pn-teal-deep);
+  color: #f3f8f7;
+}
+:root[data-theme='dark'] .pn .st-nav__brand {
+  background: #073841;
+}
+.pn .st-nav__brand::before {
+  border-radius: 1px;
+  background: var(--pn-lime);
+}
+.pn .st-nav__menu li.is-current {
+  background: rgba(188, 207, 5, 0.16);
+  box-shadow: inset 3px 0 0 var(--pn-lime);
+}
+/* on the lime-tinted row the lime number would sink: it takes the ink */
+.pn .st-nav__menu li.is-current .st-nav__i {
+  color: var(--ink);
+}
+/* the boundary hugs the cards it holds, so no empty plot is left beside the sidebar */
+.pn .st-nav__details {
+  padding: clamp(0.75rem, 1.4vw, 1rem);
+  border: 1.5px dashed var(--pn-line-strong);
+  border-radius: var(--pn-radius);
+  background-image: radial-gradient(circle, var(--pn-dot-plot) 1.2px, transparent 1.7px);
+  background-size: 1.75rem 1.75rem;
+  background-position: center;
+}
+.pn .st-nav__card {
+  border-color: var(--pn-line);
+  border-top: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--cream);
+}
+
+.pn .st-journeys {
+  gap: var(--pn-gap);
+}
+.pn .st-journey {
+  border-color: var(--pn-line);
+  border-radius: var(--pn-radius);
+  background: var(--pn-paper);
+}
+@media (min-width: 1200px) {
+  .pn .st-journeys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pn-system .st-swatch__chip {
+  border-radius: 0.3125rem;
+}
+
+/* ── Outcome: the sidebar, with its active border ──────────────────────── */
+
+.pn-outcome__panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 4.5vw, 3.5rem);
+  border-left: 0.4rem solid var(--pn-lime);
+  border-radius: 0.3rem var(--pn-radius) var(--pn-radius) 0.3rem;
+  overflow: hidden;
+}
+/* the field's grid, faint in the teal, fading toward the results */
+.pn-outcome__panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(243, 248, 247, 0.14) 1.1px, transparent 1.6px);
+  background-size: 1.75rem 1.75rem;
+  mask-image: linear-gradient(110deg, #000 15%, transparent 60%);
+}
+
+.pn-outcome__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+/* Over the lime fill the CTA's light label would fail; the sidebar's deep
+   teal carries it instead, on the panel and in the hero alike. */
+.pn .pd-cta__fill {
+  background: var(--pn-teal-deep);
+}
+
+.pn-impact.st-impact {
+  margin-top: 0;
+}
+
+@media (min-width: 1024px) {
+  .pn-outcome__panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+}
+
+/* The page continues on the field after the panel. */
+.pd--pinion .pd-pager {
+  padding-top: var(--pd-section);
 }

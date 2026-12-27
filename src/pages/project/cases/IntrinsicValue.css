@@ -1,503 +1,1185 @@
-/* IntrinsicValue.ai - the broadsheet. Rules, columns, figures, a ledger.
-   Serif for reading, tracked caps for the furniture, no radius on anything
-   printed. */
+/* IntrinsicValue.ai - the chart. A strict twelve-column grid, the UI face at
+   full weight, one blue, green kept for the up-tick. Hairline column guides
+   in the hero only; everything below is set on the same grid without them. */
 
-.iv-section {
+/* ── Tokens ────────────────────────────────────────────────────────────── */
+
+/* The product's own palette (caseStudies.ts): primary #0B588D, header
+   #F2F4F6, logo green #1CA517, surface #FFFFFF; the page accent #5BA8D6.
+   The ground is a cool near-white, not the site's cream, so the page reads
+   as the product's own surface. */
+.pd.pd--intrinsicvalue {
+  --iv-primary: #0b588d;
+  --iv-header: #f2f4f6;
+  --iv-green: #1ca517;
+  --iv-sky: #5ba8d6;
+
+  /* text and UI roles, re-valued for dark below */
+  --iv-blue: var(--iv-primary);
+  --iv-up: #168a12;
+  --iv-line: var(--iv-primary);
+  --iv-guide: rgba(11, 88, 141, 0.075);
+  --iv-panel: var(--iv-header);
+  --iv-chrome: #e9edf1;
+  --iv-dot: #c3ccd5;
+  --iv-shadow: rgba(11, 40, 66, 0.4);
+  --iv-gap: clamp(1rem, 1.8vw, 1.75rem);
+  --iv-trace-h: clamp(7.5rem, 14vw, 14rem);
+
+  --cream: #fbfcfd;
+  --ink: #0b1520;
+  --charcoal: #1f2c38;
+  --stone: #5b6977;
+  --pd-hair: rgba(11, 40, 66, 0.12);
+  --pd-hair-strong: rgba(11, 40, 66, 0.24);
+  --pd-paper: #fff;
+  --pd-accent-text: var(--iv-primary);
+  --pd-shot-bg: var(--iv-header);
+  background: var(--cream);
+}
+
+/* Night: a deep blue-black with the same structure. */
+:root[data-theme='dark'] .pd.pd--intrinsicvalue {
+  --iv-blue: #8cc6ec;
+  --iv-up: #4fd448;
+  --iv-line: var(--iv-sky);
+  --iv-guide: rgba(140, 198, 236, 0.08);
+  --iv-panel: #0e1c29;
+  --iv-chrome: #142433;
+  --iv-dot: #34495c;
+  --iv-shadow: rgba(0, 0, 0, 0.7);
+
+  --cream: #070f17;
+  --ink: #e8eef4;
+  --charcoal: #cdd8e3;
+  --stone: #98a9ba;
+  --pd-hair: rgba(200, 225, 250, 0.13);
+  --pd-hair-strong: rgba(200, 225, 250, 0.26);
+  --pd-paper: #0c1824;
+  --pd-accent-text: var(--iv-blue);
+  --pd-plate: #e9eef3;
+  --pd-shot-bg: #0f1d2a;
+}
+
+/* ── Grid and furniture ────────────────────────────────────────────────── */
+
+.iv-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--iv-gap);
+}
+.iv-grid > * {
+  grid-column: 1 / -1;
+}
+
+.iv-tick {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: var(--iv-up);
+}
+
+.iv-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
   text-transform: uppercase;
-  color: var(--ink);
-  padding-bottom: 0.75rem;
-  border-bottom: 2px solid var(--ink);
-  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  color: var(--iv-blue);
 }
 
-/* ── Nameplate ─────────────────────────────────────────────────────────── */
-
-.iv-mast {
-  padding-top: var(--pd-top);
-}
-
-.iv-dateline {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-top: clamp(2rem, 5vh, 3rem);
-  padding-block: 0.65rem;
-  border-block: 1px solid var(--ink);
+.iv-label {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--charcoal);
-}
-.iv-dateline span:first-child {
-  color: var(--pd-accent-text);
+  color: var(--pd-muted);
+  margin-bottom: 0.6rem;
 }
 
-/* The nameplate runs the full measure, centred, as a masthead does. */
-.iv-mast__title {
-  margin: clamp(1.25rem, 3vw, 2rem) 0 clamp(0.75rem, 2vw, 1.25rem);
-  text-align: center;
-  font-family: var(--font-serif);
-  font-size: clamp(3rem, 10.5vw, 10.5rem);
-  line-height: 0.95;
+.iv-title {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--pd-h2);
+  line-height: 1.06;
   letter-spacing: -0.03em;
-  color: var(--pd-name);
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
+  scroll-margin-top: 5rem;
 }
 
-/* On the smallest phones the nameplate - one word, about 6.6 times its font
-   size wide - outgrew the column at its 3rem floor; below that it scales
-   with the column instead. Above ~375px this resolves to the same 3rem. */
-@media (max-width: 420px) {
-  .iv-mast__title {
-    font-size: min(3rem, calc((100vw - 3.25rem) / 6.7));
+.iv-text {
+  max-width: 62ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+/* A Swiss row: kicker in the margin columns under a short heavy rule, the
+   content across nine under a hairline at the same height. */
+.iv-row,
+.iv-figures,
+.iv-outcome {
+  padding-top: var(--pd-section);
+}
+.iv-row__side {
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--ink);
+  margin-bottom: 1rem;
+}
+.iv-row__main {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .iv-row,
+  .iv-figures__head,
+  .iv-panel__inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--iv-gap);
+    align-items: start;
+  }
+  .iv-row__side {
+    grid-column: 1 / 4;
+    margin-bottom: 0;
+    /* down to the title's cap height */
+    padding-top: 1.35rem;
+  }
+  .iv-row__main {
+    grid-column: 4 / -1;
+    padding-top: 1rem;
+    border-top: 1px solid var(--pd-hair-strong);
   }
 }
 
-/* Double rule under the nameplate. */
-.iv-mast__rule span {
-  display: block;
-  height: 5px;
-  border-block: 1px solid var(--ink);
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+
+.iv-hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--pd-top);
 }
 
-.iv-deck {
+/* The column guides: twelve columns, each edged in a hairline, so the
+   gutters read as pairs of lines. Hero only; they fade out before the brief. */
+.iv-guides {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+.iv-guides__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(2rem, 6vw, 6rem);
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--iv-gap);
+  height: 100%;
+}
+.iv-guides__grid span {
+  border-inline: 1px solid var(--iv-guide);
 }
 
-.iv-deck__text {
-  max-width: 40ch;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.4rem, 2.5vw, 2.15rem);
-  line-height: 1.35;
+.iv-hero__top {
+  container-type: inline-size;
+}
+
+.iv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0;
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.iv-meta span + span {
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--pd-hair-strong);
+}
+.iv-meta__no {
+  color: var(--iv-blue);
+}
+
+/* Left-aligned, as large as the measure allows: the one word runs to the
+   edge of the twelve columns and no further. */
+.iv-hero__title {
+  margin: clamp(0.5rem, 1.5vw, 1rem) 0 clamp(1.5rem, 3.5vw, 2.75rem);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: min(9rem, 8.4cqi);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--iv-blue);
+}
+.iv-hero__word {
+  margin-right: 0;
+}
+
+/* Narrower than the one line needs: stacked at the hump, like the logo. */
+@media (max-width: 1023px) {
+  .iv-hero__title {
+    font-size: min(7.5rem, 16.5cqi);
+    line-height: 0.98;
+  }
+  .iv-hero__part {
+    display: block;
+  }
+}
+
+.iv-hero__grid {
+  row-gap: 1.75rem;
+  align-items: start;
+}
+
+/* "Facts over advice", given the room the product gives it. */
+.iv-tenet {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+.iv-tenet .iv-tick {
+  width: clamp(1rem, 1.8vw, 1.5rem);
+  height: clamp(1rem, 1.8vw, 1.5rem);
+  margin-top: 0.35em;
+}
+.iv-tenet p {
+  max-width: 13ch;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
-.iv-deck__side {
+.iv-hero__desc {
+  max-width: 46ch;
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+.iv-hero__act {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 1.5rem;
 }
-.iv-deck__logo {
-  width: 9rem;
+.iv-hero .iv-hero__logo {
+  width: 6.5rem;
   aspect-ratio: 162 / 85;
-  background: var(--pd-plate);
-  padding: 0.6rem;
-  outline: 1px solid var(--pd-hair);
+  border-radius: 0.375rem;
+  box-shadow: inset 0 0 0 1px var(--pd-hair);
 }
-.iv-deck__logo img {
+.iv-hero .iv-hero__logo img {
+  width: 82%;
+  height: 82%;
+}
+
+@media (min-width: 720px) {
+  .iv-tenet {
+    grid-column: 1 / 6;
+  }
+  .iv-hero__copy {
+    grid-column: 7 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .iv-tenet {
+    grid-column: 1 / 7;
+  }
+  .iv-hero__copy {
+    grid-column: 8 / -1;
+    padding-top: 0.3rem;
+  }
+}
+
+/* ── The trace ─────────────────────────────────────────────────────────── */
+
+.iv-trace {
+  position: relative;
+  height: var(--iv-trace-h);
+  pointer-events: none;
+}
+.iv-trace svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
+}
+.iv-hero__trace {
+  margin-top: clamp(1.25rem, 3vw, 2.25rem);
 }
 
-/* ── Figures ───────────────────────────────────────────────────────────── */
+.iv-trace__grid {
+  stroke: var(--pd-hair);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.iv-trace__stop-a {
+  stop-color: var(--iv-line);
+  stop-opacity: 0.16;
+}
+.iv-trace__stop-b {
+  stop-color: var(--iv-line);
+  stop-opacity: 0;
+}
+.iv-trace__line {
+  fill: none;
+  stroke: var(--iv-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: iv-draw 2.6s cubic-bezier(0.55, 0.05, 0.25, 1) 0.45s forwards;
+}
+.iv-trace__area {
+  opacity: 0;
+  animation: iv-fade 1.2s ease-out 1.6s forwards;
+}
+/* The last point: green, the one thing on the page that "rises". */
+.iv-trace__dot {
+  position: absolute;
+  left: calc(var(--end-x) * 100%);
+  top: calc(var(--end-y) * 100%);
+  width: 0.75rem;
+  height: 0.75rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--iv-up);
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--iv-up) 22%, transparent);
+  opacity: 0;
+  scale: 0.3;
+  animation: iv-pop 0.6s var(--ease-back) 2.85s forwards;
+}
 
-.iv-lead {
-  margin-top: clamp(0.5rem, 2vw, 1rem);
+@keyframes iv-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes iv-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes iv-pop {
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* On a cold load the site's opening curtain is still up: hold the draw
+   until it lifts, so the line is seen drawing rather than already drawn. */
+:root.intro-open .iv-trace__line,
+:root.intro-open .iv-trace__area,
+:root.intro-open .iv-trace__dot {
+  animation-play-state: paused;
+}
+
+.iv-trace.is-still .iv-trace__line {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: none;
+}
+.iv-trace.is-still .iv-trace__area,
+.iv-trace.is-still .iv-trace__dot {
+  opacity: 1;
+  scale: 1;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iv-trace__line {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .iv-trace__area,
+  .iv-trace__dot {
+    opacity: 1;
+    scale: 1;
+    animation: none;
+  }
+}
+
+/* ── Browser frames ────────────────────────────────────────────────────── */
+
+.iv-browser {
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: var(--iv-chrome);
+  box-shadow:
+    0 0 0 1px var(--pd-hair-strong),
+    0 1.75rem 3.5rem -2.25rem var(--iv-shadow);
+}
+.iv-browser__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.iv-browser__dots {
+  display: flex;
+  gap: 0.35rem;
+}
+.iv-browser__dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--iv-dot);
+}
+.iv-browser__url {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(18rem, 50%);
+  padding: 0.1rem 0.75rem;
+  border-radius: 0.3rem;
+  background: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--pd-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .iv-fig__shot {
   aspect-ratio: 1348 / 659;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--pd-hair-strong);
+  border-radius: 0;
 }
 .iv-fig__shot img {
   object-position: top left;
 }
 
+/* ── Lead figure: on the line ──────────────────────────────────────────── */
+
+.iv-lead {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--iv-trace-h) * -0.55);
+}
+.iv-lead__fig {
+  margin: 0;
+  row-gap: 1rem;
+  align-items: end;
+}
+.iv-lead .iv-browser__bar {
+  height: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .iv-lead__frame {
+    grid-column: 3 / -1;
+    grid-row: 1;
+  }
+  .iv-lead__cap {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .iv-lead__cap.iv-fig__cap,
+  .iv-fig:last-child:nth-child(odd) > .iv-fig__cap {
+    flex-direction: column;
+    margin-top: 0;
+    border-top: 2px solid var(--ink);
+    padding-top: 0.9rem;
+  }
+}
+
+/* ── Figure captions ───────────────────────────────────────────────────── */
+
 .iv-fig__cap {
   display: flex;
-  gap: 0.6rem;
-  padding-top: 0.75rem;
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--pd-hair);
-  font-size: 0.88rem;
-  color: var(--charcoal);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin-top: 1rem;
 }
-.iv-fig__cap span {
+.iv-lead .iv-fig__cap {
+  margin-top: 0;
+}
+.iv-fig__no {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--pd-accent-text);
-  padding-top: 0.15rem;
+  color: var(--iv-blue);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
-/* ── Brief ─────────────────────────────────────────────────────────────── */
-
-.iv-brief {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-top: var(--pd-section);
-}
-
-/* Two ruled columns of reading text - the one place on the site set as
-   newspaper columns, because this is the one project that is a newspaper. */
-.iv-columns > div {
-  column-count: 2;
-  column-gap: clamp(2rem, 4vw, 3.5rem);
-  column-rule: 1px solid var(--pd-hair);
-}
-
-.iv-head {
-  break-inside: avoid;
-  break-after: avoid;
-  font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 3vw, 2.5rem);
-  line-height: 1.05;
-  color: var(--ink);
-  margin-bottom: 0.9rem;
-  scroll-margin-top: 6rem;
-}
-.iv-columns__text + .iv-head {
-  margin-top: 2rem;
-}
-.iv-head__kicker {
-  display: block;
-  margin-bottom: 0.5rem;
+.iv-fig__name {
   font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pd-accent-text);
-}
-
-.iv-columns__text {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--charcoal);
-  hyphens: auto;
-  text-wrap: pretty;
-}
-.iv-columns__text--lede::first-letter {
-  float: left;
-  font-family: var(--font-serif);
-  font-size: 4.1em;
-  line-height: 0.82;
-  padding: 0.06em 0.1em 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--ink);
 }
+.iv-fig__note {
+  flex-basis: 100%;
+  max-width: 60ch;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--pd-muted);
+}
 
-.iv-sidebar {
-  align-self: start;
-  padding-top: 0.75rem;
+/* ── In brief: a quote header, label over value ────────────────────────── */
+
+.iv-facts {
+  padding-top: clamp(2.25rem, 5vw, 4rem);
+  row-gap: 1rem;
+  align-items: start;
+}
+.iv-facts__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-top: 0.9rem;
   border-top: 2px solid var(--ink);
-}
-.iv-sidebar__title {
   font-family: var(--font-ui);
   font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink);
-  margin-bottom: 0.5rem;
+  color: var(--iv-blue);
 }
-.iv-sidebar dl > div {
-  padding-block: 0.8rem;
-  border-bottom: 1px solid var(--pd-hair);
+.iv-facts__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  column-gap: var(--iv-gap);
 }
-.iv-sidebar dt {
+.iv-facts__list > div {
+  padding: 0.9rem 0 1rem;
+  border-top: 1px solid var(--pd-hair-strong);
+}
+.iv-facts__list dt {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pd-muted);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
 }
-.iv-sidebar dd {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-.iv-sidebar .pd-tags {
-  margin-top: 0.25rem;
-}
-
-/* ── Pull quote ────────────────────────────────────────────────────────── */
-
-.iv-quote {
-  padding-top: var(--pd-section);
-}
-.iv-quote blockquote {
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
-  border-block: 1px solid var(--ink);
-  text-align: center;
-}
-.iv-quote p {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(2.2rem, 6vw, 5rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--pd-accent-text);
-}
-
-/* ── Figures grid ──────────────────────────────────────────────────────── */
-
-.iv-figures {
-  padding-top: var(--pd-section);
-}
-
-.iv-figures__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
-}
-
-/* An odd figure out closes the set across the full measure rather than
-   sitting alone in half of it. */
-.iv-fig:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-/* ── Ledger ────────────────────────────────────────────────────────────── */
-
-.iv-ledger {
-  padding-top: var(--pd-section);
-}
-
-.iv-ledger__table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.iv-ledger__table thead th {
-  padding: 0 1rem 0.6rem 0;
-  text-align: left;
+.iv-facts__list dd {
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: 1.02rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pd-muted);
-  border-bottom: 1px solid var(--pd-hair-strong);
-}
-.iv-ledger__table tbody tr {
-  border-bottom: 1px solid var(--pd-hair);
-  transition: background-color 0.3s;
-}
-.iv-ledger__table tbody tr:hover {
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
-.iv-ledger__table td,
-.iv-ledger__table tbody th {
-  padding: 1.35rem 1rem 1.35rem 0;
-  vertical-align: baseline;
-  text-align: left;
-}
-.iv-ledger__no {
-  width: 5rem;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
-  color: var(--pd-accent-text);
-  font-variant-numeric: tabular-nums;
-}
-.iv-ledger__stage {
-  width: 32%;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(1.3rem, 2vw, 1.7rem);
-  line-height: 1.15;
+  line-height: 1.35;
   color: var(--ink);
 }
-.iv-ledger__desc {
+.iv-facts__tools .pd-tags {
+  margin-top: 0.15rem;
+}
+
+@media (min-width: 1024px) {
+  .iv-facts__title {
+    grid-column: 1 / 4;
+  }
+  .iv-facts__list {
+    grid-column: 4 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+  }
+}
+
+/* ── Overview and role ─────────────────────────────────────────────────── */
+
+.iv-role__grid {
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.iv-role .st-overview__text {
+  max-width: 40ch;
+  font-family: var(--font-body);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.iv-role .st-context {
+  margin-top: 1.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.iv-role .st-context dd {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+.iv-role__mine {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border-top: 2px solid var(--iv-primary);
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--iv-panel);
+}
+:root[data-theme='dark'] .iv-role__mine {
+  border-top-color: var(--iv-sky);
+}
+.iv-role__mine .st-sub {
+  color: var(--iv-blue);
+  margin-bottom: 0.9rem;
+}
+.iv-role__mine .st-role__summary {
   font-size: 1rem;
-  line-height: 1.7;
+  color: var(--ink);
+}
+.iv-role__mine .st-ticks li {
+  font-size: 0.95rem;
   color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .iv-role__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+}
 
-.iv-outcome {
-  padding-top: var(--pd-section);
+/* Ticks: small squares in the primary, the product's own marker. */
+.pd--intrinsicvalue .st-ticks li::before {
+  border-radius: 1px;
+  background: var(--iv-primary);
 }
-.iv-outcome__inner {
-  max-width: 52rem;
+:root[data-theme='dark'] .pd--intrinsicvalue .st-ticks li::before {
+  background: var(--iv-sky);
 }
+.pd--intrinsicvalue .st-ticks--open li::before {
+  background: transparent;
+  border-color: currentColor;
+}
+
+/* ── The brief ─────────────────────────────────────────────────────────── */
+
+.iv-brief__cols {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem) var(--iv-gap);
+}
+@media (min-width: 760px) {
+  .iv-brief__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .iv-brief__col + .iv-brief__col {
+    padding-left: clamp(2rem, 4vw, 3.5rem);
+    margin-left: calc(clamp(2rem, 4vw, 3.5rem) * -1);
+    border-left: 1px solid var(--pd-hair);
+  }
+}
+.iv-brief .iv-title {
+  margin-bottom: 1rem;
+}
+
+/* What that meant in practice: a numbered grid. */
+.iv-problems.st-problems {
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+}
+.iv-problems .st-numbered {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.5rem var(--iv-gap);
+}
+.iv-problems .st-numbered li,
+.iv-problems .st-numbered li:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--pd-hair-strong);
+  border-bottom: 0;
+  color: var(--charcoal);
+}
+.iv-problems .st-numbered__n {
+  font-family: var(--font-ui);
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding-top: 0;
+  color: var(--iv-blue);
+}
+
+/* ── Goals, discovery, audience ────────────────────────────────────────── */
+
+.iv-goals .st-goals {
+  gap: 1.5rem var(--iv-gap);
+}
+.iv-goals .st-goals__col {
+  padding-top: 1rem;
+  border-top: 1px solid var(--pd-hair-strong);
+}
+.iv-goals .st-ticks li {
+  color: var(--charcoal);
+}
+
+/* Discovery: three modules on the product's header grey. */
+.iv-discovery .st-notes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--iv-gap);
+}
+.iv-discovery .st-note {
+  padding: clamp(1.1rem, 2vw, 1.5rem);
+  border-top: 2px solid var(--iv-primary);
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--iv-panel);
+}
+:root[data-theme='dark'] .iv-discovery .st-note {
+  border-top-color: var(--iv-sky);
+}
+.iv-discovery .st-note__label {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.iv-discovery .st-note__text {
+  font-size: 0.95rem;
+  color: var(--charcoal);
+}
+
+/* Audience: a ruled table of who, and what they need. */
+.iv-audience .st-audience dt {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.iv-audience .st-audience dd {
+  color: var(--charcoal);
+}
+.iv-audience .st-audience__row:first-child {
+  border-top: 0;
+  padding-top: 0.25rem;
+}
+
+/* ── Figures ───────────────────────────────────────────────────────────── */
+
+.iv-figures__head .iv-row__main .iv-title {
+  margin-bottom: 0;
+}
+.iv-figures__grid {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem) var(--iv-gap);
+  margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.iv-fig {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .iv-figures__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd figure out closes the set across both columns. */
+  .iv-fig:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ...and on a wide screen it is set like the lead: the window across the
+   content columns, its caption in the margin beside it. */
+@media (min-width: 1024px) {
+  .iv-fig:last-child:nth-child(odd) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--iv-gap);
+    align-items: end;
+  }
+  .iv-fig:last-child:nth-child(odd) > .iv-browser {
+    grid-column: 4 / -1;
+    grid-row: 1;
+  }
+  .iv-fig:last-child:nth-child(odd) > .iv-fig__cap {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+}
+
+/* ── Features: the table, set like the product's own ───────────────────── */
+
+.iv-features .st-ftable tbody th {
+  color: var(--ink);
+}
+.iv-features .st-ftable td {
+  color: var(--charcoal);
+}
+.iv-features .st-feature__n {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  color: var(--iv-blue);
+}
+
+@media (min-width: 760px) {
+  .iv-features .st-ftable thead th {
+    padding: 0.8rem 1rem;
+    border-bottom: 0;
+    background: var(--iv-panel);
+    color: var(--iv-blue);
+  }
+  .iv-features .st-ftable thead th:first-child {
+    border-radius: 0.375rem 0 0 0.375rem;
+  }
+  .iv-features .st-ftable thead th:last-child {
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .iv-features .st-ftable tbody th,
+  .iv-features .st-ftable td {
+    padding: 1.2rem 1rem;
+    font-size: 0.95rem;
+  }
+  .iv-features .st-ftable tbody th {
+    font-size: 1rem;
+  }
+  .iv-features .st-ftable tbody tr {
+    transition: background-color 0.3s;
+  }
+}
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .iv-features .st-ftable tbody tr:hover {
+    background: color-mix(in srgb, var(--iv-sky) 7%, transparent);
+  }
+}
+
+/* ── Process: a column chart ───────────────────────────────────────────── */
+
+.iv-bars {
+  --plot: clamp(12rem, 19vw, 17rem);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--iv-gap);
+  margin-top: 0.5rem;
+}
+.iv-bar {
+  min-width: 0;
+}
+.iv-bar__plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: var(--plot);
+  border-bottom: 2px solid var(--ink);
+}
+.iv-bar__n {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.6s ease-out calc(0.45s + var(--i) * 0.12s);
+}
+.iv-bar__track {
+  display: block;
+  height: calc((var(--plot) - 2.5rem) * var(--v));
+}
+.iv-bar__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--iv-bar);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 1s var(--ease-expo) calc(var(--i) * 0.12s);
+}
+.iv-bars.is-in .iv-bar__fill {
+  transform: none;
+}
+.iv-bars.is-in .iv-bar__n {
+  opacity: 1;
+}
+
+/* One blue, deepening as the steps rise. */
+.iv-bar {
+  --iv-bar: var(--iv-primary);
+}
+.iv-bar:nth-child(1) {
+  --iv-bar: color-mix(in srgb, var(--iv-primary) 34%, var(--cream));
+}
+.iv-bar:nth-child(2) {
+  --iv-bar: color-mix(in srgb, var(--iv-primary) 56%, var(--cream));
+}
+.iv-bar:nth-child(3) {
+  --iv-bar: color-mix(in srgb, var(--iv-primary) 78%, var(--cream));
+}
+:root[data-theme='dark'] .iv-bar {
+  --iv-bar: var(--iv-sky);
+}
+:root[data-theme='dark'] .iv-bar:nth-child(1) {
+  --iv-bar: color-mix(in srgb, var(--iv-sky) 34%, var(--cream));
+}
+:root[data-theme='dark'] .iv-bar:nth-child(2) {
+  --iv-bar: color-mix(in srgb, var(--iv-sky) 56%, var(--cream));
+}
+:root[data-theme='dark'] .iv-bar:nth-child(3) {
+  --iv-bar: color-mix(in srgb, var(--iv-sky) 78%, var(--cream));
+}
+
+.iv-bar__title {
+  margin-top: 1rem;
+  font-family: var(--font-ui);
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.iv-bar__desc {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--charcoal);
+}
+
+/* At phone width the chart lies on its side: a stacked list, each step's
+   bar running across, longer as the steps rise. */
+@media (max-width: 719px) {
+  .iv-bars {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.75rem;
+  }
+  .iv-bar__plot {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.75rem;
+    height: auto;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--pd-hair-strong);
+  }
+  .iv-bar__n {
+    flex: none;
+    width: 1.75rem;
+    margin: 0;
+  }
+  .iv-bar__track {
+    width: calc((100% - 2.5rem) * var(--v));
+    height: 0.75rem;
+  }
+  .iv-bar__fill {
+    border-radius: 0 0.2rem 0.2rem 0;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .iv-bar__title {
+    margin-top: 0.75rem;
+  }
+}
+
+/* ── Structure and system ──────────────────────────────────────────────── */
+
+.iv-structure .st-nav__brand {
+  background: var(--iv-primary);
+  color: #fff;
+}
+.iv-structure .st-nav__brand::before {
+  background: var(--iv-green);
+}
+.iv-structure .st-nav__menu li.is-current {
+  background: color-mix(in srgb, var(--iv-primary) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--iv-primary);
+}
+:root[data-theme='dark'] .iv-structure .st-nav__menu li.is-current {
+  background: color-mix(in srgb, var(--iv-sky) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--iv-sky);
+}
+.iv-structure .st-nav__sidebar,
+.iv-structure .st-nav__card,
+.iv-structure .st-journey,
+.iv-structure .st-nav__extras {
+  border-radius: 0.5rem;
+}
+
+.iv-system .st-swatch__chip {
+  border-radius: 0.375rem;
+}
+.iv-system .st-swatch__name {
+  font-size: 0.95rem;
+}
+
+/* ── Outcome: the primary-blue panel ───────────────────────────────────── */
+
+/* An island: its own surface and ink, so everything inside - study parts,
+   status, CTA - reads white on the product's blue in either theme. */
+.iv-panel {
+  --cream: var(--iv-primary);
+  --ink: #fff;
+  --charcoal: #e8f1f8;
+  --stone: #c2d8e8;
+  --pd-muted: #d4e5f2;
+  --pd-hair: rgba(255, 255, 255, 0.2);
+  --pd-hair-strong: rgba(255, 255, 255, 0.36);
+  --pd-paper: rgba(255, 255, 255, 0.08);
+  --pd-accent-text: #fff;
+  --iv-blue: #fff;
+  --iv-up: #7be574;
+  --iv-line: #fff;
+  --accent: #a9d6f2;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: var(--pd-band) clamp(1.25rem, 4vw, 3.5rem);
+  border-radius: 0.75rem;
+  background: var(--iv-primary);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .iv-panel {
+  --cream: #0a4670;
+  background: #0a4670;
+  box-shadow: inset 0 0 0 1px rgba(140, 198, 236, 0.2);
+}
+
+/* The line again, small and still, in the margin column: where it ended. */
+.iv-panel__trace {
+  height: 5.5rem;
+  margin-top: 2.25rem;
+  opacity: 0.55;
+}
+@media (max-width: 1023px) {
+  .iv-panel__trace {
+    display: none;
+  }
+}
+
+.iv-panel .iv-row__side {
+  border-top-color: #fff;
+}
+.iv-panel .iv-row__main {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .iv-panel .iv-row__side {
+    grid-column: 1 / 4;
+  }
+  .iv-panel .iv-row__main {
+    grid-column: 4 / -1;
+  }
+}
+
 .iv-outcome__text {
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
-  line-height: 1.4;
+  max-width: 34ch;
+  font-family: var(--font-ui);
+  font-size: clamp(1.3rem, 2.3vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: pretty;
 }
-/* The end mark a newspaper sets after a story's last word. */
-.iv-endmark {
-  display: inline-block;
-  width: 0.42em;
-  height: 0.42em;
-  margin-left: 0.3em;
-  background: var(--accent);
-  vertical-align: 0.05em;
-}
-
 .iv-outcome__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem 2rem;
-  margin-top: 2rem;
+  gap: 1rem 1.75rem;
+  margin-top: 1.75rem;
+}
+/* Over the white button the hover fill is the deep end of the blue. */
+.iv-panel .pd-cta__fill {
+  background: #062b45;
+}
+.iv-panel .pd-status__dot {
+  background: #7be574;
+  box-shadow: 0 0 0 0.25rem rgba(123, 229, 116, 0.25);
 }
 
-/* ── Responsive ────────────────────────────────────────────────────────── */
-
-@media (max-width: 1000px) {
-  .iv-brief {
-    grid-template-columns: 1fr;
-  }
-  .iv-sidebar dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    column-gap: 1.5rem;
-  }
+.iv-impact.st-impact {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.iv-impact .st-impact__value {
+  font-family: var(--font-ui);
+  font-size: clamp(3rem, 6vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+.iv-impact .st-impact__label {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+.iv-impact .st-ticks li {
+  color: var(--charcoal);
+}
+.iv-impact .st-ticks li::before,
+:root[data-theme='dark'] .iv-impact .st-ticks li::before {
+  background: #7be574;
+}
+.iv-impact .st-ticks--open li::before,
+:root[data-theme='dark'] .iv-impact .st-ticks--open li::before {
+  background: transparent;
+  border-color: #fff;
+}
+.iv-impact .st-kicker {
+  color: #fff;
 }
 
-@media (max-width: 760px) {
-  .iv-columns > div {
-    column-count: 1;
-  }
-  .iv-deck {
-    grid-template-columns: 1fr;
-  }
-  .iv-deck__side {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .iv-figures__grid {
-    grid-template-columns: 1fr;
-  }
-  .iv-dateline {
-    justify-content: flex-start;
-  }
+/* ── Small screens ─────────────────────────────────────────────────────── */
 
-  /* The ledger becomes stacked entries: a three-column table at phone width
-     squeezes the description to a few words a line. */
-  .iv-ledger__table thead {
+@media (max-width: 899px) {
+  .iv-guides__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .iv-guides__grid span:nth-child(n + 7) {
     display: none;
   }
-  .iv-ledger__table,
-  .iv-ledger__table tbody,
-  .iv-ledger__table tr,
-  .iv-ledger__table td,
-  .iv-ledger__table tbody th {
-    display: block;
-    width: auto;
+}
+
+@media (max-width: 599px) {
+  .pd.pd--intrinsicvalue {
+    --iv-trace-h: 6.5rem;
   }
-  .iv-ledger__table tbody tr {
-    padding-block: 1.25rem;
+  .iv-guides__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .iv-ledger__table td,
-  .iv-ledger__table tbody th {
-    padding: 0;
+  .iv-guides__grid span:nth-child(n + 5) {
+    display: none;
   }
-  .iv-ledger__stage {
-    margin: 0.3rem 0 0.5rem;
+  .iv-meta {
+    letter-spacing: 0.1em;
   }
-}
-
-/* ── Case-study chapters (study.tsx), set as broadsheet sections ───────── */
-
-.iv-study {
-  padding-top: var(--pd-section);
-}
-
-.iv-split {
-  display: grid;
-  gap: clamp(2rem, 5vw, 4rem);
-}
-
-/* Three ruled columns, like the brief's two. */
-.iv-three {
-  display: grid;
-  gap: 2.5rem;
-}
-
-.iv-three .st-goals,
-.iv-three .st-notes {
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-}
-
-@media (min-width: 900px) {
-  .iv-split {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: clamp(2rem, 4vw, 3.5rem);
-    column-rule: 1px solid var(--pd-hair);
+  .iv-meta span + span {
+    margin-left: 0.6rem;
+    padding-left: 0.6rem;
   }
-  .iv-split > :last-child {
-    padding-left: clamp(2rem, 4vw, 3.5rem);
-    border-left: 1px solid var(--pd-hair);
+  .iv-browser__bar,
+  .iv-lead .iv-browser__bar {
+    height: 1.5rem;
+    padding-inline: 0.6rem;
   }
-}
-
-@media (min-width: 1100px) {
-  .iv-three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
+  .iv-browser__dots i {
+    width: 0.4rem;
+    height: 0.4rem;
   }
-  .iv-three > div {
-    padding-inline: clamp(1.5rem, 2.5vw, 2.25rem);
-    border-left: 1px solid var(--pd-hair);
+  .iv-browser__url {
+    width: 55%;
+    padding-block: 0;
   }
-  .iv-three > div:first-child {
-    padding-left: 0;
-    border-left: 0;
+  .iv-panel {
+    border-radius: 0.5rem;
   }
-  .iv-three > div:last-child {
-    padding-right: 0;
-  }
-}
-
-.iv-three .iv-head,
-.iv-split .iv-head__kicker {
-  margin-bottom: 1.25rem;
-}
-
-/* The problems run on inside the brief's newspaper columns. */
-.iv-columns__problems {
-  margin-top: 1.25rem;
-  margin-bottom: 2rem;
-}
-
-.iv-columns__problems li {
-  break-inside: avoid;
-}
-
-/* A line of context under each figure's name. */
-.iv-fig__cap {
-  flex-wrap: wrap;
-}
-
-.iv-fig__cap .iv-fig__note {
-  flex-basis: 100%;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--pd-muted);
-  padding-top: 0;
-  white-space: normal;
-}
-
-.iv-outcome__impact {
-  max-width: none;
 }

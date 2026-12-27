@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   BackLink,
   CountUp,
@@ -12,7 +12,7 @@ import {
   ShotButton,
   ToolTags,
 } from '../shared';
-import { type CaseProps } from '../utils';
+import { factsOf, type CaseProps } from '../utils';
 import {
   Audience,
   Discovery,
@@ -26,20 +26,20 @@ import {
   Role,
   ScreenNotes,
   SiteMap,
-  StudySection,
   StudySub,
 } from '../study';
 import './Soul33.css';
 
-/* Soul33 - "the beacon".
+/* Soul33 - "lunar calendar".
 
-   The app is called The Beacon and lives inside a violet night sky, so the
-   page is read as a night that turns to day. It opens in the dark: the name
-   set enormous with the app icon hung beside it like a moon, the store art
-   rising out of the type. Challenge and Approach answer each other as two
-   staggered voices. The screens climb a staircase as the sky lightens behind
-   them, and the process keeps climbing in daylight - an ascent, for an app
-   about spiritual growth.
+   The Beacon tracks mood by the phase of the moon, so the page is read as
+   one lunar month. It is set on the app's own blush ground in plum ink (a
+   deep plum night with blush ink in dark mode), calm and centred. The store
+   art opens the page through a tall sanctuary arch, and every chapter head
+   carries a small moon drawn in CSS that waxes from new to full and wanes
+   again as the page goes down. Grouped content sits in arch-topped cards;
+   the four steps of the process are the four principal phases on one line;
+   the outcome closes in a plum sanctum under a full moon.
 
    The first two store graphics are halves of one image and are shown joined. */
 
@@ -47,46 +47,88 @@ import './Soul33.css';
    facts sit beside it. */
 const isRating = (label: string) => /rating/i.test(label);
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+/* Where each chapter head sits in the month: 0 new, 0.25 first quarter,
+   0.5 full, 0.75 last quarter. */
+const PHASE = {
+  role: 0,
+  challenge: 0.125,
+  approach: 0.25,
+  goals: 0.375,
+  screens: 0.5,
+  process: 0.625,
+  features: 0.75,
+  structure: 0.875,
+  system: 0.94,
+} as const;
+
+/* The process walks the four principal phases. */
+const stepPhase = (i: number, n: number) => (n === 4 ? [0, 0.25, 0.5, 0.75][i] : i / n);
+
+/* The screens hang on a gentle arc: the outer frames sit lower. */
+const arcOf = (i: number, n: number) => {
+  const mid = (n - 1) / 2;
+  return mid === 0 ? 0 : Math.pow((i - mid) / mid, 2);
+};
 
 export default function Soul33({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const pano = shots.slice(0, 2);
   const rest = shots.slice(2);
-  const rating = detail.metrics.find((m) => isRating(m.label));
-  const otherFacts = detail.metrics.filter((m) => !isRating(m.label));
+  const facts = factsOf(detail);
+  const rating = facts.find((f) => isRating(f.label));
+  const otherFacts = facts.filter((f) => !isRating(f.label));
   const steps = detail.process.length;
   const cs = detail.caseStudy;
 
   return (
     <>
-      <div className="sl-night">
-        {/* ── Hero ────────────────────────────────────────────────────── */}
-        <section className="sl-hero pd-wrap" id="overview">
-          <Enter className="sl-hero__back">
-            <BackLink back={back} />
+      {/* ── Hero: the copy beside the store art in an arched window ───── */}
+      <section className="sl-hero pd-wrap" id="overview">
+        <Enter className="sl-hero__back">
+          <BackLink back={back} />
+        </Enter>
+
+        <div className="sl-hero__copy">
+          <Enter className="sl-kicker" delay={0.08}>
+            {issue} · {detail.category} · {detail.year}
+          </Enter>
+          <h1 className="sl-hero__title">
+            <MaskWords text={detail.title} delay={0.14} />
+          </h1>
+          <Enter delay={0.28}>
+            <p className="sl-hero__desc">{detail.heroDesc}</p>
           </Enter>
 
-          <div className="sl-hero__top">
-            <Enter className="sl-kicker" delay={0.08}>
-              {issue} · {detail.category} · {detail.year}
+          <section className="sl-rating" id="rating" aria-label="Project facts">
+            <Enter className="sl-rating__row" delay={0.36}>
+              {rating && (
+                <div className="sl-rating__score">
+                  <p className="sl-rating__value">
+                    <CountUp value={rating.value} />
+                  </p>
+                  <p className="sl-rating__label">{rating.label}</p>
+                </div>
+              )}
+              <dl className="sl-facts">
+                {otherFacts.map((f) => (
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </Enter>
-            <h1 className="sl-hero__title">
-              <MaskWords text={detail.title} delay={0.14} />
-            </h1>
-            <Enter className="sl-hero__moon" delay={0.32}>
-              <Mark detail={detail} className="sl-hero__mark" priority />
-            </Enter>
-          </div>
+          </section>
 
-          <div className="sl-hero__body">
-            <Enter className="sl-hero__intro" delay={0.38}>
-              <p className="sl-hero__desc">{detail.heroDesc}</p>
-              <LiveCta detail={detail} />
-            </Enter>
+          <Enter className="sl-hero__cta" delay={0.44}>
+            <LiveCta detail={detail} />
+          </Enter>
+        </div>
 
-            {pano.length === 2 && (
-              <Enter className="sl-pano" delay={0.26} y={48}>
+        {pano.length === 2 && (
+          <Enter className="sl-window" delay={0.2} y={36}>
+            <div className="sl-window__arch">
+              <div className="sl-pano">
                 {pano.map((src, i) => (
                   <ShotButton
                     key={src}
@@ -99,216 +141,187 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
                     priority
                   />
                 ))}
-              </Enter>
-            )}
-
-            <Enter className="sl-hero__facts" delay={0.46}>
-              <dl>
-                <div>
-                  <dt>Role</dt>
-                  <dd>{detail.role}</dd>
-                </div>
-                <div>
-                  <dt>Client</dt>
-                  <dd>{detail.client}</dd>
-                </div>
-                <div>
-                  <dt>Type</dt>
-                  <dd>{detail.duration}</dd>
-                </div>
-              </dl>
-            </Enter>
-          </div>
-        </section>
-
-        {/* ── Rating ──────────────────────────────────────────────────── */}
-        <section className="sl-rating pd-wrap" id="rating" aria-label="Project facts">
-          <Reveal className="sl-rating__row">
-            {rating && (
-              <div className="sl-rating__score">
-                <p className="sl-rating__value">
-                  <CountUp value={rating.value} />
-                </p>
-                <p className="sl-rating__label">{rating.label}</p>
-              </div>
-            )}
-            <dl className="sl-rating__facts">
-              {otherFacts.map((m) => (
-                <div key={m.label}>
-                  <dt>{m.label}</dt>
-                  <dd>{m.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </section>
-
-        {/* ── A companion between sessions: what it is, and my part ───── */}
-        {cs && (
-          <StudySection
-            id="role"
-            label="Overview & Role"
-            title="A companion between sessions"
-            className="sl-study"
-          >
-            <div className="st-intro">
-              <Overview cs={cs} />
-              <div>
-                <StudySub>My role</StudySub>
-                <Role cs={cs} />
               </div>
             </div>
-          </StudySection>
+          </Enter>
         )}
+      </section>
 
-        {/* ── Challenge / Approach: call and response ─────────────────── */}
-        <section className="sl-dialogue pd-wrap">
-          <article className="sl-voice" id="challenge">
-            <Reveal>
-              <p className="sl-kicker">The Problem</p>
-              <h2 className="sl-h2">
-                <MaskWords text="Challenge" />
-              </h2>
-            </Reveal>
-            <FadeWords text={detail.challenge} className="sl-voice__text" />
-            {cs && <Problems cs={cs} />}
-          </article>
-
-          <article className="sl-voice sl-voice--answer" id="approach">
-            <Reveal>
-              <p className="sl-kicker">The Solution</p>
-              <h2 className="sl-h2">
-                <MaskWords text="Approach" />
-              </h2>
-            </Reveal>
-            <FadeWords text={detail.approach} className="sl-voice__text" />
-          </article>
-        </section>
-
-        {/* ── Intentions: goals, what shaped them, and who it serves ──── */}
-        {cs && (
-          <StudySection id="goals" label="Project Goals" title="Intentions" className="sl-study">
-            <Goals cs={cs} />
-            <StudySub id="research">Research &amp; discovery</StudySub>
-            <Discovery cs={cs} />
-            <StudySub id="audience">Who it’s for</StudySub>
-            <Audience cs={cs} />
-          </StudySection>
-        )}
-
-        {/* ── Screens: a staircase into the light ─────────────────────── */}
-        {rest.length > 0 && (
-          <section className="sl-horizon" id="screens">
-            <Reveal className="pd-wrap sl-horizon__head">
-              <p className="sl-kicker">Project Screenshots</p>
-              <h2 className="sl-h2">A look inside</h2>
-            </Reveal>
-            <ul className="sl-rise" style={{ '--n': rest.length } as CSSProperties}>
-              {rest.map((src, i) => (
-                <li
-                  key={src}
-                  className="sl-rise__item"
-                  style={{ '--step': rest.length - 1 - i } as CSSProperties}
-                >
-                  <Reveal delay={i * 0.1}>
-                    <ShotButton
-                      src={src}
-                      index={i + 2}
-                      title={detail.title}
-                      open={open}
-                      caption={cs?.captions?.[i + 2]}
-                      className="sl-rise__shot"
-                    />
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      <div className="sl-day">
-        {/* The names of the screens, read in daylight: the staircase's sky
-            lightens toward its foot, where the night's light text would fade. */}
-        {cs && <ScreenNotes cs={cs} open={open} className="pd-wrap sl-notes" />}
-
-        {/* ── Process: the climb continues ────────────────────────────── */}
-        <section className="sl-process pd-wrap" id="process">
-          <Reveal className="sl-process__head">
-            <p className="sl-kicker">Design Process</p>
-            <h2 className="sl-h2">
-              <MaskWords text="How we got there" />
-            </h2>
+      {/* ── A companion between sessions: what it is, and my part ──────── */}
+      {cs && (
+        <section className="sl-sec pd-wrap" id="role">
+          <Head phase={PHASE.role} kicker="Overview & Role" title="A companion between sessions" />
+          <Reveal className="sl-column sl-overview">
+            <Overview cs={cs} />
           </Reveal>
-          <ol className="sl-steps" style={{ '--n': steps } as CSSProperties}>
-            {detail.process.map((step, i) => (
+          <Reveal className="sl-arch-card sl-role" delay={0.08}>
+            <StudySub>My role</StudySub>
+            <Role cs={cs} />
+          </Reveal>
+        </section>
+      )}
+
+      {/* ── Challenge and approach, facing each other ───────────────────── */}
+      <section className="sl-sec sl-pair pd-wrap">
+        <div className="sl-pair__faces">
+          <article className="sl-face sl-face--left" id="challenge">
+            <Head phase={PHASE.challenge} kicker="The Problem" title="Challenge" />
+            <FadeWords text={detail.challenge} className="sl-face__text" />
+          </article>
+          <span className="sl-pair__axis" aria-hidden="true" />
+          <article className="sl-face sl-face--right" id="approach">
+            <Head phase={PHASE.approach} kicker="The Solution" title="Approach" />
+            <FadeWords text={detail.approach} className="sl-face__text" />
+          </article>
+        </div>
+        {cs && <Problems cs={cs} className="sl-problems" />}
+      </section>
+
+      {/* ── Intentions: goals, what shaped them, and who it serves ─────── */}
+      {cs && (
+        <section className="sl-sec pd-wrap" id="goals">
+          <Head phase={PHASE.goals} kicker="Project Goals" title="Intentions" />
+          <div className="sl-goals">
+            <Goals cs={cs} />
+          </div>
+          <StudySub id="research">Research &amp; discovery</StudySub>
+          <div className="sl-discovery">
+            <Discovery cs={cs} />
+          </div>
+          <StudySub id="audience">Who it’s for</StudySub>
+          <div className="sl-audience">
+            <Audience cs={cs} />
+          </div>
+        </section>
+      )}
+
+      {/* ── Screens: arched frames on a gentle arc ──────────────────────── */}
+      {rest.length > 0 && (
+        <section className="sl-sec sl-screens" id="screens">
+          <div className="pd-wrap">
+            <Head phase={PHASE.screens} kicker="Project Screenshots" title="A look inside" />
+          </div>
+          <ul className="sl-arcade" style={{ '--n': rest.length } as CSSProperties}>
+            {rest.map((src, i) => (
               <li
-                key={step.title}
-                className="sl-step"
-                style={{ '--step': steps - 1 - i } as CSSProperties}
+                key={src}
+                className="sl-arcade__item"
+                style={{ '--arc': arcOf(i, rest.length) } as CSSProperties}
               >
-                <Reveal className="sl-step__inner" delay={i * 0.1}>
-                  <span className="sl-step__num" aria-hidden="true">
-                    {ROMAN[i] ?? i + 1}
-                  </span>
-                  <h3 className="sl-step__title">{step.title}</h3>
-                  <p className="sl-step__desc">{step.desc}</p>
+                <Reveal delay={i * 0.08}>
+                  <ShotButton
+                    src={src}
+                    index={i + 2}
+                    title={detail.title}
+                    open={open}
+                    caption={cs?.captions?.[i + 2]}
+                    className="sl-arcade__shot"
+                  />
                 </Reveal>
               </li>
             ))}
-          </ol>
+          </ul>
+          {cs && <ScreenNotes cs={cs} open={open} className="pd-wrap sl-notes" />}
         </section>
+      )}
 
-        {cs && (
-          <>
-            {/* ── The rituals it offers ──────────────────────────────── */}
-            <StudySection id="features" label="Key Features" title="The rituals it offers" className="sl-study">
-              <Features cs={cs} />
-            </StudySection>
-
-            {/* ── Paths through the app ──────────────────────────────── */}
-            <StudySection
-              id="structure"
-              label="Information Architecture"
-              title="Paths through the app"
-              layout="stack"
-              className="sl-study"
-            >
-              <div className="st-structure">
-                <SiteMap cs={cs} />
-                <Flows cs={cs} />
+      {/* ── Process: the four principal phases on one line ──────────────── */}
+      <section className="sl-sec pd-wrap" id="process">
+        <Head phase={PHASE.process} kicker="Design Process" title="How we got there" />
+        <ol className="sl-phases" style={{ '--n': steps } as CSSProperties}>
+          {detail.process.map((step, i) => (
+            <Reveal as="li" key={step.title} className="sl-phase" delay={i * 0.1}>
+              <Moon phase={stepPhase(i, steps)} className="sl-phase__moon" />
+              <div className="sl-phase__body">
+                <h3 className="sl-phase__title">{step.title}</h3>
+                <p className="sl-phase__desc">{step.desc}</p>
               </div>
-            </StudySection>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
 
-            {/* ── The palette of the night sky ───────────────────────── */}
-            <StudySection id="system" label="Design System" title="Colours of the night sky" className="sl-study">
+      {cs && (
+        <>
+          {/* ── The rituals it offers ──────────────────────────────────── */}
+          <section className="sl-sec pd-wrap" id="features">
+            <Head phase={PHASE.features} kicker="Key Features" title="The rituals it offers" />
+            <div className="sl-features">
+              <Features cs={cs} />
+            </div>
+          </section>
+
+          {/* ── Paths through the app ──────────────────────────────────── */}
+          <section className="sl-sec pd-wrap" id="structure">
+            <Head phase={PHASE.structure} kicker="Information Architecture" title="Paths through the app" />
+            <div className="st-structure sl-structure">
+              <SiteMap cs={cs} />
+              <Flows cs={cs} />
+            </div>
+          </section>
+
+          {/* ── The palette ────────────────────────────────────────────── */}
+          <section className="sl-sec pd-wrap" id="system">
+            <Head phase={PHASE.system} kicker="Design System" title="Colours of the night sky" />
+            <div className="sl-system">
               <Palette cs={cs} />
-            </StudySection>
-          </>
-        )}
+            </div>
+          </section>
+        </>
+      )}
 
-        {/* ── Outcome ─────────────────────────────────────────────────── */}
-        <section className="sl-outcome pd-wrap" id="outcome">
-          <Reveal className="sl-outcome__badge">
+      {/* ── Outcome: a plum sanctum under a full moon ───────────────────── */}
+      <section className="sl-sec sl-outcome pd-wrap" id="outcome">
+        <div className="sl-sanctum">
+          <Reveal className="sl-head sl-head--sanctum">
+            <span className="sl-fullmoon" aria-hidden="true" />
+            <p className="sl-kicker">The Impact</p>
+            <h2 className="sl-title">
+              <MaskWords text="Outcome" />
+            </h2>
+          </Reveal>
+          <FadeWords text={detail.outcome} className="sl-outcome__text" />
+          <Reveal className="sl-outcome__badge" delay={0.08}>
             <Mark detail={detail} className="sl-outcome__mark" decorative />
             <LiveStatus detail={detail} />
           </Reveal>
-          <div className="sl-outcome__story">
-            <Reveal>
-              <p className="sl-kicker">The Impact</p>
-              <h2 className="sl-h2">
-                <MaskWords text="Outcome" />
-              </h2>
-            </Reveal>
-            <FadeWords text={detail.outcome} className="sl-outcome__text" />
-            <Reveal className="sl-outcome__foot" delay={0.1}>
-              <ToolTags tools={detail.tools} />
-              <LiveCta detail={detail} />
-            </Reveal>
-            {cs && <Impact cs={cs} />}
-          </div>
-        </section>
-      </div>
+          <Reveal className="sl-outcome__foot" delay={0.12}>
+            <ToolTags tools={detail.tools} />
+            <LiveCta detail={detail} />
+          </Reveal>
+          {cs && <Impact cs={cs} className="sl-impact" />}
+        </div>
+      </section>
     </>
+  );
+}
+
+/**
+ * A moon at `phase` (0 new, 0.5 full, 1 new again), drawn with two halves and
+ * an ellipse over the terminator: the ellipse narrows to nothing at the
+ * quarters and is dark while the moon is a crescent, lit while it is gibbous.
+ */
+function Moon({ phase, className }: { phase: number; className?: string }) {
+  const p = ((phase % 1) + 1) % 1;
+  const c = Math.cos(2 * Math.PI * p);
+  return (
+    <span
+      aria-hidden="true"
+      className={`sl-moon ${p <= 0.5 ? 'is-waxing' : 'is-waning'} ${c > 0 ? 'is-crescent' : 'is-gibbous'} ${className ?? ''}`}
+      style={{ '--sl-w': Math.abs(c).toFixed(3) } as CSSProperties}
+    />
+  );
+}
+
+/** A chapter head: its moon, the kicker, the title, centred. */
+function Head({ phase, kicker, title }: { phase: number; kicker: ReactNode; title: string }) {
+  return (
+    <Reveal className="sl-head">
+      <Moon phase={phase} className="sl-head__moon" />
+      <p className="sl-kicker">{kicker}</p>
+      <h2 className="sl-title">
+        <MaskWords text={title} />
+      </h2>
+    </Reveal>
   );
 }

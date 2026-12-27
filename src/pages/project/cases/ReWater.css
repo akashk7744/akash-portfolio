@@ -1,51 +1,378 @@
-/* Plataforma RE Water - the flow. Cool, airy, one continuous current. */
+/* Plataforma RE Water - the meter statement. A mist-white utility statement
+   with aqua line items, a meter readout, a tank and four gauges. */
 
-.rw-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
+/* ── Tokens ────────────────────────────────────────────────────────────── */
+
+/* The page's own surface, on the app's Mist, with a deep teal ink. Declared
+   on .pd.pd--rewater so it out-ranks the shared .pd tokens in either order
+   the stylesheets load. */
+.pd.pd--rewater {
+  --rw-aqua: #3cc9c8;
+  --rw-teal: #349b97;
+  --rw-sky: #55b8e1;
+  --rw-mist: #f3fbfe;
+
+  --cream: var(--rw-mist);
+  --ink: #0c2321;
+  --charcoal: #1b3432;
+  --stone: #5d7a77;
+  --pd-muted: #3e5b58;
+  --pd-hair: rgba(12, 35, 33, 0.12);
+  --pd-hair-strong: rgba(12, 35, 33, 0.24);
+  --pd-paper: #fff;
+  --pd-accent-text: #1d6a65;
+  /* The logo file carries its own white ground: its plate stays white. */
+  --pd-plate: #fff;
+  --pd-shot-bg: #e3f5f5;
+  --pd-shadow-base: #0f4f4c;
+
+  /* The ground a leader row sits on - the drop at its end wears a halo of it
+     so the dots stop short of the drop. Each surface re-sets it. */
+  --rw-bg: var(--cream);
+  --rw-leader: rgba(52, 155, 151, 0.55);
+  --rw-dots: radial-gradient(circle at 2px 2px, var(--rw-leader) 1.3px, transparent 1.8px) 0 0 / 7px 4px
+    repeat-x;
+  --rw-drop: #33b9b8;
+  --rw-tint: #e5f6f6;
+  --rw-rule: rgba(60, 201, 200, 0.55);
+  --rw-arc: #2fb1af;
+
+  /* The meter's display window: a pale LCD with deep teal characters. */
+  --rw-lcd: #def1ef;
+  --rw-lcd-dots: rgba(13, 61, 58, 0.07);
+  --rw-lcd-ink: #0d3d3a;
+  --rw-lcd-dim: #476966;
+  --rw-lcd-glow: none;
+
+  /* The tank the screens stand in. */
+  --rw-tank: linear-gradient(180deg, #f0fbfb 0%, #e2f5f5 100%);
+  --rw-tank-edge: rgba(60, 201, 200, 0.4);
+  --rw-water: linear-gradient(180deg, rgba(60, 201, 200, 0.12) 0%, rgba(52, 155, 151, 0.24) 100%);
+  --rw-surface: rgba(255, 255, 255, 0.9);
+  --rw-tank-ink: #0f4744;
+
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* At night: a deep teal-black ground, panels a step lighter, the aqua kept
+   luminous. Not a sea - the ground is nearly neutral; only the aqua glows. */
+:root[data-theme='dark'] .pd.pd--rewater {
+  --cream: #0a1615;
+  --ink: #e4f3f2;
+  --charcoal: #cde1df;
+  --stone: #98b3b0;
+  --pd-muted: #a6c1be;
+  --pd-hair: rgba(228, 243, 242, 0.13);
+  --pd-hair-strong: rgba(228, 243, 242, 0.26);
+  --pd-paper: #10201f;
+  --pd-accent-text: #5fd3d1;
+  --pd-plate: #fff;
+  --pd-shot-bg: #12302e;
+  --pd-shadow-base: #000;
+
+  --rw-leader: rgba(60, 201, 200, 0.5);
+  --rw-drop: var(--rw-aqua);
+  --rw-tint: #0f2726;
+  --rw-rule: rgba(60, 201, 200, 0.45);
+  --rw-arc: var(--rw-aqua);
+
+  --rw-lcd: #061110;
+  --rw-lcd-dots: rgba(111, 227, 224, 0.06);
+  --rw-lcd-ink: #74e4e1;
+  --rw-lcd-dim: #93bdba;
+  --rw-lcd-glow: 0 0 0.9rem rgba(60, 201, 200, 0.35);
+
+  --rw-tank: linear-gradient(180deg, #102423 0%, #0c1d1c 100%);
+  --rw-tank-edge: rgba(60, 201, 200, 0.28);
+  --rw-water: linear-gradient(180deg, rgba(60, 201, 200, 0.1) 0%, rgba(60, 201, 200, 0.2) 100%);
+  --rw-surface: rgba(116, 228, 225, 0.6);
+  --rw-tank-ink: #9fe3e1;
+}
+
+/* ── Statement parts ───────────────────────────────────────────────────── */
+
+/* top edge only, like every case section: two sections share one gap */
+.rw-sec,
+.rw-ba {
+  padding-top: var(--pd-section);
+}
+
+/* A sheet of the statement's paper. */
+.rw-paper {
+  --rw-bg: var(--pd-paper);
+  border: 1px solid var(--pd-hair);
+  border-radius: 1.5rem;
+  background: var(--pd-paper);
+}
+
+/* The drop - a circle with one point, turned to point up. */
+.rw-drop {
+  display: block;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0 50% 50% 50%;
+  rotate: 45deg;
+  background: var(--rw-drop);
+}
+
+/* Section head: the kicker over a line item - title, leader, drop. */
+.rw-head {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.rw-head__kicker {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--pd-accent-text);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.7rem;
 }
-.rw-kicker__issue {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-  line-height: 1;
+.rw-head__line {
+  display: flex;
+  align-items: flex-end;
+  align-items: last baseline;
+  gap: 0.85rem;
 }
-
 .rw-title {
+  flex: 0 1 auto;
+  min-width: 0;
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: var(--pd-h2);
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-wrap: balance;
+}
+.rw-head__leader {
+  flex: 1 1 2rem;
+  min-width: 2rem;
+  height: 4px;
+  translate: 0 -0.35rem;
+  background: var(--rw-dots);
+}
+.rw-head__line .rw-drop {
+  translate: 0 -0.2rem;
 }
 
-/* ── The flow: story left, cascade right ───────────────────────────────── */
+/* ── Itemised rows ─────────────────────────────────────────────────────── */
 
-.rw-flow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
+/* Every list on the page is a run of statement lines: the item, then a dotted
+   leader from where its text ends out to a drop at the right edge. The leader
+   is an inline-block as wide as the row with an equal negative margin, so it
+   takes no room in the line: it starts after the last word, whatever the
+   wrap, and the row clips it at the edge. */
+.pd--rewater .st-ticks,
+.pd--rewater .st-numbered {
+  gap: 0;
+}
+.pd--rewater .st-ticks li,
+.pd--rewater .st-numbered li {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0.8rem 2rem 0.8rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--pd-hair);
+  line-height: 1.6;
+}
+.pd--rewater .st-ticks li:first-child,
+.pd--rewater .st-numbered li:first-child {
+  border-top: 1px solid var(--pd-hair);
+}
+.pd--rewater .st-ticks li::after,
+.pd--rewater .st-numbered li::after {
+  content: '';
+  display: inline-block;
+  width: 100%;
+  height: 4px;
+  margin-left: 0.6em;
+  margin-right: -100%;
+  vertical-align: 0.15em;
+  background: var(--rw-dots);
+}
+.pd--rewater .st-ticks li::before,
+.pd--rewater .st-numbered li::before {
+  content: '';
+  position: absolute;
+  inset: auto 0.3rem calc(0.8rem + 0.42em) auto;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 0;
+  border-radius: 0 50% 50% 50%;
+  rotate: 45deg;
+  background: var(--rw-drop);
+  box-shadow: 0 0 0 0.45rem var(--rw-bg);
+}
+/* Next steps are still to come: an open drop. */
+.pd--rewater .st-ticks--open li::before {
+  background: var(--rw-bg);
+  border: 1.5px solid var(--rw-drop);
+}
+
+.pd--rewater .st-numbered li {
+  padding-left: 2.75rem;
+}
+.pd--rewater .st-numbered__n {
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.6rem;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+
+/* Label ······ value: the context and the audience. */
+.pd--rewater .st-context {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+}
+.pd--rewater .st-context__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--pd-hair);
+}
+.pd--rewater .st-context__row:first-child {
+  border-top: 1px solid var(--pd-hair);
+}
+.pd--rewater .st-context dt {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.pd--rewater .st-context dt::after {
+  content: '';
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  height: 4px;
+  translate: 0 -0.2em;
+  background: var(--rw-dots);
+}
+.pd--rewater .st-context dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pd--rewater .st-audience__row {
+  padding-block: 1.05rem;
+}
+.pd--rewater .st-audience dt {
+  overflow: hidden;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pd--rewater .st-audience dd {
+  line-height: 1.65;
+  color: var(--charcoal);
+}
+@media (min-width: 720px) {
+  .pd--rewater .st-audience__row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 1.25rem;
+  }
+  .pd--rewater .st-audience dt::after {
+    content: '';
+    display: inline-block;
+    width: 100%;
+    height: 4px;
+    margin-left: 0.6em;
+    margin-right: -100%;
+    vertical-align: 0.15em;
+    background: var(--rw-dots);
+  }
+}
+
+/* ── Statement header: the hero ────────────────────────────────────────── */
+
+.rw-hero {
   padding-top: var(--pd-top);
 }
 
+/* The letterhead: the mark, what the product is, the issue number, over a
+   double rule like the head of a bill. */
+.rw-letterhead {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2vw, 1.25rem);
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding-bottom: clamp(0.85rem, 2vw, 1.1rem);
+  border-bottom: 3px double var(--pd-hair-strong);
+}
+.rw-letterhead__mark.pd-mark {
+  flex: none;
+  width: clamp(3.75rem, 5.5vw, 4.75rem);
+  aspect-ratio: 340 / 300;
+  border-radius: 0.9rem;
+  box-shadow: 0 0 0 1px var(--pd-hair);
+}
+.rw-letterhead__mark.pd-mark img {
+  width: 86%;
+  height: 86%;
+}
+.rw-letterhead__cat {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+.rw-letterhead__no {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--pd-accent-text);
+}
+.rw-letterhead__nolabel {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+.rw-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-top: clamp(1.75rem, 4vw, 3.25rem);
+}
+
 .rw-hero__title {
-  margin: 0.4rem 0 1.4rem;
+  margin-bottom: 1.4rem;
   font-family: var(--font-serif);
-  font-size: clamp(3rem, 6.4vw, 5.6rem);
+  font-weight: 400;
+  font-size: clamp(2.9rem, 6.2vw, 5.4rem);
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--pd-name);
-}
-.rw-hero .rw-kicker {
-  margin-top: clamp(2rem, 6vh, 3.5rem);
+  text-wrap: balance;
 }
 
 .rw-hero__desc {
@@ -56,205 +383,496 @@
   color: var(--charcoal);
 }
 
-/* Readouts: label over value, each on a ruled line like a meter's display. */
-.rw-readouts {
-  display: grid;
-  gap: 0;
-  max-width: 28rem;
-  margin-top: clamp(2.25rem, 6vh, 3.5rem);
+/* The meter: a panel holding a display window of readings, a flow bar and
+   its scale. */
+.rw-meter {
+  padding: clamp(0.9rem, 1.8vw, 1.35rem);
+  border: 1px solid var(--pd-hair);
+  border-radius: 1.75rem;
+  background: var(--pd-paper);
+  box-shadow: 0 2rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 55%, transparent);
 }
-.rw-readouts > div {
+
+/* The meter's head: its live status lamp, and three indicator pips. */
+.rw-meter__top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.4rem 0.8rem;
+}
+.rw-meter__status.pd-status {
+  font-size: 0.85rem;
+}
+.rw-meter__pips {
+  flex: none;
+  width: 2.6rem;
+  height: 0.5rem;
+  margin-left: auto;
+  background: radial-gradient(circle, var(--pd-hair-strong) 0.2rem, transparent 0.23rem) 0 50% / 0.9rem 0.5rem
+    repeat-x;
+}
+
+.rw-meter__window {
+  margin: 0;
+  padding: clamp(0.4rem, 1vw, 0.6rem) clamp(1rem, 2.2vw, 1.6rem);
+  border-radius: 1.15rem;
+  background-color: var(--rw-lcd);
+  background-image: radial-gradient(circle, var(--rw-lcd-dots) 0.7px, transparent 1px);
+  background-size: 4px 4px;
+  box-shadow:
+    inset 0 2px 6px rgba(12, 35, 33, 0.12),
+    inset 0 0 0 1px rgba(12, 35, 33, 0.06);
+}
+.rw-meter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
   padding-block: 0.8rem;
-  border-bottom: 1px solid var(--pd-hair);
+  border-bottom: 1px dashed color-mix(in srgb, var(--rw-lcd-ink) 22%, transparent);
 }
-.rw-readouts > div:first-child {
-  border-top: 1px solid var(--pd-hair);
+.rw-meter__row:last-child {
+  border-bottom: 0;
 }
-.rw-readouts dt {
+.rw-meter__row dt {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--pd-muted);
+  color: var(--rw-lcd-dim);
 }
-.rw-readouts dd {
-  font-size: 0.95rem;
-  font-weight: 500;
+/* The value in the display face, set like a meter's segmented figures:
+   upright caps on a slight forward lean, evenly tracked. */
+.rw-meter__row dd {
+  margin: 0 0 0 auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--rw-lcd-ink);
+  text-shadow: var(--rw-lcd-glow);
+  transform: skewX(-6deg);
+}
+
+.rw-meter__bar {
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  margin: clamp(0.9rem, 1.6vw, 1.2rem) 0.25rem 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--rw-aqua) 18%, transparent);
+}
+.rw-meter__fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rw-teal), var(--rw-aqua) 55%, var(--rw-sky));
+  transform-origin: left;
+  animation: rw-fill 2.2s var(--ease-expo) 0.6s both;
+}
+/* A glint that runs along the full bar now and then, like water in a pipe. */
+.rw-meter__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: translateX(-120%);
+  animation: rw-glint 4.5s ease-in-out 3s infinite;
+}
+.rw-meter__scale {
+  display: block;
+  height: 0.45rem;
+  margin: 0.4rem 0.25rem 0;
+  border-right: 1px solid var(--pd-hair-strong);
+  background: repeating-linear-gradient(90deg, var(--pd-hair-strong) 0 1px, transparent 1px 10%);
+}
+
+@keyframes rw-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes rw-glint {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%,
+  100% {
+    transform: translateX(450%);
+  }
+}
+
+/* ── Overview & role ───────────────────────────────────────────────────── */
+
+.rw-role {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.rw-role__card {
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+}
+.rw-role__card .st-sub {
+  margin-bottom: 1rem;
+}
+.rw-role__card .st-role__summary {
+  font-size: 1rem;
+  margin-bottom: 1.1rem;
+}
+.pd--rewater .st-overview__text {
+  max-width: 40ch;
   color: var(--ink);
 }
 
-/* ── Gauge ─────────────────────────────────────────────────────────────── */
+/* ── Before and after ──────────────────────────────────────────────────── */
 
-.rw-gauge {
+.rw-ba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.rw-ba__col {
   position: relative;
-  margin-top: var(--pd-section);
-  padding-left: clamp(2.5rem, 4vw, 3.5rem);
+  min-width: 0;
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  border-radius: 1.5rem;
 }
-
-/* A measuring cylinder: graduated tube, water rising with the reading. */
-.rw-gauge__tube {
+/* After: the same sheet, tinted with the water and ruled in aqua. */
+.rw-ba__col--after {
+  --rw-bg: var(--rw-tint);
+  border: 1px solid var(--rw-rule);
+  background: var(--rw-tint);
+}
+.rw-ba__tag {
   position: absolute;
-  left: 0;
-  top: 0.5rem;
-  bottom: 0.5rem;
-  width: 0.7rem;
-  border-radius: 1rem;
+  top: clamp(1.15rem, 2.7vw, 2.2rem);
+  right: clamp(1.4rem, 3vw, 2.5rem);
+  padding: 0.3rem 0.75rem 0.25rem;
   border: 1px solid var(--pd-hair-strong);
-  overflow: hidden;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(2.5rem - 1px),
-    var(--pd-hair-strong) calc(2.5rem - 1px) 2.5rem
-  );
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
 }
-.rw-gauge__water {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 70%, #fff),
-    var(--accent)
-  );
-  transform: scaleY(var(--level, 1));
-  transform-origin: top;
+.rw-ba__col--after .rw-ba__tag {
+  border-color: transparent;
+  background: var(--pd-accent-text);
+  color: var(--cream);
 }
-
-.rw-passage + .rw-passage {
-  margin-top: var(--pd-section);
-}
-
-.rw-passage__text {
-  max-width: 54ch;
-  margin-top: 1.4rem;
-  font-size: clamp(1.03rem, 1.25vw, 1.18rem);
+.rw-ba__text {
+  max-width: 60ch;
+  font-size: clamp(1.02rem, 1.2vw, 1.12rem);
   line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
-
-/* ── Cascade ───────────────────────────────────────────────────────────── */
-
-.rw-cascade {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1rem, 2.5vw, 2rem);
-  align-items: start;
+.rw-ba__text--after {
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.05vw, 1.8rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.rw-problems.st-problems {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
 }
 
-.rw-stream {
+/* ── Goals, discovery, audience ────────────────────────────────────────── */
+
+.pd--rewater .st-goals {
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Discovery: two notes on the statement's paper, each source set off below
+   a dashed rule like a footnote. */
+.pd--rewater .st-notes {
+  gap: 1rem;
+}
+.pd--rewater .st-note {
+  padding: clamp(1.2rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--pd-hair);
+  border-radius: 1.25rem;
+  background: var(--pd-paper);
+}
+.pd--rewater .st-note__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+}
+.pd--rewater .st-note__label::before {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 0 50% 50% 50%;
+  rotate: 45deg;
+  background: var(--rw-drop);
+}
+.pd--rewater .st-note__text {
+  color: var(--charcoal);
+}
+.pd--rewater .st-note .st-note__source {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--pd-hair-strong);
+}
+
+/* ── Screens: the tank ─────────────────────────────────────────────────── */
+
+/* The screens stand in a tank. The water is drawn in front of them, a soft
+   tint across their lower third with a bright surface line, and lets every
+   tap through. */
+.rw-tank {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3rem) clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--rw-tank-edge);
+  border-radius: 1.75rem;
+  background: var(--rw-tank);
+}
+/* Graduations up the tank's left wall. */
+.rw-tank__marks {
+  position: absolute;
+  top: 10%;
+  bottom: 6%;
+  left: clamp(0.5rem, 1.2vw, 1rem);
+  width: 0.55rem;
+  border-bottom: 1px solid var(--pd-hair-strong);
+  background: repeating-linear-gradient(180deg, var(--pd-hair-strong) 0 1px, transparent 1px 12.5%);
+}
+.rw-tank__row {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: clamp(1rem, 2.5vw, 2rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.8vw, 1.75rem);
   list-style: none;
 }
-/* The second stream starts lower, so the screens step down the page like
-   water down a weir. */
-.rw-stream--1 {
-  padding-top: clamp(6rem, 16vw, 14rem);
+.rw-tank__item {
+  min-width: 0;
 }
-
-.rw-shot {
+.rw-phone {
   aspect-ratio: 1080 / 2341;
-  border-radius: 1.4rem;
-  box-shadow: 0 2rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+  border-radius: clamp(0.9rem, 1.4vw, 1.35rem);
+  box-shadow:
+    0 0 0 1px rgba(12, 35, 33, 0.06),
+    0 1.5rem 2.5rem -1.75rem color-mix(in srgb, var(--pd-shadow-base) 80%, transparent);
+}
+.rw-tank__n {
+  display: block;
+  margin-top: 0.75rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: var(--rw-tank-ink);
+}
+.rw-tank__water {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 36%;
+  pointer-events: none;
+  border-top: 1.5px solid var(--rw-surface);
+  background: var(--rw-water);
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--rw-aqua) 45%, transparent);
+}
+/* Faint ripple lines under the surface, fading with depth - drawn on the
+   tank's back wall, behind the screens, so they never stripe a screenshot. */
+.rw-tank::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: 36%;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rw-surface) 45%, transparent) 0 1px,
+    transparent 1px 0.9rem
+  );
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
 }
 
-/* ── Process ───────────────────────────────────────────────────────────── */
-
-.rw-process {
-  padding-top: var(--pd-section);
+.pd--rewater .rw-notes .st-screens__btn {
+  border-top-style: dashed;
 }
-.rw-process__head {
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+.pd--rewater .rw-notes .st-screens__n {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  padding-top: 0.05em;
 }
 
-.rw-steps {
+/* ── Process: four gauges ──────────────────────────────────────────────── */
+
+.rw-gauges {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1.5rem, 3vw, 3rem);
   list-style: none;
 }
-
-/* A drop - circle with one pointed corner - that fills from the bottom. */
-.rw-drop {
+.rw-gauge {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+}
+.rw-gauge__dial {
   position: relative;
   display: grid;
   place-items: center;
-  width: 4rem;
-  height: 4rem;
-  margin-bottom: 1.5rem;
-  border-radius: 50% 0 50% 50%;
-  rotate: -45deg;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  overflow: hidden;
+  width: clamp(6.5rem, 9vw, 8rem);
+  aspect-ratio: 1;
 }
-.rw-drop::before {
-  content: '';
+.rw-gauge__dial svg {
   position: absolute;
-  inset: -30%;
-  background: color-mix(in srgb, var(--accent) 22%, var(--cream));
-  rotate: 45deg;
-  transform-origin: bottom;
-  transition: transform 1.1s var(--ease-expo) var(--d, 0s);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.rw-gauge__ticks {
+  stroke: var(--pd-hair-strong);
+  stroke-width: 4;
+  stroke-dasharray: 0.5 12;
+  stroke-dashoffset: 0.25;
+}
+.rw-gauge__track,
+.rw-gauge__arc {
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.rw-gauge__track {
+  stroke: color-mix(in srgb, var(--rw-aqua) 18%, transparent);
+}
+.rw-gauge__arc {
+  stroke: var(--rw-arc);
+  stroke-dasharray: 100 120;
+  stroke-dashoffset: calc(100 - var(--p, 100));
+  transition: stroke-dashoffset 1.6s var(--ease-expo) var(--d, 0s);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rw-steps:not(.is-revealed) .rw-drop::before {
-    transform: scaleY(0);
+  .rw-gauges:not(.is-revealed) .rw-gauge__arc {
+    stroke-dashoffset: 105;
   }
 }
-.rw-drop__num {
+.rw-gauge__num {
   position: relative;
-  rotate: 45deg;
   font-family: var(--font-display);
-  font-size: 1.1rem;
-  letter-spacing: 0.06em;
-  color: var(--pd-accent-text);
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
-
-.rw-step__title {
+.rw-gauge__title {
+  margin-bottom: 0.6rem;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-size: clamp(1.3rem, 1.9vw, 1.6rem);
   line-height: 1.15;
   color: var(--ink);
-  margin-bottom: 0.7rem;
 }
-.rw-step__desc {
+.rw-gauge__desc {
   font-size: 0.95rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+/* ── Features, structure, system ───────────────────────────────────────── */
 
-.rw-outcome {
-  margin-top: var(--pd-section);
-  padding-block: var(--pd-band);
-  background: color-mix(in srgb, var(--accent) 10%, var(--cream));
+.rw-features {
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+}
+.pd--rewater .rw-features .st-features--rows .st-feature {
+  border-top: 0;
+  border-bottom: 1px dashed var(--pd-hair-strong);
+}
+.pd--rewater .rw-features .st-features--rows .st-feature:last-child {
+  border-bottom: 0;
+}
+.pd--rewater .st-feature__n {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--pd-accent-text);
+}
+.pd--rewater .st-feature__dl dd {
+  color: var(--charcoal);
 }
 
-.rw-outcome__inner {
+.pd--rewater .st-nav__card {
+  border-top-color: var(--rw-aqua);
+}
+
+/* ── Outcome: the statement total ──────────────────────────────────────── */
+
+.rw-total {
+  --rw-bg: var(--pd-paper);
+  padding: clamp(1.4rem, 4vw, 3.25rem);
+  border: 1.5px solid var(--rw-rule);
+  border-radius: 1.75rem;
+  background: var(--pd-paper);
+  box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--rw-aqua) 9%, transparent);
+}
+.rw-total__head {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+.rw-total__head .rw-head {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.rw-total__mark.pd-mark {
+  flex: none;
+  width: clamp(3.5rem, 5vw, 4.5rem);
+  aspect-ratio: 340 / 300;
+  border-radius: 0.9rem;
+  box-shadow: 0 0 0 1px var(--pd-hair);
+}
+.rw-total__mark.pd-mark img {
+  width: 86%;
+  height: 86%;
+}
+
+/* The total is ruled off from the head with a double rule, like a bill. */
+.rw-total__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
-  gap: clamp(2.5rem, 7vw, 7rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 4px double var(--rw-rule);
 }
-
-.rw-outcome__text {
-  max-width: 34ch;
-  margin-top: 1.5rem;
+.rw-total__text {
   font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
   line-height: 1.45;
   color: var(--ink);
   text-wrap: pretty;
 }
-
-.rw-outcome__foot {
+.rw-total__foot {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -262,79 +880,156 @@
   margin-top: 2rem;
 }
 
-/* The RE Water logo file carries its own opaque white ground, so its plate
-   has to stay pure white in both themes - the softer dark-mode plate would
-   frame the image in a visible off-white band. */
-.pd--rewater {
-  --pd-plate: #fff;
+.rw-total__impact.st-impact {
+  margin-top: 0;
 }
-
-.rw-outcome__mark .pd-mark {
-  aspect-ratio: 340 / 300;
-  border-radius: 1.5rem;
-  box-shadow: 0 2rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 70%, #000);
+/* Each published fact as the total line: label, leader, figure. */
+.pd--rewater .rw-total .st-impact__facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
 }
-.rw-outcome__mark .pd-mark img {
-  width: 78%;
-  height: 78%;
-  object-fit: contain;
+.pd--rewater .rw-total .st-impact__fact {
+  grid-template-columns: minmax(0, max-content) minmax(1.5rem, 1fr) auto;
+  grid-template-areas:
+    'label lead value'
+    'source source source';
+  align-items: baseline;
+  column-gap: 0.85rem;
+  row-gap: 0.3rem;
+  padding: 0 0 1rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--pd-hair-strong);
+}
+.pd--rewater .rw-total .st-impact__fact::after {
+  content: '';
+  grid-area: lead;
+  height: 4px;
+  translate: 0 -0.3em;
+  background: var(--rw-dots);
+}
+.pd--rewater .rw-total .st-impact__label {
+  grid-area: label;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.pd--rewater .rw-total .st-impact__value {
+  grid-area: value;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  letter-spacing: 0.03em;
+  color: var(--pd-accent-text);
+}
+.pd--rewater .rw-total .st-impact__fact .st-note__source {
+  grid-area: source;
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
+@media (min-width: 960px) {
+  .rw-role {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
 @media (max-width: 1100px) {
-  .rw-steps {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 3rem;
+  .rw-gauges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.75rem;
   }
 }
 
-/* One column: the story first, then the cascade as a staggered pair, still
-   stepping down. */
-@media (max-width: 960px) {
-  .rw-flow {
-    grid-template-columns: 1fr;
-  }
-  .rw-cascade {
-    max-width: 36rem;
-  }
-  .rw-stream--1 {
-    padding-top: 5rem;
-  }
-  .rw-outcome__inner {
-    grid-template-columns: 1fr;
-  }
-  .rw-outcome__mark {
-    max-width: 12rem;
+@media (max-width: 1024px) {
+  .rw-total__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 560px) {
-  .rw-steps {
-    grid-template-columns: 1fr;
+@media (max-width: 760px) {
+  .rw-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .rw-shot {
-    border-radius: 1rem;
+  .rw-meter {
+    max-width: 34rem;
   }
 }
 
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-.rw-passage--lead,
-.rw-passage--after {
-  margin-top: var(--pd-section);
-  padding-left: clamp(2.5rem, 4vw, 3.5rem);
+@media (max-width: 860px) {
+  .rw-ba {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.rw-passage__study {
-  margin-top: 1.6rem;
+/* Six phones across a tablet or phone are thumbnails: the row becomes a
+   strip that swipes, one screen at a time, the next peeking in. The water
+   stays put as the screens pass through it. */
+@media (max-width: 900px) {
+  .rw-tank {
+    padding-inline: 0;
+  }
+  .rw-tank__marks {
+    display: none;
+  }
+  .rw-tank__row {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    padding: 0.4rem 1.25rem;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .rw-tank__row::-webkit-scrollbar {
+    display: none;
+  }
+  .rw-tank__item {
+    flex: 0 0 min(30vw, 13rem);
+    scroll-snap-align: start;
+  }
 }
 
-.rw-notes {
-  padding-top: clamp(2rem, 5vw, 3.5rem);
+@media (max-width: 600px) {
+  .rw-tank__item {
+    flex-basis: 54vw;
+  }
+  .rw-letterhead__cat {
+    letter-spacing: 0.12em;
+  }
+  .rw-ba__tag {
+    position: static;
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+
+  /* One gauge per row: the dial beside its step. */
+  .rw-gauges {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.75rem;
+  }
+  .rw-gauge {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.1rem;
+  }
+  .rw-gauge__dial {
+    width: 5.5rem;
+  }
+  .rw-gauge__num {
+    font-size: 1.4rem;
+  }
+
+  .rw-total__mark.pd-mark {
+    width: 3.25rem;
+  }
 }
 
-/* The features read like meter readings: rows on a faint aqua ground. */
-.rw-study .st-features--rows .st-feature {
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-meter__fill {
+    animation: none;
+  }
+  .rw-meter__fill::after {
+    display: none;
+  }
 }

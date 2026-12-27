@@ -1,4 +1,71 @@
-/* SailorsHUB - the log. Ruled lines, a porthole, a horizon, a route. */
+/* SailorsHUB - open water. Deep sea at both ends, a ruled log in between. */
+
+/* The app's own sea, sampled from its store art: deep sea, tide, shallows,
+   foam. Deep water is drawn from these in both themes; the log between keeps
+   the page's own surface tokens. */
+.pd--sailorshub {
+  --sh-abyss: #03202e;
+  --sh-deep-sea: #054a66;
+  --sh-sea: #066383;
+  --sh-tide: #136b8a;
+  --sh-shallows: #94c2da;
+  --sh-foam: #f3fcfe;
+}
+
+/* ── Deep water: a surface of its own, in either theme ─────────────────── */
+
+.sh-deep {
+  --cream: var(--sh-abyss);
+  --ink: #eef8fb;
+  --charcoal: #d3e6ee;
+  --mist: #0a3a50;
+  --stone: #8fb3c3;
+  --pd-hair: rgba(238, 248, 251, 0.14);
+  --pd-hair-strong: rgba(238, 248, 251, 0.28);
+  --pd-paper: rgba(238, 248, 251, 0.07);
+  --pd-muted: #b0cddb;
+  --pd-accent-text: var(--sh-shallows);
+  --pd-name: var(--sh-foam);
+  --pd-plate: #e9f4f8;
+  --pd-shadow-base: #000;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background:
+    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--sh-tide) 70%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--sh-deep-sea) 0%, #043a51 55%, var(--sh-abyss) 100%);
+}
+
+/* At night the water sits a step deeper, so it reads as sea, not as a lit
+   panel, against the near-black page. */
+:root[data-theme='dark'] .sh-deep {
+  background:
+    radial-gradient(90% 70% at 85% 0%, color-mix(in srgb, var(--sh-tide) 45%, transparent), transparent 70%),
+    linear-gradient(180deg, #053d55 0%, #032c3e 55%, #021a26 100%);
+}
+
+/* The store art's swells: fine diagonal bands that rise from the bottom of
+   the water and fade before they reach the copy. */
+.sh-open__swell {
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -8deg,
+    transparent 0 1.4rem,
+    rgba(148, 194, 218, 0.09) 1.4rem 1.9rem
+  );
+  mask-image: linear-gradient(to top, #000 10%, transparent);
+}
+.sh-open__swell--top {
+  inset: 0 0 auto;
+  height: 45%;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
 
 .sh-kicker {
   font-family: var(--font-ui);
@@ -7,67 +74,89 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--pd-accent-text);
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
 }
 
-.sh-section-title {
+.sh-title {
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: var(--pd-h2);
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-/* ── Hero: porthole left, copy right ───────────────────────────────────── */
+/* A log entry's head: number, a ruled line to the kicker, then the title. */
+.sh-head {
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.sh-head__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+.sh-head__no {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--pd-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.sh-head__rule {
+  flex: 0 1 3.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+.sh-head__kicker {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+/* A raised panel on the log's paper. */
+.sh-card {
+  border: 1px solid var(--pd-hair);
+  border-radius: 1.25rem;
+  background: var(--pd-paper);
+}
+
+/* ── Hero: open water ──────────────────────────────────────────────────── */
 
 .sh-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   grid-template-areas:
     'back back'
-    'port copy';
+    'copy port';
   align-items: center;
-  column-gap: clamp(2.5rem, 7vw, 7rem);
-  row-gap: clamp(2rem, 5vh, 3rem);
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  row-gap: clamp(1.75rem, 4vh, 2.75rem);
   padding-top: var(--pd-top);
-  padding-bottom: var(--pd-section);
 }
 .sh-hero__back {
   grid-area: back;
 }
-.sh-hero__port {
-  grid-area: port;
-  justify-self: center;
-  width: min(100%, 26rem);
-}
 .sh-hero__copy {
   grid-area: copy;
 }
-
-/* The icon is a porthole: cropped to its ring, set in a second ring of
-   hairline as the frame it sits in. */
-.sh-porthole {
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 30%, #0b2533);
-  box-shadow:
-    0 0 0 clamp(0.6rem, 1.4vw, 1rem) var(--cream),
-    0 0 0 calc(clamp(0.6rem, 1.4vw, 1rem) + 1px) var(--pd-hair-strong),
-    0 2.5rem 4rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
-}
-.sh-porthole img {
-  scale: 1.12;
-}
-.sh-porthole--sm {
-  width: 5rem;
-  flex: none;
-  box-shadow:
-    0 0 0 0.35rem var(--cream),
-    0 0 0 calc(0.35rem + 1px) var(--pd-hair-strong);
+.sh-hero__port {
+  grid-area: port;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 24rem);
+  margin-block: clamp(1rem, 3vw, 2.5rem);
 }
 
 .sh-hero__title {
   font-family: var(--font-serif);
-  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 7.4vw, 6.6rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
   color: var(--pd-name);
@@ -82,28 +171,89 @@
   color: var(--charcoal);
 }
 
-/* ── Logbook ───────────────────────────────────────────────────────────── */
-
-.sh-log {
-  padding-top: clamp(1rem, 3vw, 2rem);
+/* The icon is a porthole: cropped to its ring, set in a band of the water
+   and a hairline, the frame a porthole sits in. */
+.sh-porthole {
+  position: relative;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 30%, #0b2533);
+  box-shadow:
+    0 0 0 clamp(0.6rem, 1.4vw, 1rem) var(--cream),
+    0 0 0 calc(clamp(0.6rem, 1.4vw, 1rem) + 1px) var(--pd-hair-strong),
+    0 2.5rem 4rem -2rem rgba(0, 0, 0, 0.55);
+}
+.sh-porthole img {
+  scale: 1.12;
+}
+.sh-porthole--sm {
+  width: 5rem;
+  flex: none;
+  box-shadow:
+    0 0 0 0.35rem var(--cream),
+    0 0 0 calc(0.35rem + 1px) var(--pd-hair-strong);
 }
 
-/* Column heads over values, ruled top and bottom like the head of a page in
-   a deck log. */
-.sh-log__head {
+/* Sonar rings around the porthole, and one ping going out - the store art's
+   "ping and enjoy". Rings are a fixed gradient; only the ping moves, on
+   transform and opacity. */
+.sh-sonar {
+  position: absolute;
+  inset: -32%;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 calc(3.2rem - 1px),
+    rgba(148, 194, 218, 0.22) calc(3.2rem - 1px) 3.2rem
+  );
+  mask-image: radial-gradient(circle, #000 45%, transparent 71%);
+  pointer-events: none;
+}
+.sh-sonar__ping {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1.5px solid var(--sh-shallows);
+  opacity: 0;
+  animation: sh-ping 4.8s cubic-bezier(0.22, 0.61, 0.36, 1) 1.2s infinite;
+}
+@keyframes sh-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-sonar__ping {
+    animation: none;
+  }
+}
+
+/* The ship's particulars: column heads over values, ruled like the head of a
+   page in a deck log, across the foot of the water. */
+.sh-open__foot {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding-bottom: var(--pd-band);
+}
+.sh-particulars {
   display: grid;
   grid-template-columns: auto repeat(5, minmax(0, 1fr));
-  border-block: 2px solid var(--ink);
+  border-top: 1px solid var(--pd-hair-strong);
 }
-.sh-log__head > div {
-  padding: 0.9rem 1rem 1rem;
+.sh-particulars > div {
+  padding: 1rem 1rem 0.25rem;
   border-left: 1px solid var(--pd-hair);
 }
-.sh-log__head > div:first-child {
+.sh-particulars > div:first-child {
   border-left: 0;
   padding-left: 0;
 }
-.sh-log__head dt {
+.sh-particulars dt {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
@@ -112,141 +262,223 @@
   color: var(--pd-muted);
   margin-bottom: 0.4rem;
 }
-.sh-log__head dd {
+.sh-particulars dd {
   font-size: 0.95rem;
   font-weight: 500;
+  line-height: 1.45;
   color: var(--ink);
 }
-.sh-log__head > div:first-child dd {
+.sh-particulars > div:first-child dd {
   font-family: var(--font-display);
   font-size: 1.4rem;
   line-height: 1;
   color: var(--pd-accent-text);
 }
 
-.sh-entry {
+/* ── Chapters ──────────────────────────────────────────────────────────── */
+
+/* top edge only, like every case section: two entries meeting share a gap */
+.sh-chapter,
+.sh-bearing,
+.sh-horizon,
+.sh-route {
+  padding-top: var(--pd-section);
+}
+
+/* The overview beside my part in it. */
+.sh-brief__grid {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 0.7fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding-block: clamp(2.5rem, 6vw, 4.5rem);
-  border-bottom: 1px solid var(--pd-hair);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.sh-brief__role {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+.sh-brief__role .st-sub {
+  margin-bottom: 1rem;
+}
+.sh-brief__role .st-role__summary {
+  font-size: 1rem;
+  margin-bottom: 1.1rem;
 }
 
-.sh-entry__no {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+/* The problem and the heading: two legs of one course, the turn between. */
+.sh-bearing__legs {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
 }
-.sh-entry__label {
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--pd-muted);
+.sh-leg {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 1.25rem;
 }
-.sh-entry__num {
-  font-family: var(--font-display);
-  font-size: 2.6rem;
-  line-height: 1;
-  color: var(--pd-accent-text);
+.sh-leg--heading {
+  border: 1px solid transparent;
+  box-shadow: 0 1.75rem 3rem -2rem rgba(3, 32, 46, 0.55);
 }
-
-.sh-entry__title {
-  font-family: var(--font-serif);
-  font-size: var(--pd-h2);
-  line-height: 1.05;
-  color: var(--ink);
-}
-
-.sh-entry__text {
-  max-width: 58ch;
-  font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+.sh-leg__text {
+  font-size: clamp(1.02rem, 1.2vw, 1.15rem);
   line-height: 1.7;
   color: var(--charcoal);
   text-wrap: pretty;
 }
+.sh-bearing__turn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 0.4rem var(--cream);
+}
+
+/* What that meant in practice: four log lines across, numbered in the
+   display face, each ruled in the accent. */
+.sh-problems.st-problems {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.sh-problems .st-numbered {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem 1.5rem;
+}
+.sh-problems .st-numbered li,
+.sh-problems .st-numbered li:last-child {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem 0 0;
+  border-top: 2px solid var(--accent);
+  border-bottom: 0;
+}
+.sh-problems .st-numbered__n {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+  padding-top: 0;
+}
+
+/* Soundings: each note a panel, its depth mark in the corner. */
+.sh-soundings .st-note {
+  position: relative;
+  padding: clamp(1.25rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--pd-hair);
+  border-top: 3px solid var(--accent);
+  border-radius: 0.5rem 0.5rem 1rem 1rem;
+  background: var(--pd-paper);
+}
+.sh-soundings .st-notes {
+  gap: 1rem;
+}
+
+/* On board: the crew manifest. */
+.sh-manifest .st-audience__row {
+  padding-block: 1.1rem;
+}
+.sh-manifest .st-audience dt {
+  font-size: 0.8rem;
+}
+
+/* What's aboard: the cards, each topped with a line of the sea. */
+.sh-aboard .st-features--cards .st-feature {
+  border-top: 3px solid var(--accent);
+  border-radius: 0.5rem 0.5rem var(--st-radius) var(--st-radius);
+}
 
 /* ── Screens on the horizon ────────────────────────────────────────────── */
 
-.sh-sea {
-  padding-top: var(--pd-section);
-}
-
-.sh-sea__head {
-  margin-bottom: clamp(1.75rem, 4vw, 3rem);
-}
-
-.sh-sea__line {
+/* The page is the sky; at two-thirds of the screens' height the sea begins
+   and runs full width beneath them, swells and all. */
+.sh-horizon__stage {
   position: relative;
-  padding-block: 1rem 3rem;
+  isolation: isolate;
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+  padding-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+.sh-horizon__sea {
+  position: absolute;
+  inset: 58% 0 0;
+  z-index: -1;
+  border-top: 1px solid color-mix(in srgb, var(--sh-shallows) 70%, transparent);
+  background:
+    repeating-linear-gradient(-8deg, transparent 0 1.4rem, rgba(243, 252, 254, 0.07) 1.4rem 1.9rem),
+    linear-gradient(180deg, var(--sh-tide) 0%, var(--sh-deep-sea) 55%, var(--sh-abyss) 100%);
+}
+:root[data-theme='dark'] .sh-horizon__sea {
+  background:
+    repeating-linear-gradient(-8deg, transparent 0 1.4rem, rgba(243, 252, 254, 0.05) 1.4rem 1.9rem),
+    linear-gradient(180deg, #0c5571 0%, #043a51 55%, #021a26 100%);
 }
 
-/* One line across the whole page, behind the screens at two-thirds height -
-   where the sea meets the sky in the store art itself. */
-.sh-sea__horizon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 62%;
-  height: 1px;
-  background: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.sh-sea__horizon::after {
-  content: '';
-  position: absolute;
-  inset: 1px 0 auto;
-  height: 40vh;
-  max-height: 20rem;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent) 12%, transparent),
-    transparent
-  );
-}
-
-.sh-sea__shots {
+.sh-horizon__shots {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1.5rem, 4vw, 4rem);
   width: 100%;
-  max-width: calc(62rem + var(--gutter) * 2);
+  max-width: calc(60rem + var(--gutter) * 2);
   margin-inline: auto;
   padding-inline: var(--gutter);
   list-style: none;
 }
-
-.sh-sea__item {
+.sh-horizon__item {
   position: relative;
 }
-.sh-sea__item:nth-child(3n + 2) {
-  translate: 0 -2.5rem;
+.sh-horizon__item:nth-child(3n + 2) {
+  translate: 0 -2rem;
 }
-
-.sh-sea__shot {
+.sh-horizon__shot {
   aspect-ratio: 1000 / 2167;
   border-radius: 1.4rem;
-  box-shadow: 0 2.25rem 3.5rem -2.5rem color-mix(in srgb, var(--pd-shadow-base) 80%, #000);
+  outline: 1px solid rgba(243, 252, 254, 0.25);
+  outline-offset: -1px;
+  box-shadow: 0 2.25rem 3.5rem -2rem rgba(1, 16, 24, 0.7);
 }
-
-.sh-sea__num {
+/* Numbers sit in the water, so they take the foam. */
+.sh-horizon__num {
   display: block;
   margin-top: 0.9rem;
   font-family: var(--font-display);
   font-size: 0.95rem;
   letter-spacing: 0.1em;
-  color: var(--pd-muted);
+  color: var(--sh-foam);
 }
 
-/* ── The route ─────────────────────────────────────────────────────────── */
+/* ── The route, plotted on a chart ─────────────────────────────────────── */
 
-.sh-route {
-  padding-top: var(--pd-section);
+/* A chart table: the page's paper tinted with the sea, depth contours
+   spreading from one corner. */
+.sh-route__chart {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--pd-hair));
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--sh-shallows) 24%, var(--cream));
 }
-
-.sh-route__head {
-  margin-bottom: clamp(3rem, 7vw, 4.5rem);
+:root[data-theme='dark'] .sh-route__chart {
+  background: color-mix(in srgb, var(--accent) 12%, var(--cream));
+}
+.sh-route__chart::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle at 100% 0%,
+    transparent 0 calc(2.75rem - 1px),
+    color-mix(in srgb, var(--accent) 22%, transparent) calc(2.75rem - 1px) 2.75rem
+  );
+  mask-image: radial-gradient(120% 120% at 100% 0%, #000 20%, transparent 65%);
+  pointer-events: none;
 }
 
 .sh-route__list {
@@ -255,6 +487,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1.5rem, 3vw, 3rem);
+  margin-top: clamp(0.5rem, 1.5vw, 1rem);
   list-style: none;
 }
 
@@ -280,7 +513,7 @@
 
 .sh-waypoint {
   position: relative;
-  padding-top: calc(var(--pin) + 1.5rem);
+  padding-top: calc(var(--pin) + 1.25rem);
 }
 .sh-waypoint__pin {
   position: absolute;
@@ -313,28 +546,107 @@
   font-size: clamp(1.35rem, 2vw, 1.65rem);
   line-height: 1.15;
   color: var(--ink);
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.6rem;
 }
 .sh-waypoint__desc {
   font-size: 0.95rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--charcoal);
 }
 
-/* ── Outcome ───────────────────────────────────────────────────────────── */
+/* ── Landfall: the outcome on deep water ───────────────────────────────── */
+
+.sh-landfall {
+  margin-top: var(--pd-section);
+  padding-block: var(--pd-band);
+}
 
 .sh-outcome {
   display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 5rem);
   align-items: start;
-  padding-top: var(--pd-section);
 }
 
+/* The porthole over the entry's head, so the ruled kicker keeps its line. */
 .sh-outcome__aside {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: 1.75rem;
+}
+.sh-outcome__aside .sh-head {
+  justify-self: stretch;
+  margin-bottom: 0;
+}
+/* From a two-column width the outcome is laid out as three paired rows
+   instead of one long column of results beside an empty one: the head beside
+   the summary, the live status and the App Store link beside the reviews,
+   and the numbers beside the learnings. The summary's body and the shared
+   impact block step aside (display: contents) so their parts can take those
+   cells; under 901px they stack in reading order as before. */
+@media (min-width: 901px) {
+  .sh-outcome {
+    grid-template-areas:
+      'head  text'
+      'foot  quotes'
+      'facts cols';
+    row-gap: clamp(2.25rem, 4vw, 3.5rem);
+  }
+  .sh-outcome__body,
+  .sh-outcome .st-impact {
+    display: contents;
+  }
+  .sh-outcome__aside {
+    grid-area: head;
+  }
+  .sh-outcome__text {
+    grid-area: text;
+  }
+  .sh-outcome .sh-outcome__foot {
+    grid-area: foot;
+    margin-top: 0;
+  }
+  .sh-outcome .st-impact__facts {
+    grid-area: facts;
+  }
+  .sh-outcome .st-quotes {
+    grid-area: quotes;
+  }
+  .sh-outcome .st-impact__cols {
+    grid-area: cols;
+  }
+}
+
+/* 901-1199px: the left column is too narrow for three figures abreast, so
+   each is a line - the figure, its label and source beside it. */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .sh-outcome .st-impact__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .sh-outcome .st-impact__fact {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .sh-outcome .st-impact__value {
+    grid-row: span 2;
+  }
+}
+
+/* From 1200px there is room for the figures three abreast and the two
+   reviews side by side, which keeps the rows level. */
+@media (min-width: 1200px) {
+  .sh-outcome .st-impact__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .sh-outcome .st-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+  }
 }
 
 .sh-outcome__text {
@@ -355,26 +667,27 @@
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
+@media (min-width: 900px) {
+  .sh-brief__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
 @media (max-width: 1100px) {
-  .sh-log__head {
+  .sh-particulars {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .sh-log__head > div {
+  .sh-particulars > div,
+  .sh-particulars > div:first-child {
+    padding: 0.9rem 1rem 0.9rem 0;
     border-left: 0;
-    padding-left: 0;
     border-bottom: 1px solid var(--pd-hair);
-  }
-  .sh-entry {
-    grid-template-columns: 4rem minmax(0, 1fr);
-  }
-  .sh-entry__text {
-    grid-column: 2;
   }
 }
 
 @media (max-width: 900px) {
   .sh-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'back'
       'port'
@@ -382,16 +695,35 @@
   }
   .sh-hero__port {
     justify-self: start;
-    width: min(60vw, 16rem);
+    width: min(52vw, 13rem);
+    margin: 1.5rem 0 0.5rem 1.5rem;
   }
   .sh-outcome {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The route turns to run down the page. */
+  /* The two legs stack; the turn points down the course between them. */
+  .sh-bearing__legs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  /* In the flow between the legs, its margins pulling it over both edges, so
+     it sits on the seam whatever the legs' heights. */
+  .sh-bearing__turn {
+    position: relative;
+    inset: auto;
+    translate: none;
+    rotate: 90deg;
+    justify-self: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block: -1.75rem;
+  }
+
+  /* The route turns to run down the chart. */
   .sh-route__list {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
   }
   .sh-route__line {
     top: 0;
@@ -412,71 +744,33 @@
   }
   .sh-waypoint {
     padding-top: 0;
-    padding-left: calc(var(--pin) + 1.5rem);
+    padding-left: calc(var(--pin) + 1.25rem);
   }
 }
 
 /* Three phone screens across a phone are thumbnails: the line becomes a
    strip that swipes, one screen at a time, the next peeking in. */
 @media (max-width: 640px) {
-  .sh-sea__shots {
+  .sh-horizon__shots {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
-    padding-block: 3rem 1rem;
+    padding-block: 2.5rem 0.5rem;
     scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
-  .sh-sea__shots::-webkit-scrollbar {
+  .sh-horizon__shots::-webkit-scrollbar {
     display: none;
   }
-  .sh-sea__item {
-    flex: 0 0 64vw;
+  .sh-horizon__item {
+    flex: 0 0 62vw;
     scroll-snap-align: start;
   }
-  .sh-log__head {
-    grid-template-columns: 1fr 1fr;
+  .sh-particulars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .sh-entry {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  .sh-porthole--sm {
+    width: 4rem;
   }
-  .sh-entry__no {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 0.6rem;
-  }
-  .sh-entry__num {
-    font-size: 1.6rem;
-  }
-  .sh-entry__text {
-    grid-column: auto;
-  }
-}
-
-/* ── Case-study chapters (study.tsx) ───────────────────────────────────── */
-
-/* Entries that carry lists rather than one paragraph: the paragraph size
-   stays for the original text; the lists set their own. */
-.sh-entry__text > :is(.st-overview, .st-role, .st-problems, .st-goals, .st-notes, .st-audience) {
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.sh-entry__text .st-overview__text {
-  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
-  line-height: 1.5;
-  color: var(--ink);
-}
-
-.sh-entry__text .st-sub {
-  margin-top: 2.5rem;
-}
-
-.pd--sailorshub {
-  --st-title-size: var(--pd-h2);
-}
-
-.sh-sea .st-screens {
-  margin-top: clamp(1.5rem, 3.5vw, 3rem);
 }

@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { observeReveal } from '@/hooks/useReveal';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   BackLink,
   Enter,
@@ -15,7 +14,7 @@ import {
   ToolTags,
 } from '../shared';
 import { factsOf, pad2, type CaseProps } from '../utils';
-import type { CaseStudy } from '@/types';
+import type { ProjectDetail } from '@/types';
 import {
   Audience,
   Discovery,
@@ -27,376 +26,308 @@ import {
   Palette,
   Problems,
   Role,
+  ScreenNotes,
   SiteMap,
-  StudySection,
   StudySub,
 } from '../study';
 import './ClinicalCompass.css';
 
-/* Clinical Compass MD - "the record".
+/* Clinical Compass MD - "the pathway".
 
-   A decision-support tool for physicians: precise, structured, calm. The hero
-   is a dark panel in the navy of the product's own screens, with three of
-   them standing in depth and the facts ruled beneath like the header of a
-   chart. The brief reads beside a sticky index, the process borrows the
-   app's own "step 1 of 4" stepper, and the seven screens sit in one strip
-   you can step through at full height. */
+   A physician-only decision-support app, drawn the way its own guidance
+   reads: as a clinical pathway on chart paper. The hero is a compass dial
+   with the app at its centre and the facts set out as a spec table. Below
+   it one spine runs down the page; the brief branches off it to either side
+   like a decision tree, each chapter joined to the line by a connector and a
+   node, then the wider chapters sit on the line in turn - the process as a
+   flowchart in the app's own "step n of 4", the screens, the system, and the
+   outcome as a signed-off summary. */
 
 export default function ClinicalCompass({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = factsOf(detail);
-  const stack = shots.slice(0, 3);
   const cs = detail.caseStudy;
+  const path = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+
+  /* Each stretch of the spine draws down to its node the first time it is
+     seen. One shared observer, one class per block; the line itself is a
+     transform in the stylesheet. */
+  useEffect(() => {
+    const el = path.current;
+    if (!el || reduce) return;
+    const cleanups = Array.from(el.querySelectorAll('.cc-block')).map((b) => observeReveal(b));
+    return () => cleanups.forEach((fn) => fn());
+  }, [reduce]);
 
   return (
     <>
-      {/* ── Hero: dark panel ──────────────────────────────────────────── */}
-      <section className="cc-hero cc-dark" id="overview">
-        <div className="pd-wrap cc-hero__inner">
-          <Enter className="cc-hero__back">
-            <BackLink back={back} />
-          </Enter>
+      {/* ── Hero: the dial, the brief, the spec ───────────────────────── */}
+      <section className="cc-hero pd-wrap" id="overview">
+        <Enter className="cc-hero__back">
+          <BackLink back={back} />
+        </Enter>
 
-          <div className="cc-hero__copy">
-            <Enter className="cc-kicker" delay={0.1}>
+        <div className="cc-hero__copy">
+          <Enter delay={0.1}>
+            <p className="cc-kicker">
+              <span className="cc-diamond" aria-hidden="true" />
               <span className="cc-kicker__issue">{issue}</span>
               {detail.category} · {detail.year}
-            </Enter>
-            <h1 className="cc-hero__title">
-              <MaskWords text={detail.title} delay={0.15} />
-            </h1>
-            <Enter delay={0.3}>
-              <p className="cc-hero__desc">{detail.heroDesc}</p>
-            </Enter>
-            <Enter delay={0.4}>
-              <LiveCta detail={detail} />
-            </Enter>
-          </div>
+            </p>
+          </Enter>
+          <h1 className="cc-hero__title">
+            <MaskWords text={detail.title} delay={0.15} />
+          </h1>
+          <Enter delay={0.3}>
+            <p className="cc-hero__desc">{detail.heroDesc}</p>
+          </Enter>
+          <Enter delay={0.4}>
+            <LiveCta detail={detail} />
+          </Enter>
+        </div>
 
-          {/* Three screens in depth: the first in front, the next two behind. */}
-          <div className="cc-stack">
-            {stack.map((src, i) => (
-              <Enter
-                key={src}
-                className={`cc-stack__item cc-stack__item--${i}`}
-                delay={0.25 + i * 0.1}
-                y={40}
-              >
-                <ShotButton
-                  src={src}
-                  index={i}
-                  title={detail.title}
-                  open={open}
-                  priority={i === 0}
-                  caption={cs?.captions?.[i]}
-                  className="cc-stack__shot"
-                />
-              </Enter>
+        <Enter className="cc-hero__dial" delay={0.2} y={24}>
+          <Dial detail={detail} />
+        </Enter>
+
+        <Reveal className="cc-spec">
+          <dl>
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
             ))}
-          </div>
-
-          <Reveal className="cc-record">
-            <dl>
-              {facts.map((f) => (
-                <div key={f.label}>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── Brief beside a sticky index ───────────────────────────────── */}
-      <Brief challenge={detail.challenge} approach={detail.approach} cs={cs} />
-
-      {/* ── Process as the app's stepper ──────────────────────────────── */}
-      <section className="cc-process pd-wrap" id="process">
-        <Reveal className="cc-process__head">
-          <p className="cc-kicker">Design Process</p>
-          <h2 className="cc-title">How we got there</h2>
+          </dl>
         </Reveal>
-        <Stepper steps={detail.process} />
       </section>
 
-      {cs && (
-        <>
-          {/* ── Features as a ledger: problem, solution, benefit ───────── */}
-          <StudySection id="features" label="Key Features" title="Built for the point of care" className="cc-study">
-            <Features cs={cs} />
-          </StudySection>
+      {/* ── The pathway ───────────────────────────────────────────────── */}
+      <div className="cc-path pd-wrap" ref={path}>
+        {cs && (
+          /* Overview and my role: the first fork, one card either side. */
+          <section className="cc-block cc-block--split" id="role">
+            <Reveal className="cc-card cc-card--l">
+              <Joint />
+              <Head kicker="Overview & Role" title="Overview" />
+              <Overview cs={cs} />
+            </Reveal>
+            <Reveal className="cc-card cc-card--r cc-card--role" delay={0.08}>
+              <Joint />
+              <StudySub>My role</StudySub>
+              <Role cs={cs} />
+            </Reveal>
+          </section>
+        )}
 
-          <StudySection
-            id="structure"
-            label="Information Architecture"
-            title="From search to letter"
-            layout="stack"
-            className="cc-study"
-          >
-            <div className="st-structure">
-              <SiteMap cs={cs} />
-              <Flows cs={cs} />
+        {/* The problem to one side, the answer to the other, and what the
+            problem meant in practice branching beneath them. */}
+        <div className="cc-block cc-block--split">
+          <section className="cc-card cc-card--l" id="challenge">
+            <Joint />
+            <Head kicker="The Problem" title="Challenge" />
+            <FadeWords text={detail.challenge} className="cc-text" />
+          </section>
+          <section className="cc-card cc-card--r" id="approach">
+            <Joint />
+            <Head kicker="The Solution" title="Approach" />
+            <FadeWords text={detail.approach} className="cc-text" />
+          </section>
+          {cs && <Problems cs={cs} className="cc-problems" />}
+        </div>
+
+        {cs && (
+          <>
+            <div className="cc-block cc-block--split">
+              <section className="cc-card cc-card--l cc-goals" id="goals">
+                <Joint />
+                <Head kicker="Project Goals" title="Goals" />
+                <Goals cs={cs} />
+              </section>
+              <section className="cc-card cc-card--r cc-research" id="research">
+                <Joint />
+                <Head kicker="Research & Discovery" title="Discovery" />
+                <Discovery cs={cs} />
+              </section>
             </div>
-          </StudySection>
-        </>
-      )}
 
-      {/* ── The screens, one strip ────────────────────────────────────── */}
-      {shots.length > 0 && <Strip shots={shots} title={detail.title} open={open} captions={cs?.captions} />}
+            {/* Three readers: the line divides into three branches. */}
+            <section className="cc-block cc-audience" id="audience">
+              <Head kicker="Target Audience" title="Audience" centre />
+              <Audience cs={cs} />
+            </section>
+          </>
+        )}
 
-      {cs && (
-        <StudySection id="system" label="Design System" title="Midnight and paper" className="cc-study">
-          <Palette cs={cs} />
-        </StudySection>
-      )}
+        {/* ── Process as a flowchart ──────────────────────────────────── */}
+        <section className="cc-block" id="process">
+          <Head kicker="Design Process" title="How we got there" centre />
+          <ol className="cc-flow">
+            {detail.process.map((step, i) => (
+              <Reveal as="li" key={step.title} className="cc-flow__step" delay={i * 0.1}>
+                <p className="cc-flow__count">
+                  <span className="cc-flow__n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  Step {i + 1} of {detail.process.length}
+                </p>
+                <h3 className="cc-flow__title">{step.title}</h3>
+                <p className="cc-flow__desc">{step.desc}</p>
+                {i < detail.process.length - 1 && (
+                  <span className="cc-flow__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 40 12" fill="none">
+                      <path d="M0 6h37M32 1l5 5-5 5" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </span>
+                )}
+              </Reveal>
+            ))}
+          </ol>
+        </section>
 
-      {/* ── Outcome ───────────────────────────────────────────────────── */}
-      <section className="cc-outcome pd-wrap" id="outcome">
-        <div className="cc-outcome__story">
-          <Reveal>
-            <p className="cc-kicker">The Impact</p>
-            <h2 className="cc-title">Outcome</h2>
-          </Reveal>
-          <FadeWords text={detail.outcome} className="cc-outcome__text" />
-          {cs && <Impact cs={cs} />}
-        </div>
-        <Reveal className="cc-outcome__side" delay={0.1}>
-          <div className="cc-outcome__app">
-            <Mark detail={detail} className="cc-outcome__mark" />
-            <span>
-              <span className="cc-outcome__name">{detail.title}</span>
-              <span className="cc-outcome__meta">
-                {detail.category} · {detail.year}
-              </span>
-            </span>
+        {cs && (
+          <>
+            {/* Features branch off the line in pairs. */}
+            <section className="cc-block cc-features" id="features">
+              <Head kicker="Key Features" title="Built for the point of care" centre />
+              <Features cs={cs} look="cards" />
+            </section>
+
+            <section className="cc-block cc-structure" id="structure">
+              <Head kicker="Information Architecture" title="From search to letter" centre />
+              <div className="st-structure">
+                <div className="cc-sheet">
+                  <SiteMap cs={cs} />
+                </div>
+                <Flows cs={cs} />
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ── Screens: four over three ────────────────────────────────── */}
+        {shots.length > 0 && (
+          <section className="cc-block cc-screens" id="screens">
+            <Head kicker="Project Screenshots" title="A look inside" centre />
+            <ul className="cc-screens__grid">
+              {shots.map((src, i) => (
+                <Reveal as="li" key={src} className="cc-screens__item" delay={(i % 4) * 0.08}>
+                  <ShotButton
+                    src={src}
+                    index={i}
+                    title={detail.title}
+                    open={open}
+                    caption={cs?.captions?.[i]}
+                    className="cc-screens__shot"
+                  />
+                  <span className="cc-screens__num" aria-hidden="true">
+                    {pad2(i + 1)} / {pad2(shots.length)}
+                  </span>
+                </Reveal>
+              ))}
+            </ul>
+            {cs && <ScreenNotes cs={cs} open={open} className="cc-sheet cc-legend" />}
+          </section>
+        )}
+
+        {cs && (
+          <section className="cc-block" id="system">
+            <Head kicker="Design System" title="Midnight and paper" centre />
+            <div className="cc-sheet cc-system">
+              <Palette cs={cs} />
+            </div>
+          </section>
+        )}
+
+        {/* ── Outcome: the summary, signed off ────────────────────────── */}
+        <section className="cc-block cc-outcome" id="outcome">
+          <Head kicker="The Impact" title="Outcome" centre />
+          <div className="cc-summary">
+            <FadeWords text={detail.outcome} className="cc-summary__text" />
+            <Reveal className="cc-summary__side" delay={0.1}>
+              <div className="cc-summary__app">
+                <Mark detail={detail} className="cc-summary__mark" />
+                <span>
+                  <span className="cc-summary__name">{detail.title}</span>
+                  <span className="cc-summary__meta">
+                    {detail.category} · {detail.year}
+                  </span>
+                </span>
+              </div>
+              <LiveStatus detail={detail} />
+              <div>
+                <p className="cc-summary__label">Made with</p>
+                <ToolTags tools={detail.tools} />
+              </div>
+              <LiveCta detail={detail} />
+            </Reveal>
+            {cs && <Impact cs={cs} className="cc-summary__impact" />}
           </div>
-          <LiveStatus detail={detail} />
-          <div>
-            <p className="cc-outcome__label">Made with</p>
-            <ToolTags tools={detail.tools} />
-          </div>
-          <LiveCta detail={detail} />
-        </Reveal>
-      </section>
+        </section>
+      </div>
     </>
   );
 }
 
-/** The app's own stepper: one segment per step, filling in turn once the
-    row is seen. */
-function Stepper({ steps }: { steps: { title: string; desc: string }[] }) {
-  const ref = useRef<HTMLOListElement>(null);
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduce) return;
-    return observeReveal(el);
-  }, [reduce]);
-
+/** A chapter's head: the decision node, the kicker, the serif title. */
+function Head({ kicker, title, centre = false }: { kicker: string; title: string; centre?: boolean }) {
   return (
-    <ol className="cc-stepper" ref={ref}>
-      {steps.map((step, i) => (
-        <li key={step.title} className="cc-step" style={{ '--d': `${i * 180}ms` } as CSSProperties}>
-          <span className="cc-step__bar" aria-hidden="true" />
-          <span className="cc-step__count">
-            Step {i + 1} of {steps.length}
-          </span>
-          <h3 className="cc-step__title">{step.title}</h3>
-          <p className="cc-step__desc">{step.desc}</p>
-        </li>
-      ))}
-    </ol>
+    <Reveal className={`cc-head ${centre ? 'cc-head--centre' : ''}`}>
+      <p className="cc-kicker">
+        <span className="cc-diamond" aria-hidden="true" />
+        {kicker}
+      </p>
+      <h2 className="cc-title">
+        <MaskWords text={title} />
+      </h2>
+    </Reveal>
   );
 }
 
-interface BriefItem {
-  id: string;
-  kicker: string;
-  title: string;
-  body?: string;
-  more?: ReactNode;
+/** The connector and node that join a card to the spine. */
+function Joint() {
+  return <span className="cc-joint" aria-hidden="true" />;
 }
 
-/** The brief, with an index that marks which part is being read: the original
-    challenge and approach, and the case study's overview, goals, discovery
-    and audience around them. */
-function Brief({ challenge, approach, cs }: { challenge: string; approach: string; cs?: CaseStudy }) {
-  const items: BriefItem[] = [
-    ...(cs
-      ? [
-          {
-            id: 'role',
-            kicker: 'Overview & Role',
-            title: 'Overview',
-            more: (
-              <>
-                <Overview cs={cs} />
-                <StudySub>My role</StudySub>
-                <Role cs={cs} />
-              </>
-            ),
-          },
-        ]
-      : []),
-    {
-      id: 'challenge',
-      kicker: 'The Problem',
-      title: 'Challenge',
-      body: challenge,
-      more: cs && <Problems cs={cs} />,
-    },
-    { id: 'approach', kicker: 'The Solution', title: 'Approach', body: approach },
-    ...(cs
-      ? [
-          { id: 'goals', kicker: 'Project Goals', title: 'Goals', more: <Goals cs={cs} /> },
-          { id: 'research', kicker: 'Research & Discovery', title: 'Discovery', more: <Discovery cs={cs} /> },
-          { id: 'audience', kicker: 'Target Audience', title: 'Audience', more: <Audience cs={cs} /> },
-        ]
-      : []),
-  ];
-  const ids = items.map((it) => it.id).join(' ');
-  const [active, setActive] = useState(items[0].id);
+/* Ticks are dashes on a circle: a dash a unit long every so many degrees,
+   drawn as wide as the tick is long. Three rings - every 2°, every 10°, every
+   90° - make the whole bezel without a line per tick. */
+const R = 186;
+const C = 2 * Math.PI * R;
+const ring = (every: number, w: number) => `${w} ${C / (360 / every) - w}`;
 
-  useEffect(() => {
-    const els = ids
-      .split(' ')
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: '-40% 0px -50% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [ids]);
-
+/** The compass bezel, with the app at its centre. */
+function Dial({ detail }: { detail: ProjectDetail }) {
   return (
-    <section className="cc-brief pd-wrap" aria-label="Brief">
-      <nav className="cc-brief__index" aria-label="Brief sections">
-        <ol>
-          {items.map((it, i) => (
-            <li key={it.id} className={active === it.id ? 'is-active' : ''}>
-              <span className="cc-brief__num">{pad2(i + 1)}</span>
-              {it.title}
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div className="cc-brief__body">
-        {items.map((it) => (
-          <article key={it.id} id={it.id} className="cc-brief__item">
-            <Reveal>
-              <p className="cc-kicker">{it.kicker}</p>
-              <h2 className="cc-title">
-                <MaskWords text={it.title} />
-              </h2>
-            </Reveal>
-            {it.body && <FadeWords text={it.body} className="cc-brief__text" />}
-            {it.more && <div className="cc-brief__more">{it.more}</div>}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/**
- * Every screen at a readable height in one horizontal strip. It scrolls and
- * snaps natively - swipe, trackpad or shift-wheel - and the buttons step it
- * one screen at a time for everyone else.
- */
-function Strip({
-  shots,
-  title,
-  open,
-  captions,
-}: {
-  shots: string[];
-  title: string;
-  open: (i: number) => void;
-  captions?: string[];
-}) {
-  const ref = useRef<HTMLUListElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-
-  const sync = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    setEdge({
-      start: el.scrollLeft <= 4,
-      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
-    });
-  }, []);
-
-  useEffect(() => {
-    sync();
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
-  }, [sync]);
-
-  const step = (dir: 1 | -1) => {
-    const el = ref.current;
-    const item = el?.querySelector('li');
-    if (!el || !item) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollBy({
-      left: dir * (item.getBoundingClientRect().width + 24),
-      behavior: reduce ? 'auto' : 'smooth',
-    });
-  };
-
-  return (
-    <section className="cc-strip cc-dark" id="screens">
-      <div className="pd-wrap cc-strip__head">
-        <Reveal>
-          <p className="cc-kicker">Project Screenshots</p>
-          <h2 className="cc-title">A look inside</h2>
-        </Reveal>
-        <div className="cc-strip__controls">
-          <button
-            type="button"
-            className="cc-strip__btn"
-            onClick={() => step(-1)}
-            disabled={edge.start}
-            aria-label="Previous screens"
-            data-cursor
-          >
-            <ChevronLeft size={18} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            className="cc-strip__btn"
-            onClick={() => step(1)}
-            disabled={edge.end}
-            aria-label="Next screens"
-            data-cursor
-          >
-            <ChevronRight size={18} strokeWidth={2} />
-          </button>
-        </div>
-      </div>
-      <ul className="cc-strip__track" ref={ref} onScroll={sync}>
-        {shots.map((src, i) => (
-          <li key={src} className="cc-strip__item">
-            <ShotButton
-              src={src}
-              index={i}
-              title={title}
-              open={open}
-              caption={captions?.[i]}
-              className="cc-strip__shot"
-            />
-            <span className="cc-strip__num" aria-hidden="true">
-              {pad2(i + 1)} / {pad2(shots.length)}
-            </span>
-            {captions?.[i] && <span className="cc-strip__cap">{captions[i]}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="cc-dial">
+      <svg className="cc-dial__face" viewBox="0 0 400 400" aria-hidden="true">
+        <circle className="cc-dial__rim" cx="200" cy="200" r="198" />
+        <g className="cc-dial__bezel">
+          <circle cx="200" cy="200" r={R} strokeWidth="7" strokeDasharray={ring(2, 0.9)} />
+          <circle
+            className="cc-dial__major"
+            cx="200"
+            cy="200"
+            r={R - 3}
+            strokeWidth="13"
+            strokeDasharray={ring(10, 1.4)}
+          />
+          <circle
+            className="cc-dial__cardinal"
+            cx="200"
+            cy="200"
+            r={R - 6}
+            strokeWidth="19"
+            strokeDasharray={ring(90, 2.2)}
+          />
+        </g>
+        <circle className="cc-dial__inner" cx="200" cy="200" r="158" />
+        <circle className="cc-dial__dots" cx="200" cy="200" r="140" strokeDasharray={`1.2 ${C * (140 / R) / 72 - 1.2}`} />
+        <path className="cc-dial__cross" d="M200 44v42M200 314v42M44 200h42M314 200h42" />
+        <path className="cc-dial__north" d="M200 22l-7 12h14z" />
+      </svg>
+      <Mark detail={detail} className="cc-dial__mark" priority />
+    </div>
   );
 }
