@@ -11,6 +11,7 @@ import {
   Reveal,
   ToolTags,
 } from '../shared';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { EASE, factsOf, pad2, type CaseProps } from '../utils';
 import {
   Audience,
@@ -56,7 +57,15 @@ const WALK_NARROW = [
   [9.5, 1.5],
 ];
 
-function Walk({ points, rows, className }: { points: number[][]; rows: number; className: string }) {
+function Walk({
+  points,
+  rows,
+  className,
+}: {
+  points: number[][];
+  rows: number;
+  className: string;
+}) {
   return (
     <svg
       className={`pn-walk ${className}`}
@@ -133,6 +142,7 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
   const facts = [...factsOf(detail), { label: 'Year', value: detail.year }];
   const cs = detail.caseStudy;
   const reduce = useReducedMotion();
+  const tray = useMediaQuery('(max-width: 599px)');
 
   /* Plots are numbered in the order they are read; the brief's plots only
      appear with a case study, so the count follows what is on the page. */
@@ -232,7 +242,7 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
             </Plot>
 
             <Plot id="research" no={no()} span="7" className="pn-research">
-              <Head kicker="Research & Discovery" title="Discovery" />
+              <Head kicker="Background" title="Product context" />
               <div className="pn-study">
                 <Discovery cs={cs} />
               </div>
@@ -253,9 +263,22 @@ export default function Pinion({ detail, back, issue }: CaseProps) {
         <Reveal>
           <Head kicker="Design Process" title="How we got there" />
         </Reveal>
-        <ol className="pn-cores">
+        {/* A tray that swipes on a phone, so there it takes focus and the arrow
+            keys. Cards enter as soon as any of them shows: the edge of the next
+            one is what says there is more. */}
+        <ol
+          className="pn-cores"
+          tabIndex={tray ? 0 : undefined}
+          aria-label={tray ? 'Design process, scrolls sideways' : undefined}
+        >
           {detail.process.map((step, i) => (
-            <Reveal as="li" key={step.title} className="pn-core" delay={i * 0.08}>
+            <Reveal
+              as="li"
+              key={step.title}
+              className="pn-core"
+              delay={tray ? 0 : i * 0.08}
+              amount={tray ? 0 : undefined}
+            >
               <span className="pn-core__tube" aria-hidden="true">
                 <motion.span
                   className="pn-core__soil"

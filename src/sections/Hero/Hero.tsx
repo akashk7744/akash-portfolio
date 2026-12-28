@@ -8,6 +8,7 @@ import type { LanyardProps } from '@/components/Lanyard';
    which would drag the whole badge into the main bundle. */
 import { canRunLanyard, preloadLanyardAssets } from '@/components/Lanyard/assets';
 import LanyardBoundary from '@/components/Lanyard/LanyardBoundary';
+import { glide } from '@/utils/motion';
 import './Hero.css';
 
 const TITLE_LINES = ['Crafting', 'Digital', 'Experiences', 'That', 'Matter'];
@@ -219,11 +220,11 @@ export default function Hero() {
   }, [theme, reducedMotion]);
 
   const scrollTo = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: glide() });
   }, []);
 
   const scrollToFooter = useCallback(() => {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    window.scrollTo({ top: document.body.scrollHeight, behavior: glide() });
   }, []);
 
   return (

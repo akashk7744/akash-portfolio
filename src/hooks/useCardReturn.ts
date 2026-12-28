@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /* Link state for the two directions of a card visit. Opening a card carries the
@@ -13,7 +12,7 @@ export interface CardOrigin {
 }
 
 export interface CardReturn {
-  /** Slug of the card to scroll back to on arrival. */
+  /** Slug of the card to scroll back to on arrival (see ScrollManager). */
   restoreCard?: string;
 }
 
@@ -24,33 +23,3 @@ export function useCardOrigin(): CardOrigin {
   return (state as CardOrigin | null) ?? {};
 }
 
-/**
- * On a page that renders project cards: if we arrived here from a detail page's
- * back link, scroll to the card that was opened instead of landing at the top.
- */
-export function useCardScrollRestore() {
-  const { state } = useLocation();
-  const card = (state as CardReturn | null)?.restoreCard;
-
-  useEffect(() => {
-    if (!card) return;
-
-    /* Two frames: the first lets the route paint, the second lets the grid
-       settle at its final height before we measure the card. */
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => {
-        const el = document.getElementById(cardDomId(card));
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const top = rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
-        window.scrollTo({ top: Math.max(top, 0), behavior: 'auto' });
-      });
-    });
-
-    return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
-    };
-  }, [card]);
-}

@@ -5,7 +5,7 @@ import './Experience.css';
 const STATS = [
   { value: '3+', label: 'Years Experience' },
   { value: '1', label: 'Company' },
-  { value: '20+', label: 'Projects Delivered' },
+  { value: '9', label: 'Live Products' },
 ];
 
 export default function Experience() {

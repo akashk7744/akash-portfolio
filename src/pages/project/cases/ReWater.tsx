@@ -133,7 +133,7 @@ export default function ReWater({ detail, back, issue, open }: CaseProps) {
         <section className="rw-sec pd-wrap" id="goals">
           <Head kicker="Project Goals" title="What it should do" />
           <Goals cs={cs} />
-          <StudySub id="research">Research &amp; discovery</StudySub>
+          <StudySub id="research">Product context</StudySub>
           <Discovery cs={cs} />
           <StudySub id="audience">Who it’s for</StudySub>
           <Audience cs={cs} />

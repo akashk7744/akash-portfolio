@@ -38,6 +38,9 @@ import './CultureMax.css';
    a board of tiles; the process is a winding path of four squares; the
    outcome is the winner's tile, edged in gold. Loud, but one idea a section. */
 
+const MARK_SIZES =
+  '(min-width: 2200px) 492px, (min-width: 1600px) 370px, (min-width: 700px) 25vw, 33vw';
+
 export default function CultureMax({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = [...factsOf(detail), { label: 'Year', value: detail.year }];
@@ -59,7 +62,7 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
         <div className="cm-hero__grid">
           <Enter className="cm-tile cm-tile--teal cm-hero__piece" delay={0.1} y={30}>
             <span className="cm-hero__dots" aria-hidden="true" />
-            <Mark detail={detail} priority className="cm-hero__mark" />
+            <Mark detail={detail} priority className="cm-hero__mark" sizes={MARK_SIZES} />
           </Enter>
 
           <div className="cm-tile cm-tile--blue cm-hero__card">
@@ -164,7 +167,7 @@ export default function CultureMax({ detail, back, issue, open }: CaseProps) {
           </Reveal>
           <div className="cm-goals__more">
             <div className="cm-research">
-              <StudySub id="research">Research &amp; discovery</StudySub>
+              <StudySub id="research">Product context</StudySub>
               <Discovery cs={cs} />
             </div>
             <div className="cm-players">

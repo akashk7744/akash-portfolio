@@ -1,5 +1,6 @@
-import { useState, useCallback, useEffect, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useCallback, useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { Check } from 'lucide-react';
+import Picture from '@/components/Picture';
 import { PROJECT_TYPES } from '@/data/contact';
 import type { ContactFormData } from '@/types';
 import './Contact.css';
@@ -23,6 +24,8 @@ const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 type Reply = { success?: boolean; message?: string } | null;
+
+const OFFLINE = 'Your message could not be sent. Please check your connection and try again.';
 
 /* Resolves only once the enquiry has actually gone; throws with a message a
    visitor can read otherwise. */
@@ -66,6 +69,8 @@ async function sendEnquiry(form: ContactFormData): Promise<void> {
       project: form.project,
       message: form.message,
     }),
+  }).catch(() => {
+    throw new Error(OFFLINE);
   });
   const data = (await fallback.json().catch(() => null)) as Reply;
   if (!fallback.ok || !data?.success) {
@@ -85,6 +90,8 @@ export default function Contact() {
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target;
+      // `required` is satisfied by spaces alone; the mail service is not
+      e.target.setCustomValidity(value && !value.trim() ? 'Please fill in this field.' : '');
       setForm((f) => ({ ...f, [name]: value }));
     },
     [],
@@ -104,7 +111,12 @@ export default function Contact() {
       setStatus('sending');
       setError('');
       try {
-        await sendEnquiry(form);
+        await sendEnquiry({
+          ...form,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        });
         /* Clear only once it has actually gone. The old handler cleared on
            submit, so anything that failed took the visitor's message with it. */
         setForm(INITIAL_FORM);
@@ -120,6 +132,14 @@ export default function Contact() {
     },
     [form, status, botcheck],
   );
+
+  /* The button that had focus goes when the form is replaced; its container
+     stays through both, so focus waits there instead of dropping to the top of
+     the page. */
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === 'sent') wrapRef.current?.focus({ preventScroll: true });
+  }, [status]);
 
   /* Hand the form back after a beat, the way it did before. */
   useEffect(() => {
@@ -137,7 +157,7 @@ export default function Contact() {
           outweighs everything above it, so it loads lazily rather than
           competing with the fold. */}
       <div className="contact__bg" aria-hidden="true">
-        <img src="/contact-banner.webp" alt="" loading="lazy" decoding="async" />
+        <Picture src="/contact-banner.webp" sizes="100vw" alt="" loading="lazy" decoding="async" />
         <div className="contact__bg-scrim" />
       </div>
 
@@ -160,14 +180,14 @@ export default function Contact() {
           </h2>
         </div>
 
-        <div className="contact__form-wrap" data-reveal>
+        <div className="contact__form-wrap" ref={wrapRef} tabIndex={-1} data-reveal>
           {status === 'sent' ? (
             <div className="contact__success" role="status">
               <div className="contact__success-icon">
                 <Check size={32} strokeWidth={2.5} />
               </div>
               <h3>Message sent</h3>
-              <p>I'll get back to you within few moments.</p>
+              <p>I'll get back to you as soon as I can.</p>
             </div>
           ) : (
             <form className="contact__form" onSubmit={handleSubmit}>

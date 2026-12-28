@@ -223,10 +223,6 @@
   letter-spacing: -0.045em;
   color: var(--iv-blue);
 }
-.iv-hero__word {
-  margin-right: 0;
-}
-
 /* Narrower than the one line needs: stacked at the hump, like the logo. */
 @media (max-width: 1023px) {
   .iv-hero__title {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PROJECTS } from '@/data/projects';
@@ -45,11 +45,27 @@ function PagerLink({ project, dir }: { project: (typeof PROJECTS)[number]; dir: 
 /** Wraps at both ends: with nine case studies in a loop there is no last page. */
 export default function Pager({ slug }: { slug: string }) {
   const here = CASE_STUDIES.findIndex((project) => project.slug === slug);
-  if (here === -1 || CASE_STUDIES.length < 2) return null;
-
   const count = CASE_STUDIES.length;
   const prev = CASE_STUDIES[(here - 1 + count) % count];
   const next = CASE_STUDIES[(here + 1) % count];
+
+  /* Fetch the two case studies this can lead to once the page has gone quiet,
+     so following either link opens it straight away. */
+  useEffect(() => {
+    if (here === -1 || count < 2) return;
+    const warm = () => {
+      CASES[next.slug].preload();
+      CASES[prev.slug].preload();
+    };
+    if (!window.requestIdleCallback) {
+      const t = window.setTimeout(warm, 2000);
+      return () => window.clearTimeout(t);
+    }
+    const id = window.requestIdleCallback(warm, { timeout: 4000 });
+    return () => window.cancelIdleCallback(id);
+  }, [here, count, next, prev]);
+
+  if (here === -1 || count < 2) return null;
 
   return (
     <nav className="pd-pager" aria-label="More projects">

@@ -184,7 +184,7 @@ export default function Soul33({ detail, back, issue, open }: CaseProps) {
           <div className="sl-goals">
             <Goals cs={cs} />
           </div>
-          <StudySub id="research">Research &amp; discovery</StudySub>
+          <StudySub id="research">Product context</StudySub>
           <div className="sl-discovery">
             <Discovery cs={cs} />
           </div>

@@ -48,6 +48,9 @@ import './YokeYoga.css';
    first light to dusk, the screens run past as a reel, and the outcome is a
    parchment card held on saffron as the sun goes down. */
 
+const PANO_SIZES =
+  '(min-width: 2200px) 405px, (min-width: 1200px) 300px, (min-width: 481px) 256px, 45vw';
+
 export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = factsOf(detail);
@@ -115,6 +118,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
                   open={open}
                   priority
                   caption={cs?.captions?.[0]}
+                  sizes={PANO_SIZES}
                   className="yk-pano__half"
                 />
                 <ShotButton
@@ -124,6 +128,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
                   open={open}
                   priority
                   caption={cs?.captions?.[1]}
+                  sizes={PANO_SIZES}
                   className="yk-pano__half"
                 />
               </Enter>
@@ -156,7 +161,7 @@ export default function YokeYoga({ detail, back, issue, open }: CaseProps) {
 
           {/* ── In: what the research found, and who it is for ────────── */}
           <section id="research" className="yk-sec yk-spread pd-wrap">
-            <Head kicker="Research & Discovery" title="Where the design started" className="yk-spread__full" />
+            <Head kicker="Product context" title="Where the design started" className="yk-spread__full" />
             <Reveal className="yk-discovery">
               <Discovery cs={cs} />
             </Reveal>

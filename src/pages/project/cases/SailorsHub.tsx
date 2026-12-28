@@ -41,6 +41,9 @@ import './SailorsHub.css';
    soundings taken, who is on board; then the screens on the horizon, the
    route plotted on a chart, and landfall. */
 
+const MARK_SIZES = '(min-width: 2200px) 573px, (min-width: 1000px) 430px, 233px';
+const SHOT_SIZES = '(min-width: 2200px) 370px, 280px';
+
 export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const cs = detail.caseStudy;
@@ -85,7 +88,7 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
             <span className="sh-sonar" aria-hidden="true">
               <span className="sh-sonar__ping" />
             </span>
-            <Mark detail={detail} className="sh-porthole" priority />
+            <Mark detail={detail} className="sh-porthole" priority sizes={MARK_SIZES} />
           </Enter>
         </div>
 
@@ -141,7 +144,7 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
           <Chapter id="goals" no={no()} kicker="The Heading" title="Goals" className="sh-goals">
             <Goals cs={cs} />
           </Chapter>
-          <Chapter id="research" no={no()} kicker="Soundings" title="Discovery" className="sh-soundings">
+          <Chapter id="research" no={no()} kicker="Soundings" title="Product context" className="sh-soundings">
             <Discovery cs={cs} />
           </Chapter>
           <Chapter id="audience" no={no()} kicker="On Board" title="Audience" className="sh-manifest">
@@ -168,6 +171,7 @@ export default function SailorsHub({ detail, back, issue, open }: CaseProps) {
                     open={open}
                     caption={cs?.captions?.[i]}
                     className="sh-horizon__shot"
+                    sizes={SHOT_SIZES}
                   />
                   <span className="sh-horizon__num" aria-hidden="true">
                     {pad2(i + 1)}

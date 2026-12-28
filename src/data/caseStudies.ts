@@ -27,7 +27,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     ],
     role: {
       summary:
-        'I was the UI/UX designer on SailorsHUB, working from the first mapping of the seafarer journey through to developer handoff.',
+        'I was the sole UI/UX designer on SailorsHUB, working from the first mapping of the seafarer journey through to developer handoff.',
       items: [
         'Mapped the seafarer journey across job hunting, networking and document management, for crew and for hiring companies.',
         'Structured the app into connected spaces: profile and résumé, jobs, groups, the Day Room and document tracking.',
@@ -148,8 +148,6 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     ],
     impact: [
       { value: '5.0★', label: 'App Store rating, from 13 ratings', source: 'App Store, Dec 2026' },
-      { value: '2', label: 'Stores: App Store and Google Play', source: 'Store listings' },
-      { value: 'v1.9', label: 'Phone number now fills itself in job applications', source: 'App Store version notes' },
     ],
     quotes: [
       {
@@ -180,7 +178,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Seller', value: 'Gaia Chinniah Consultancy Ltd' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on Soul33, responsible for its structure, visual language and core flows.',
+      summary: 'I was the sole UI/UX designer on Soul33, responsible for its structure, visual language and core flows.',
       items: [
         'Organised the content library (meditations, teachings, magazine, oracle and community) into a calm navigation.',
         'Designed the lunar-phase mood tracking and the daily touchpoints that make the app part of a routine.',
@@ -299,7 +297,6 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     ],
     impact: [
       { value: '4.8★', label: 'App Store rating, from 14 ratings', source: 'App Store, Dec 2026' },
-      { value: '4.0.6', label: 'Current App Store version', source: 'App Store version history' },
     ],
     learnings: [
       'Calm is built from restraint: one white card per screen, generous spacing and a soft palette.',
@@ -320,7 +317,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Publisher', value: 'Yoke Yoga LLC' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on Yoke Yoga, from the short-video concept to the component system.',
+      summary: 'I was the sole UI/UX designer on Yoke Yoga, from the short-video concept to the component system.',
       items: [
         'Reframed yoga instruction as short, scrollable video to lower the barrier to a daily practice.',
         'Designed the vertical video feed and its interactions.',
@@ -440,7 +437,6 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     ],
     impact: [
       { value: '4.6★', label: 'Google Play rating, from 30 reviews', source: 'Google Play, Dec 2026' },
-      { value: '1K+', label: 'Downloads on Google Play', source: 'Google Play, Dec 2026' },
     ],
     learnings: [
       'A familiar pattern, the vertical feed, carried the newest idea in the product: yoga as a short daily habit.',
@@ -461,7 +457,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Developer', value: 'Plataforma Asia' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on RE Water, from mapping how the utility is used to Android handoff.',
+      summary: 'I was the sole UI/UX designer on RE Water, from mapping how the utility is used to Android handoff.',
       items: [
         'Mapped how customers consume and pay for AWG water.',
         'Designed real-time consumption metering, the payment gateway and invoice generation as clear flows.',
@@ -563,7 +559,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Account: resources, wallet, analytics, invoices and support',
       'Wallet: balance, top-up and transaction history',
     ],
-    impact: [{ value: 'Android', label: 'Published on Google Play', source: 'Google Play listing' }],
+    impact: [],
     learnings: [
       'An unfamiliar technology earns trust through familiar patterns: balances, meters and receipts.',
       'Illustrating each resource made abstract hardware feel tangible.',
@@ -583,7 +579,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Account', value: 'Free to start' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on LandRecords.ai, focused on making GIS approachable.',
+      summary: 'I was the sole UI/UX designer on LandRecords.ai, focused on making GIS approachable.',
       items: [
         'Identified where existing GIS tools overwhelm non-expert users.',
         'Designed the drawing tools and the hierarchical data model.',
@@ -684,7 +680,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         benefit: 'Work reaches stakeholders in the format they need.',
       },
     ],
-    impact: [{ value: 'Web', label: 'Live at landrecords.ai, with free sign-up', source: 'landrecords.ai' }],
+    impact: [],
     learnings: [
       'Hiding complexity is mostly about order: draw first, structure later, style last.',
       'Generic tools need a strong data model so the interface can stay simple.',
@@ -704,7 +700,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Plans', value: 'Free to Visionary' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on IntrinsicValue.ai, turning a broad analytical toolkit into a workspace.',
+      summary: 'I was the sole UI/UX designer on IntrinsicValue.ai, turning a broad analytical toolkit into a workspace.',
       items: [
         'Split a large feature set into value-investor and momentum-investor journeys plus shared tools.',
         'Designed the dashboards, rankings and financial data views.',
@@ -745,7 +741,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     audience: [
       { name: 'Value investors', need: 'Intrinsic value, financial statements, ratios and margin of safety.' },
       { name: 'Momentum investors', need: 'Trend rankings, technical strategies, charting and alerts.' },
-      { name: 'Investors learning the market', need: 'A free tier and a leaderboard to compare strategies.' },
+      { name: 'Investors learning the market', need: 'A free tier and a leaderboard that ranks stocks by return.' },
     ],
     structure: {
       root: 'IntrinsicValue.ai',
@@ -808,8 +804,8 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       },
       {
         name: 'Leaderboard',
-        problem: 'Hard to know which approaches work.',
-        solution: 'A ranked leaderboard of strategies.',
+        problem: 'Hard to see which stocks have performed best.',
+        solution: 'A leaderboard that ranks stocks by absolute return over a chosen period.',
         benefit: 'Investors learn by comparison, on facts.',
       },
     ],
@@ -819,9 +815,9 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Each FTSM strategy with an active toggle, its time to execute and the days it repeats on.',
       'Today’s and historical alerts, each with an order type and quantity to confirm.',
       'Technical strategies, managed beside FTSM ones under the same two tabs.',
-      'Strategies ranked in one table.',
+      'Stocks ranked by absolute return over a chosen period.',
     ],
-    impact: [{ value: '4', label: 'Plans, from Free to Visionary', source: 'intrinsicvalue.ai pricing' }],
+    impact: [],
     learnings: [
       'In a data product, restraint in colour is a feature: green and red mean change and nothing else.',
       'Splitting by investor type, not by data type, made a large toolkit navigable.',
@@ -841,7 +837,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Client', value: 'SoilDX' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on Pinion, from sign-in to the structure of a data-heavy workspace.',
+      summary: 'I was the sole UI/UX designer on Pinion, from sign-in to the structure of a data-heavy workspace.',
       items: [
         'Designed a clear, secure sign-in with email and password, or SSO.',
         'Organised soil and land data into a navigable hierarchy.',
@@ -936,7 +932,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         benefit: 'Screens stay consistent as modules are added.',
       },
     ],
-    impact: [{ value: 'Web', label: 'In use at pinionfe.soildx.com', source: 'Live site' }],
+    impact: [],
     learnings: [
       'In a multi-module tool, colour can carry orientation: each module’s accent says where you are.',
       'Writing password rules up front prevents the error before it happens.',
@@ -956,7 +952,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Publisher', value: 'EC Infosolutions Pvt. Ltd.' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on Culture Max, from game concept to Android prototype.',
+      summary: 'I was the sole UI/UX designer on Culture Max, from game concept to Android prototype.',
       items: [
         'Shaped card-based puzzles and script-identification play.',
         'Designed the daily challenges and leaderboards that keep players returning.',
@@ -1066,10 +1062,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Guess the Script: choose the script of a sentence',
       'Guess the Gender',
     ],
-    impact: [
-      { value: '1K+', label: 'Downloads on Google Play', source: 'Google Play, Dec 2026' },
-      { value: '2', label: 'Stores: Google Play and the App Store', source: 'Store listings' },
-    ],
+    impact: [],
     learnings: [
       'Simple controls (drag, pick or type) let one game work across a very wide age range.',
       'A daily, dated challenge gives a reason to return that a static game doesn’t have.',
@@ -1089,7 +1082,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Privacy', value: 'Data not collected' },
     ],
     role: {
-      summary: 'I was the UI/UX designer on Clinical Compass MD, focused on speed, trust and clarity at the point of care.',
+      summary: 'I was the sole UI/UX designer on Clinical Compass MD, focused on speed, trust and clarity at the point of care.',
       items: [
         'Mapped the clinician workflow at the point of care.',
         'Designed the secure physician authentication flow and privacy-first patterns.',
@@ -1203,10 +1196,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Results: evidence-based recommendations',
       'Appeal letter: pre-filled and ready to send',
     ],
-    impact: [
-      { value: '20+', label: 'Medical specialties covered', source: 'App Store screenshots' },
-      { value: 'None', label: 'Data collected, as declared', source: 'App Store privacy label' },
-    ],
+    impact: [],
     learnings: [
       'At the point of care, speed comes from structure: search, a stepper and tabs, rather than long text.',
       'Trust is visible design work: authentication, citations and privacy all show on screen.',

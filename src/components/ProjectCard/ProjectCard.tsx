@@ -2,7 +2,9 @@ import { memo, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import WalletCard from './WalletCard';
 import { cardDomId } from '@/hooks/useCardReturn';
+import Picture from '@/components/Picture';
 import type { Project } from '@/types';
+import { LOGO_SIZES } from './sizes';
 import './ProjectCard.css';
 
 interface ProjectCardProps {
@@ -56,7 +58,12 @@ const ProjectCard = memo(function ProjectCard({ project }: ProjectCardProps) {
         <span className="folder-card__back" aria-hidden="true" />
 
         <span className={`folder-card__logo folder-card__logo--${project.imageType}`}>
-          <img src={project.image} alt={`${project.title} logo`} loading="lazy" />
+          <Picture
+            src={project.image}
+            sizes={LOGO_SIZES}
+            alt={`${project.title} logo`}
+            loading="lazy"
+          />
         </span>
 
         {/* The front is the glass. It sits over the logo tile, so the tile's colour

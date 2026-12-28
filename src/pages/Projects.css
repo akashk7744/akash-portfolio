@@ -186,8 +186,8 @@
    .projects-hero keeps its light-theme palette in dark mode (see index.css).
    Panel rust measured 4.2:1 on it for the small eyebrow and the back link's
    hover, and the intro at 55% cream 5.6:1 - body copy, so lifted to 8.6:1. */
-:root[data-theme='dark'] .projects-hero__eyebrow,
-:root[data-theme='dark'] .projects-hero__back:hover {
+.projects-hero .projects-hero__eyebrow,
+.projects-hero .projects-hero__back:hover {
   color: var(--rust-text);
 }
 :root[data-theme='dark'] .projects-hero__intro {
@@ -201,4 +201,15 @@
   .projects-hero__eyebrow {
     font-size: 0.75rem;
   }
+}
+
+/* Names the grid for assistive tech and keeps the heading levels in order; the
+   page title already says it on screen. */
+.projects-grid__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

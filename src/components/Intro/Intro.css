@@ -15,7 +15,7 @@ html.intro-open body {
   place-items: center;
   background: var(--ink);
   will-change: transform;
-  transition: transform 0.95s var(--ease-expo);
+  transition: transform 0.5s var(--ease-expo);
 }
 
 .intro--out {
@@ -30,8 +30,8 @@ html.intro-open body {
   min-width: 0;
   max-width: 100%;
   transition:
-    opacity 0.45s ease,
-    transform 0.6s var(--ease-expo);
+    opacity 0.25s ease,
+    transform 0.5s var(--ease-expo);
 }
 
 .intro--out .intro__inner {
@@ -48,7 +48,7 @@ html.intro-open body {
   color: var(--rust);
   margin-bottom: 1.8rem;
   opacity: 0;
-  animation: intro-fade 0.7s var(--ease-expo) 0.1s forwards;
+  animation: intro-fade 0.35s var(--ease-expo) forwards;
 }
 
 .intro__name {
@@ -75,7 +75,7 @@ html.intro-open body {
 .intro__line > span {
   display: block;
   transform: translateY(110%);
-  animation: intro-rise 1.05s var(--ease-expo) forwards;
+  animation: intro-rise 0.5s var(--ease-expo) forwards;
 }
 
 .intro__dot {
@@ -89,7 +89,7 @@ html.intro-open body {
   margin: 2.6rem auto 0;
   background: rgba(245, 240, 232, 0.14);
   opacity: 0;
-  animation: intro-fade 0.6s var(--ease-expo) 0.45s forwards;
+  animation: intro-fade 0.25s var(--ease-expo) forwards;
 }
 
 .intro__bar-fill {
@@ -100,7 +100,7 @@ html.intro-open body {
   transform-origin: left center;
   /* Slow at both ends, quick through the middle - a flat linear sweep reads as
      a timer, this reads as something actually loading. */
-  animation: intro-fill 1.9s cubic-bezier(0.62, 0.02, 0.2, 1) 0.35s forwards;
+  animation: intro-fill 0.55s cubic-bezier(0.62, 0.02, 0.2, 1) 0.05s forwards;
 }
 
 @keyframes intro-fade {

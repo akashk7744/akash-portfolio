@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, Scan } from 'lucide-react';
 import type { ProjectDetail } from '@/types';
 import { EASE, liveWhere, type BackTarget } from './utils';
 import { observeReveal } from '@/hooks/useReveal';
+import Picture from '@/components/Picture';
 
 /* ────────────────────────────────────────────────────────────────────────────
    The shared layer every case study is composed from.
@@ -19,8 +20,8 @@ import { observeReveal } from '@/hooks/useReveal';
 
 /**
  * Words rise out of a clipped line box - the site's signature entrance. The
- * split words are hidden from assistive tech and the intact string restored
- * via aria-label. The observer watches the unclipped wrapper: each word parks
+ * split words are hidden from assistive tech and the intact string set
+ * beside them for it to read. The observer watches the unclipped wrapper: each word parks
  * below its own overflow-hidden box, where an observer on the word would see a
  * ratio of zero forever.
  */
@@ -42,7 +43,8 @@ export function MaskWords({
   if (reduce) return <span className={className}>{text}</span>;
 
   return (
-    <span ref={ref} className={className} aria-label={text}>
+    <span ref={ref} className={className}>
+      <span className="pd-sr">{text}</span>
       {text.split(' ').map((word, i) => (
         <span className="pd-word" key={`${word}-${i}`} aria-hidden="true">
           <motion.span
@@ -76,7 +78,8 @@ export function FadeWords({ text, className }: { text: string; className?: strin
   if (reduce) return <p className={className}>{text}</p>;
 
   return (
-    <p ref={ref} className={`pd-fadewords ${className ?? ''}`} aria-label={text}>
+    <p ref={ref} className={`pd-fadewords ${className ?? ''}`}>
+      <span className="pd-sr">{text}</span>
       {text.split(' ').map((word, i) => (
         <span
           className="pd-fadeword"
@@ -97,6 +100,7 @@ export function Reveal({
   className,
   delay = 0,
   y = 28,
+  amount = 0.2,
   as = 'div',
   style,
 }: {
@@ -104,6 +108,8 @@ export function Reveal({
   className?: string;
   delay?: number;
   y?: number;
+  /** How much of the block has to be on screen before it enters. */
+  amount?: number;
   as?: 'div' | 'li' | 'figure' | 'header' | 'article';
   style?: CSSProperties;
 }) {
@@ -116,7 +122,7 @@ export function Reveal({
       style={style}
       initial={reduce ? undefined : { opacity: 0, y }}
       whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount }}
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
       {children}
@@ -253,6 +259,21 @@ export function ToolTags({ tools, className }: { tools: string[]; className?: st
   );
 }
 
+/* How wide a phone screenshot is drawn on almost every page: about 240px, a
+   third more on screens past 2200px, where the root font size steps up. */
+const SHOT_SIZES = '(min-width: 2200px) 340px, 240px';
+
+/* The page draws a reduced copy of each screenshot; the lightbox opens the
+   original. It is asked for as soon as a mouse or keyboard focus reaches the
+   button, so it is on its way before the click. Not on touch, where a finger
+   on a screenshot is more often scrolling past it than opening it. */
+const warmed = new Set<string>();
+function warm(src: string) {
+  if (warmed.has(src)) return;
+  warmed.add(src);
+  new Image().src = src;
+}
+
 /**
  * A screenshot that opens the lightbox. Every composition frames its screens
  * differently, but they all open the same way, with the same hover cue - so
@@ -266,6 +287,7 @@ export function ShotButton({
   className,
   caption,
   priority = false,
+  sizes = SHOT_SIZES,
   style,
 }: {
   src: string;
@@ -276,6 +298,8 @@ export function ShotButton({
   /** Names the screen when the composition knows what it shows. */
   caption?: string;
   priority?: boolean;
+  /** How wide the composition draws the screen, where it isn't SHOT_SIZES. */
+  sizes?: string;
   style?: CSSProperties;
 }) {
   const label = caption ? `${title} - ${caption}` : `${title} screen ${index + 1}`;
@@ -284,11 +308,14 @@ export function ShotButton({
       type="button"
       className={`pd-shotbtn ${className ?? ''}`}
       onClick={() => open(index)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && warm(src)}
+      onFocus={() => warm(src)}
       style={style}
       data-cursor
     >
-      <img
+      <Picture
         src={src}
+        sizes={sizes}
         alt={label}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
@@ -309,16 +336,20 @@ export function Mark({
   className,
   decorative = false,
   priority = false,
+  sizes = '(min-width: 2200px) 130px, 96px',
 }: {
   detail: ProjectDetail;
   className?: string;
   decorative?: boolean;
   priority?: boolean;
+  /** How wide the composition draws the mark, where it isn't a small tile. */
+  sizes?: string;
 }) {
   return (
     <span className={`pd-mark pd-mark--${detail.imageType} ${className ?? ''}`}>
-      <img
+      <Picture
         src={detail.image}
+        sizes={sizes}
         alt={decorative ? '' : `${detail.title} logo`}
         fetchPriority={priority ? 'high' : undefined}
         loading={priority ? 'eager' : 'lazy'}

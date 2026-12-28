@@ -1,10 +1,13 @@
+import { Pause, Play } from 'lucide-react';
 import { Fragment, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Testimonial } from '@/types';
 import { TESTIMONIALS } from '@/data/testimonials';
 import './Testimonials.css';
 
-const AUTOPLAY_MS = 3000;
+/* The quotes run to 36 words, about nine seconds' reading. */
+const AUTOPLAY_MS = 9000;
 
 /* Groups the quote into the visual lines the browser actually renders, so each one can be
    masked and revealed on its own. Measured off a hidden copy of the words; re-measured on
@@ -89,8 +92,11 @@ function Quote({ testimonial, active }: { testimonial: Testimonial; active: bool
 
 export default function Testimonials() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView({ threshold: 0.15, triggerOnce: true });
+  // held while the pointer or focus is on the block; stopped by the button
+  const [held, setHeld] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { ref, inView } = useInView({ threshold: 0.15 });
 
   const handleDotClick = useCallback((i: number) => {
     setActive(i);
@@ -116,15 +122,15 @@ export default function Testimonials() {
     setActive((prev) => (prev + (dx < 0 ? 1 : -1) + n) % n);
   };
 
-  // Auto-advance once in view; resets when `active` changes (e.g. on manual dot click)
+  // Auto-advance while in view - off screen there is no one to turn the page for; resets when `active` changes (e.g. on manual dot click)
   // and holds while the reader is hovering or tabbing through the block.
   useEffect(() => {
-    if (!inView || paused) return;
+    if (!inView || held || stopped || reduce) return;
     const id = setInterval(() => {
       setActive((prev) => (prev + 1) % TESTIMONIALS.length);
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [inView, active, paused]);
+  }, [inView, active, held, stopped, reduce]);
 
   return (
     <section className="testimonials" ref={ref}>
@@ -143,10 +149,10 @@ export default function Testimonials() {
       <div
         className="testimonials__body"
         data-reveal
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
       >
         <div
           className="testimonials__quote-wrap"
@@ -159,18 +165,29 @@ export default function Testimonials() {
           ))}
         </div>
 
-        <div className="testimonials__nav" role="tablist">
+        <div className="testimonials__nav" role="group" aria-label="Choose a testimonial">
           {TESTIMONIALS.map((_, i) => (
             <button
               key={i}
               className={`testimonials__dot ${i === active ? 'active' : ''}`}
               onClick={() => handleDotClick(i)}
               aria-label={`Testimonial ${i + 1}`}
-              role="tab"
-              aria-selected={i === active}
+              aria-current={i === active ? 'true' : undefined}
               data-cursor
             />
           ))}
+          {/* nothing plays by itself under reduced motion, so nothing to pause */}
+          {!reduce && (
+            <button
+              type="button"
+              className="testimonials__pause"
+              onClick={() => setStopped((s) => !s)}
+              aria-label={stopped ? 'Play testimonials' : 'Pause testimonials'}
+              data-cursor
+            >
+              {stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+            </button>
+          )}
         </div>
       </div>
     </section>

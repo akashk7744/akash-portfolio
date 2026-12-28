@@ -171,6 +171,11 @@
   transform: translateY(calc(-100% - var(--nav-inset) - 0.5rem));
 }
 
+/* Tabbing into the bar brings it back, or focus would sit off the screen. */
+.nav--hidden:has(:focus-visible) {
+  transform: none;
+}
+
 /* Once the page is under it the glass turns to frost, so the bar separates from
    busy content. It used to stay ~80% see-through with the colours behind it
    boosted to 210% - fine over flat cream, but scrolled over a bright project
@@ -285,6 +290,7 @@
   background: var(--cream);
 }
 .nav--dark .nav__social {
+  background: #1f1d1a;
   border-color: rgba(245, 240, 232, 0.28);
 }
 .nav--dark .nav__socials {
@@ -439,6 +445,9 @@
   justify-content: center;
   border-radius: 50%;
   color: var(--ink);
+  /* Solid, not glass: the badge's dark strap hangs behind the bar on the home
+     page, and showed through the icons it passed. */
+  background: var(--cream);
   border: 1px solid rgba(140, 130, 114, 0.35);
   transition:
     color 0.3s var(--ease-expo),
@@ -474,6 +483,28 @@
   background: var(--rust);
   border-color: var(--rust);
   transform: translateY(-2px);
+}
+
+/* The résumé is what a recruiter comes for, so it carries its name where the
+   bar has room for it. */
+.nav__social-label {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (min-width: 1180px) {
+  .nav__social:has(.nav__social-label) {
+    width: auto;
+    gap: 0.4rem;
+    padding-inline: 0.7rem 0.85rem;
+    border-radius: 62.4375rem;
+  }
+  .nav__social-label {
+    display: block;
+  }
 }
 
 .nav__social-monogram {
@@ -697,6 +728,7 @@
   width: 3.5rem;
   height: 3.5rem;
   color: var(--cream);
+  background: transparent;
   border-color: rgba(245, 240, 232, 0.28);
 }
 
@@ -706,7 +738,29 @@
   height: 1.3rem;
 }
 
-.nav__social--mobile .nav__social-monogram {
+.nav__social--mobile /* The résumé is what a recruiter comes for, so it carries its name where the
+   bar has room for it. */
+.nav__social-label {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (min-width: 1180px) {
+  .nav__social:has(.nav__social-label) {
+    width: auto;
+    gap: 0.4rem;
+    padding-inline: 0.7rem 0.85rem;
+    border-radius: 62.4375rem;
+  }
+  .nav__social-label {
+    display: block;
+  }
+}
+
+.nav__social-monogram {
   font-size: 0.95rem;
 }
 
@@ -776,7 +830,7 @@
 /* The drawer is held at its light-theme palette in dark mode (see index.css),
    where the current page's link in panel rust measured 4.2:1 - large enough
    to pass, but a duller red than every other accent on the dark site. */
-:root[data-theme='dark'] .nav__mobile-link--active,
-:root[data-theme='dark'] .nav__mobile-link:hover {
+.nav__mobile-link.nav__mobile-link--active,
+.nav__mobile .nav__mobile-link:hover {
   color: var(--rust-text);
 }

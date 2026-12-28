@@ -2,7 +2,6 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ProjectCard from '@/components/ProjectCard';
-import { useCardScrollRestore } from '@/hooks/useCardReturn';
 import { useReveal } from '@/hooks/useReveal';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
@@ -10,7 +9,6 @@ import { PROJECTS } from '@/data/projects';
 import './Projects.css';
 
 export default function Projects() {
-  useCardScrollRestore();
   useReveal();
 
   return (
@@ -43,6 +41,7 @@ export default function Projects() {
         </section>
 
         <section className="projects-grid-section">
+          <h2 className="projects-grid__heading">All projects</h2>
           <div className="projects-grid">
             {PROJECTS.map((p) => (
               <ProjectCard key={p.id} project={p} />

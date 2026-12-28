@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { INTRO_PLAYS } from './plays';
 import './Intro.css';
 
 /* Opening curtain: the name sets, a rule fills, and the whole panel lifts away.
@@ -13,15 +14,12 @@ const NAME = ['Akash', 'Khangare'];
 /* Backstop only. Animations are paused while the tab is in the background, so a
    visitor who opens the site in a background tab could otherwise come back to a
    curtain that never got its animationend. */
-const MAX_MS = 7000;
+const MAX_MS = 3000;
 
 type Phase = 'run' | 'exit' | 'done';
 
 export default function Intro() {
-  const [phase, setPhase] = useState<Phase>(() =>
-    // nothing to sit through for someone who asked for less motion
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'run',
-  );
+  const [phase, setPhase] = useState<Phase>(INTRO_PLAYS ? 'run' : 'done');
 
   useEffect(() => {
     if (phase === 'done') {
@@ -34,7 +32,6 @@ export default function Intro() {
 
   useEffect(() => {
     if (phase === 'done') return;
-    window.scrollTo(0, 0);
     const bail = setTimeout(() => setPhase('done'), MAX_MS);
     return () => clearTimeout(bail);
   }, [phase]);
@@ -63,7 +60,7 @@ export default function Intro() {
         <h1 className="intro__name">
           {NAME.map((line, i) => (
             <span key={line} className="intro__line">
-              <span style={{ animationDelay: `${0.25 + i * 0.12}s` }}>
+              <span style={{ animationDelay: `${0.03 + i * 0.05}s` }}>
                 {line}
                 {i === NAME.length - 1 && <em className="intro__dot">.</em>}
               </span>

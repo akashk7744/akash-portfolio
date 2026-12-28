@@ -289,11 +289,6 @@
 .sl-pano__half:last-child img {
   object-position: 0% 50%;
 }
-/* A zoom on one half would break the join. */
-.sl-pano__half:hover img,
-.sl-pano__half:focus-visible img {
-  transform: none;
-}
 /* The sill the window stands on. */
 .sl-window::after {
   content: '';

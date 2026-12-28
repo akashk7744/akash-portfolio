@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState, type MouseEvent, type R
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { CONTACT_LINKS } from '@/data/contact';
 import { useOffscreenPause } from '@/hooks/useOffscreenPause';
+import { glide } from '@/utils/motion';
 import './Footer.css';
 
 /* Same approach the header takes: a glyph per contact channel, with LinkedIn set
@@ -43,7 +44,7 @@ const Footer = memo(function Footer() {
   }, []);
 
   const scrollToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: glide() });
   }, []);
 
   return (
@@ -172,7 +173,7 @@ const Footer = memo(function Footer() {
           </p>
           <p className="footer__available">
             <span className="footer__dot" aria-hidden="true" />
-            Available for freelance projects
+            Open to full-time roles and freelance projects
           </p>
         </div>
       </div>

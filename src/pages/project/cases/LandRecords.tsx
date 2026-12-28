@@ -171,7 +171,7 @@ export default function LandRecords({ detail, back, issue }: CaseProps) {
           {/* ── What informed it, and who it serves, side by side ──────── */}
           <div className="pd-wrap lr-pair">
             <section className="lr-sec lr-research" id="research">
-              <Head kicker="Research & Discovery" title="Discovery" />
+              <Head kicker="Background" title="Product context" />
               <Reveal>
                 <Discovery cs={cs} />
               </Reveal>

@@ -263,11 +263,6 @@
   aspect-ratio: 1080 / 1920;
   background: var(--yk-saffron);
 }
-/* One image, so one zoom: the halves must not scale apart at the seam. */
-.yk-pano__half:hover img,
-.yk-pano__half:focus-visible img {
-  transform: none;
-}
 /* The frame clips anything outside it, so focus draws inside each half. */
 .pd .yk-pano__half:focus-visible {
   outline: 3px solid var(--yk-brown);

@@ -1,7 +1,9 @@
 import { memo, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cardDomId } from '@/hooks/useCardReturn';
+import Picture from '@/components/Picture';
 import type { Project } from '@/types';
+import { LOGO_SIZES } from './sizes';
 import './WalletCard.css';
 
 /* Wallet treatment: a card sitting in a leather pocket.
@@ -79,7 +81,12 @@ const WalletCard = memo(function WalletCard({ project }: { project: Project }) {
               <span className="wallet-card__year">Since {project.year}</span>
             </span>
             <span className={`wallet-card__mark wallet-card__mark--${project.imageType}`}>
-              <img src={project.image} alt={`${project.title} logo`} loading="lazy" />
+              <Picture
+                src={project.image}
+                sizes={LOGO_SIZES}
+                alt={`${project.title} logo`}
+                loading="lazy"
+              />
             </span>
           </span>
         </span>

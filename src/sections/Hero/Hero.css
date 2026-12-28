@@ -574,6 +574,15 @@
   .hero__grid {
     display: none;
   }
+  .hero__eyebrow,
+  .hero__sub,
+  .hero__actions,
+  .hero__stats,
+  .hero__scroll-nav,
+  .hero__scroll-btn:first-child svg {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 @media (max-width: 1024px) {

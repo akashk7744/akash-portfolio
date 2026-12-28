@@ -47,6 +47,56 @@
   box-shadow: 0 2.5rem 5.625rem -2.5rem rgba(0, 0, 0, 0.85);
 }
 
+.lightbox__stage {
+  display: contents;
+}
+/* Enlarged: a window onto the picture, dragged in any direction. */
+.lightbox__stage.is-zoomed {
+  display: block;
+  width: calc(100vw - var(--lb-pad) * 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  border-radius: 0.875rem;
+}
+.lightbox__stage.is-zoomed .lightbox__img {
+  display: block;
+  max-width: none;
+  height: 62vh;
+  height: 62dvh;
+  box-shadow: none;
+}
+
+.lightbox__stage.is-zoomed ~ :is(.lightbox__btn--prev, .lightbox__btn--next) {
+  display: none;
+}
+
+.lightbox__zoom {
+  position: absolute;
+  top: calc(100% + 3.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0 1.1rem;
+  border-radius: 62.4375rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--cream);
+  background: rgba(245, 240, 232, 0.08);
+  border: 1px solid rgba(245, 240, 232, 0.18);
+  cursor: none;
+}
+.lightbox__zoom:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 0.1875rem;
+}
+
 .lightbox__count {
   position: absolute;
   bottom: -2.4rem;

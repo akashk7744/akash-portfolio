@@ -437,8 +437,6 @@
 .sh-horizon__shot {
   aspect-ratio: 1000 / 2167;
   border-radius: 1.4rem;
-  outline: 1px solid rgba(243, 252, 254, 0.25);
-  outline-offset: -1px;
   box-shadow: 0 2.25rem 3.5rem -2rem rgba(1, 16, 24, 0.7);
 }
 /* Numbers sit in the water, so they take the foam. */

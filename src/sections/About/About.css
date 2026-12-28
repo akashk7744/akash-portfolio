@@ -246,6 +246,8 @@
 }
 
 .cert-card {
+  /* rust deep enough to read on the card's own cream, and under cream on hover */
+  --rust: #b23f27;
   /* per-card palette so hover can repaint the whole face in one place */
   --cert-face: var(--cream);
   --cert-fg: var(--ink);
@@ -390,7 +392,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
   font-family: var(--font-ui);
   font-size: 0.66rem;
   font-weight: 700;
@@ -405,7 +408,7 @@
 
 .cert-card__date {
   flex-shrink: 0;
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .cert-card__id {
@@ -566,6 +569,8 @@
     gap: 0.75rem;
   }
   .cert-card {
+  /* rust deep enough to read on the card's own cream, and under cream on hover */
+  --rust: #b23f27;
     grid-template-columns: 4.75rem 1fr;
     grid-template-rows: auto auto;
     grid-template-areas:
@@ -613,8 +618,8 @@
 /* ── Dark theme ──
    .about keeps its light-theme palette in dark mode (see index.css); these
    are the pieces of type that measured under AA on it. */
-:root[data-theme='dark'] .about__certs-heading,
-:root[data-theme='dark'] .about__bio .about__lead strong {
+.about .about__certs-heading,
+.about .about__bio .about__lead strong {
   /* panel rust on #0d0d0d is 4.2:1 at sizes under 24px */
   color: var(--rust-text);
 }
@@ -622,12 +627,12 @@
 /* The title's accent word clears the 3:1 large-text bar in panel rust, but
    sat a visibly duller red than the name and the heading beside it once those
    lifted; it takes the same accent so the panel carries one red for type. */
-:root[data-theme='dark'] .about .section-title em {
+.about .about .section-title em {
   color: var(--rust-text);
 }
 
 /* Cream on the rust badge measured 4.1:1; white clears AA on the same fill. */
-:root[data-theme='dark'] .about__portrait-badge {
+.about .about__portrait-badge {
   color: #fff;
 }
 

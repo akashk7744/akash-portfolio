@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronUp, X } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
+import { glide } from '@/utils/motion';
+import { useActiveChapter } from './useActiveChapter';
 import type { BackTarget, Chapter } from './utils';
 import './CaseBar.css';
 
@@ -39,7 +41,7 @@ export default function CaseBar(props: Props) {
 }
 
 function Bar({ chapters, back, title }: Props) {
-  const [active, setActive] = useState(0);
+  const [active, choose] = useActiveChapter(chapters);
   const [pastHero, setPastHero] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
   const [open, setOpen] = useState(false);
@@ -75,28 +77,6 @@ function Bar({ chapters, back, title }: Props) {
     io.observe(pager);
     return () => io.disconnect();
   }, []);
-
-  /* The chapter being read: whichever one crosses a band across the middle of
-     the screen, the same rule the wide-screen rail uses. */
-  useEffect(() => {
-    const els = chapters
-      .map((c) => document.getElementById(c.id))
-      .filter((el): el is HTMLElement => Boolean(el));
-    if (els.length === 0) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!hit) return;
-        const i = chapters.findIndex((c) => c.id === hit.target.id);
-        if (i !== -1) setActive(i);
-      },
-      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.2, 0.6, 1] },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [chapters]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -142,9 +122,10 @@ function Bar({ chapters, back, title }: Props) {
     if (!el) return;
     /* After the sheet has let go of the page's scroll. */
     requestAnimationFrame(() => {
-      const top = el.getBoundingClientRect().top + window.scrollY - 16;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      // 80px clears the site nav, which is back on screen after a jump upwards
+      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      choose(id);
+      window.scrollTo({ top, behavior: glide() });
       /* Reading - and a screen reader - carries on from the chapter chosen,
          not from the button that is no longer on screen. */
       if (!el.hasAttribute('tabindex')) {
@@ -153,7 +134,7 @@ function Bar({ chapters, back, title }: Props) {
       }
       el.focus({ preventScroll: true });
     });
-  }, []);
+  }, [choose]);
 
   const shown = open || (pastHero && !scrollingDown && !atEnd);
   const chapter = chapters[active];

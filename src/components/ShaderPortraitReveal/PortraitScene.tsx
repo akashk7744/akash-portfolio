@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import variants from 'virtual:image-variants';
 import type { PointerState } from './types';
 
 /* The three.js half of the portrait reveal. Split out from the wrapper so that
@@ -369,6 +370,24 @@ async function loadTexture(url: string): Promise<THREE.Texture> {
   return texture;
 }
 
+/* The drawing is all fine pencil grain, which makes it the heaviest image on
+   the site. This loads its AVIF copy (scripts/image-variants.mjs), and the
+   original where there is none or the browser can't decode it. The copy is
+   full size on purpose: the canvas draws it at about half that without
+   mipmaps, and the crisp grain that gives is part of how the drawing looks -
+   a copy already reduced to fit comes out visibly softer. */
+async function loadSketch(url: string): Promise<THREE.Texture> {
+  const copy = variants[url];
+  if (copy) {
+    try {
+      return await loadTexture(`/img/${copy.name}.${copy.widths[copy.widths.length - 1]}.avif`);
+    } catch {
+      // fall through to the original
+    }
+  }
+  return loadTexture(url);
+}
+
 function release(texture: THREE.Texture) {
   texture.dispose();
   // a bitmap holds its decoded pixels until it is closed
@@ -415,7 +434,7 @@ export default function PortraitScene({
 
     /* Both or neither: a half-loaded pair would dissolve into a blank frame, so
        a failure here leaves the untouched <img> in charge instead. */
-    Promise.all([loadTexture(src), loadTexture(hiddenSrc)])
+    Promise.all([loadTexture(src), loadSketch(hiddenSrc)])
       .then(([photo, sketch]) => {
         if (cancelled) {
           release(photo);

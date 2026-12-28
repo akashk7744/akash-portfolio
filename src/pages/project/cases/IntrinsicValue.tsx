@@ -251,6 +251,12 @@ function Bars({ steps }: { steps: { title: string; desc: string }[] }) {
   );
 }
 
+/* The browser windows: the lead, the pairs, and the closing one that is set
+   nearly as wide as the lead. */
+const LEAD_SIZES = '(min-width: 2200px) 1550px, (min-width: 1600px) 1162px, (min-width: 1024px) 75vw, 94vw';
+const FIG_SIZES = '(min-width: 2200px) 915px, (min-width: 1600px) 686px, (min-width: 768px) 45vw, 94vw';
+const WIDE_SIZES = '(min-width: 2200px) 1391px, (min-width: 1600px) 1043px, (min-width: 1024px) 67vw, 94vw';
+
 export default function IntrinsicValue({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const [lead, ...figures] = shots;
@@ -322,6 +328,7 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
                     open={open}
                     caption={intrinsicValueCaptions[0]}
                     priority
+                    sizes={LEAD_SIZES}
                     className="iv-fig__shot"
                   />
                 </Browser>
@@ -409,7 +416,7 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
               <Goals cs={cs} />
             </Reveal>
           </Row>
-          <Row id="research" kicker="Research & Discovery" title="Discovery" className="iv-discovery">
+          <Row id="research" kicker="Background" title="Product context" className="iv-discovery">
             <Reveal>
               <Discovery cs={cs} />
             </Reveal>
@@ -447,6 +454,7 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
                       title={detail.title}
                       open={open}
                       caption={intrinsicValueCaptions[i]}
+                      sizes={j === figures.length - 1 ? WIDE_SIZES : FIG_SIZES}
                       className="iv-fig__shot"
                     />
                   </Browser>

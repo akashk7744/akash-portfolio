@@ -9,6 +9,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { NAV_LINKS } from '@/data/navigation';
 import { SOCIAL_LINKS } from '@/data/social';
 import { CONTACT_LINKS } from '@/data/contact';
+import { glide } from '@/utils/motion';
 import './Nav.css';
 
 // sections in the order they appear on the home page (scroll order)
@@ -64,18 +65,19 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
       setMenuOpen(false);
 
       if (link.path) {
-        navigate(link.path);
-        window.scrollTo({ top: 0 });
+        // already there: back to its top. ScrollManager places a new page.
+        if (link.path === location.pathname) window.scrollTo({ top: 0, behavior: glide() });
+        else navigate(link.path);
         return;
       }
 
       if (link.sectionId) {
         if (location.pathname !== '/') {
-          /* ScrollToTop reads this once Home has mounted, so no timer races
+          /* ScrollManager reads this once Home has mounted, so no timer races
              the route change. */
           navigate('/', { state: { scrollTo: link.sectionId } });
         } else {
-          document.getElementById(link.sectionId)?.scrollIntoView({ behavior: 'smooth' });
+          document.getElementById(link.sectionId)?.scrollIntoView({ behavior: glide() });
         }
       }
     },
@@ -85,9 +87,8 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
   const goHome = useCallback(() => {
     if (location.pathname !== '/') {
       navigate('/');
-      window.scrollTo({ top: 0 });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: glide() });
     }
   }, [navigate, location.pathname]);
 
@@ -189,7 +190,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
               loading="eager"
             />
             <span className="nav__logo-status" aria-hidden="true" />
-            <span className="nav__sr-only">Available for freelance projects</span>
+            <span className="nav__sr-only">Open to full-time roles and freelance projects</span>
           </span>
         </a>
 
@@ -229,6 +230,11 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
                 data-cursor
               >
                 {glyph}
+                {label === RESUME_LINK.label && (
+                  <span className="nav__social-label" aria-hidden="true">
+                    {label}
+                  </span>
+                )}
               </a>
             ))}
           </div>

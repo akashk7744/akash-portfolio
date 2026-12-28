@@ -56,9 +56,8 @@
      rotated screenshot is rasterised, and light mode is drawn without one. */
   --pd-edge-style: none;
 
-  /* No site header sits over a case page, so the top only needs room to
-     breathe (and to clear a notch): ~32px on a phone, 56px on a desktop. */
-  --pd-top: calc(clamp(2rem, 1rem + 3vw, 3.5rem) + env(safe-area-inset-top, 0px));
+  /* Clear of the site nav, then room to breathe. */
+  --pd-top: calc(var(--nav-clearance) + clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem));
   /* The gap between major sections: ~28px on a phone, ~42px on a tablet, 64px
      on a desktop. Sections pad their top edge only, so this is the whole gap
      between two of them - it never doubles where they meet. */
@@ -624,39 +623,6 @@
   .pd-pager__dir {
     font-size: 0.75rem;
   }
-}
-
-/* ═══ Not found ══════════════════════════════════════════════════════════ */
-
-.pd-not-found {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  padding: 6rem var(--gutter) 4rem;
-}
-.pd-not-found h1 {
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  color: var(--ink);
-}
-.pd-not-found__btn {
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.95rem 2rem;
-  background: var(--ink);
-  color: var(--cream);
-  border-radius: 62.4375rem;
-  transition: background 0.3s var(--ease-expo);
-  cursor: none;
-}
-.pd-not-found__btn:hover {
-  background: var(--rust);
 }
 
 /* ═══ Focus ══════════════════════════════════════════════════════════════ */

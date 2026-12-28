@@ -931,6 +931,14 @@
   padding-top: clamp(1.5rem, 3vw, 2rem);
   border-top: 2px dashed rgba(246, 228, 152, 0.4);
 }
+/* With no figures to show, the learnings take their place beside the outcome. */
+@media (min-width: 1100px) {
+  .cm-win .st-impact__cols:first-child {
+    grid-column: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
 .cm-win .st-ticks li::before {
   background: var(--cm-gold);
 }

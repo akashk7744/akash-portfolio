@@ -95,7 +95,7 @@ export default function About() {
         </div>
 
         <div ref={certsRef} className="about__certs" data-reveal>
-          <h4 className="about__certs-heading">Certifications</h4>
+          <h3 className="about__certs-heading">Certifications</h3>
           <ul className="about__certs-list">
             {CERTIFICATIONS.map((cert, i) => (
               <li key={cert.credentialId} className="cert-card-item">

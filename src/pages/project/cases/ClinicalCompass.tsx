@@ -43,6 +43,8 @@ import './ClinicalCompass.css';
    flowchart in the app's own "step n of 4", the screens, the system, and the
    outcome as a signed-off summary. */
 
+const DIAL_SIZES = '(min-width: 2200px) 302px, (min-width: 1000px) 227px, 168px';
+
 export default function ClinicalCompass({ detail, back, issue, open }: CaseProps) {
   const shots = detail.screenshots ?? [];
   const facts = factsOf(detail);
@@ -147,7 +149,7 @@ export default function ClinicalCompass({ detail, back, issue, open }: CaseProps
               </section>
               <section className="cc-card cc-card--r cc-research" id="research">
                 <Joint />
-                <Head kicker="Research & Discovery" title="Discovery" />
+                <Head kicker="Background" title="Product context" />
                 <Discovery cs={cs} />
               </section>
             </div>
@@ -327,7 +329,7 @@ function Dial({ detail }: { detail: ProjectDetail }) {
         <path className="cc-dial__cross" d="M200 44v42M200 314v42M44 200h42M314 200h42" />
         <path className="cc-dial__north" d="M200 22l-7 12h14z" />
       </svg>
-      <Mark detail={detail} className="cc-dial__mark" priority />
+      <Mark detail={detail} className="cc-dial__mark" priority sizes={DIAL_SIZES} />
     </div>
   );
 }

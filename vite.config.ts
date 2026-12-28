@@ -1,6 +1,7 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'fs'
+import { createHash } from 'crypto'
+import { existsSync, readFileSync, readdirSync } from 'fs'
 import type { AtRule as AtRuleNode, Plugin as PostcssPlugin, Rule } from 'postcss'
 import { dirname, join, resolve } from 'path'
 
@@ -88,6 +89,61 @@ function rapierWasmAsset(): Plugin {
   }
 }
 
+/* Tells the pages which smaller copies of an image exist, as
+   'virtual:image-variants' (used by src/components/Picture). The copies are the
+   files in public/img, made by scripts/image-variants.mjs and named
+   <path with ~ for />.<hash of the original>.<width>.avif - so the folder is
+   its own index, and a copy whose original has since been replaced is left out
+   rather than shown in place of the new image. */
+const VARIANTS_ID = 'virtual:image-variants'
+function imageVariants(): Plugin {
+  const resolvedId = '\0' + VARIANTS_ID
+  let publicDir = ''
+  return {
+    name: 'image-variants',
+    configResolved(config) {
+      publicDir = config.publicDir
+    },
+    resolveId(id) {
+      if (id === VARIANTS_ID) return resolvedId
+    },
+    load(id) {
+      if (id !== resolvedId) return
+      const dir = join(publicDir, 'img')
+      const map: Record<string, { name: string; widths: number[] }> = {}
+      const names = new Map<string, number[]>()
+      for (const file of existsSync(dir) ? readdirSync(dir) : []) {
+        const m = /^(.+\.[0-9a-f]{8})\.(\d+)\.avif$/.exec(file)
+        if (m) names.set(m[1], [...(names.get(m[1]) ?? []), Number(m[2])])
+      }
+      for (const [name, widths] of names) {
+        const stem = name.slice(0, -9).replaceAll('~', '/')
+        const original = ['.webp', '.jpg', '.png'].find((ext) => existsSync(join(publicDir, stem + ext)))
+        const hash = original
+          ? createHash('sha256').update(readFileSync(join(publicDir, stem + original))).digest('hex')
+          : ''
+        if (!hash.startsWith(name.slice(-8))) {
+          this.warn(`${stem} has changed: its copies in public/img are out of date and not used. Run scripts/image-variants.mjs.`)
+          continue
+        }
+        map[`/${stem}${original}`] = { name, widths: widths.sort((a, b) => a - b) }
+      }
+      return `export default ${JSON.stringify(map)}`
+    },
+  }
+}
+
+/* The case studies' own chunks, read off the registry the site uses
+   (src/pages/project/cases/index.ts), so a new project needs no entry here. */
+function caseStudyRoutes(page: string): Record<string, string[]> {
+  const dir = 'src/pages/project/cases'
+  const registry = readFileSync(resolve(__dirname, dir, 'index.ts'), 'utf8')
+  const entry = /'?([\w-]+)'?: split\(\s*\(\) => import\('\.\/(\w+)'\)/g
+  return Object.fromEntries(
+    [...registry.matchAll(entry)].map(([, slug, file]) => [`/project/${slug}`, [page, `${dir}/${file}.tsx`]]),
+  )
+}
+
 /* The routes other than Home are lazy chunks, which the browser only learns
    about once the entry bundle and the framework have downloaded and run: on a
    slow phone a deep link to a case study sat for two seconds before its own
@@ -97,7 +153,7 @@ function rapierWasmAsset(): Plugin {
    downloads - React still loads and renders the route exactly as before - and
    the files are the same ones the lazy import fetches, so nothing loads twice.
    Build only; the dev server serves modules unbundled. */
-function preloadRouteChunks(routes: Record<string, string>): Plugin {
+function preloadRouteChunks(routes: Record<string, string[]>): Plugin {
   let base = '/'
   return {
     name: 'preload-route-chunks',
@@ -122,13 +178,10 @@ function preloadRouteChunks(routes: Record<string, string>): Plugin {
         }
         if (entry) walk(entry.fileName)
 
-        const map: Record<string, { js: string[]; css: string[] }> = {}
-        for (const [prefix, page] of Object.entries(routes)) {
-          const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(page))
-          if (!chunk) {
-            this.warn?.(`preload-route-chunks: no chunk for ${page}`)
-            continue
-          }
+        // every file once, and each route as positions in that list
+        const files: string[] = []
+        const map: Record<string, number[]> = {}
+        for (const [path, pages] of Object.entries(routes)) {
           const js: string[] = []
           const css = new Set<string>()
           const seen = new Set<string>()
@@ -141,15 +194,23 @@ function preloadRouteChunks(routes: Record<string, string>): Plugin {
             c.viteMetadata?.importedCss.forEach((f) => css.add(base + f))
             c.imports.forEach(add)
           }
-          add(chunk.fileName)
-          map[prefix] = { js, css: [...css] }
+          for (const page of pages) {
+            const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(page))
+            if (chunk) add(chunk.fileName)
+            else this.warn?.(`preload-route-chunks: no chunk for ${page}`)
+          }
+          map[path] = [...js, ...css].map((f) => {
+            if (!files.includes(f)) files.push(f)
+            return files.indexOf(f)
+          })
         }
         if (!Object.keys(map).length) return
         const script =
-          `<script>(function(m,p){for(var k in m)if(p===k||p.indexOf(k+'/')===0){var r=m[k],h=document.head;` +
-          `r.js.forEach(function(u){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=u;h.appendChild(l)});` +
-          `r.css.forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='style';l.crossOrigin='';l.href=u;h.appendChild(l)});` +
-          `break}})(${JSON.stringify(map)},location.pathname)</script>`
+          `<script>(function(f,m,p){(m[p.replace(/\\/$/,'')]||[]).forEach(function(i){` +
+          `var l=document.createElement('link'),u=f[i];` +
+          `if(/css$/.test(u)){l.rel='preload';l.as='style'}else l.rel='modulepreload';` +
+          `l.crossOrigin='';l.href=u;document.head.appendChild(l)})` +
+          `})(${JSON.stringify(files)},${JSON.stringify(map)},location.pathname)</script>`
         /* Straight after the viewport tag: past <meta charset>, which has to
            sit in the first 1024 bytes, and ahead of the stylesheets, which
            would hold an inline script back until they had downloaded. */
@@ -159,6 +220,65 @@ function preloadRouteChunks(routes: Record<string, string>): Plugin {
           return
         }
         return html.replace(anchor, (m) => `${m}\n    ${script}`)
+      },
+    },
+  }
+}
+
+/* Link previews. The crawlers behind LinkedIn, Slack and the rest do not run
+   JavaScript, so every case study showed them the home page's title. This
+   writes each one its own copy of index.html - the same page, with its own
+   title, description and address in the head - which the host serves for that
+   path ahead of the catch-all in vercel.json. */
+const SITE = 'https://akashkhangare.vercel.app'
+function projectHeads(): Plugin {
+  type Details = Record<string, { slug: string; title: string; heroDesc: string }>
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  return {
+    name: 'project-heads',
+    apply: 'build',
+    generateBundle: {
+      order: 'post',
+      async handler(_, bundle) {
+        const page = bundle['index.html']
+        if (page?.type !== 'asset') return this.warn('project-heads: no index.html, skipped')
+        const html = String(page.source)
+        const { module } = await runnerImport<{ PROJECT_DETAILS: Details }>(
+          resolve(__dirname, 'src/data/projectDetails.ts'),
+          { configFile: false, logLevel: 'error' },
+        )
+        const pages = [
+          {
+            // as in src/pages/Projects.tsx
+            path: 'projects',
+            name: 'Projects',
+            about:
+              'Every project by Akash Khangare - UI/UX case studies across mobile apps, web platforms and design systems.',
+          },
+          ...Object.values(module.PROJECT_DETAILS).map((p) => ({
+            path: `project/${p.slug}`,
+            name: p.title,
+            about: p.heroDesc,
+          })),
+        ]
+        for (const p of pages) {
+          const title = esc(`${p.name} - Akash Khangare`)
+          const desc = esc(p.about)
+          const url = `${SITE}/${p.path}`
+          const set = (s: string, at: RegExp, value: string) => {
+            if (!at.test(s)) this.error(`project-heads: ${at} is not in index.html`)
+            return s.replace(at, (_m, a: string, b: string) => a + value + b)
+          }
+          let out = set(html, /(<title>)[^<]*(<\/title>)/, title)
+          out = set(out, /(<link rel="canonical" href=")[^"]*(")/, url)
+          out = set(out, /(<meta property="og:url" content=")[^"]*(")/, url)
+          for (const tag of ['property="og:', 'name="twitter:']) {
+            out = set(out, new RegExp(`(<meta ${tag}title" content=")[^"]*(")`), title)
+            out = set(out, new RegExp(`(<meta ${tag}description" content=")[^"]*(")`), desc)
+          }
+          this.emitFile({ type: 'asset', fileName: `${p.path}/index.html`, source: out })
+        }
       },
     },
   }
@@ -235,7 +355,12 @@ export default defineConfig({
   plugins: [
     react(),
     rapierWasmAsset(),
-    preloadRouteChunks({ '/project': 'src/pages/ProjectDetail.tsx', '/projects': 'src/pages/Projects.tsx' }),
+    imageVariants(),
+    preloadRouteChunks({
+      '/projects': ['src/pages/Projects.tsx'],
+      ...caseStudyRoutes('src/pages/project/index.ts'),
+    }),
+    projectHeads(),
   ],
   resolve: {
     alias: {

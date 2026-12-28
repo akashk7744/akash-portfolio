@@ -11,8 +11,11 @@
   --cream: #f5f0e8;
   --ink: #0d0d0d;
   --charcoal: #1a1a1a;
-  --stone: #8c8272;
-  --rust: #c84b2f;
+  /* Both are set as small type, so both clear AA on --cream and on --mist:
+     stone 5.5 and 4.9:1, rust 5.1 and 4.6:1. The dark panels keep the lighter
+     pair these were deepened from (see below). */
+  --stone: #685f52;
+  --rust: #b23f27;
   --gold: #d4a843;
   --sage: #7a9e7e;
   --mist: #e8e4dc;
@@ -182,6 +185,14 @@
   --ghost: rgba(13, 13, 13, 0.06);
 }
 
+/* The same panels in the light theme: near-black there too, where the page's
+   deepened stone and rust would sink. --rust-text is for small rust type. */
+:is(.nav__mobile, .intro, .about, .contact, .footer, .projects-hero, .lightbox) {
+  --stone: #8c8272;
+  --rust: #c84b2f;
+  --rust-text: #e0654a;
+}
+
 /* The one exception to "unchanged". These four panels are near-black, and
    their light-theme stone measured 4.9-5.1:1 on them, reading dim beside a
    dark-mode page whose own muted text now clears 7:1. Every --stone in them
@@ -319,8 +330,13 @@ html.theme-shifting {
   padding: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
   /* Touch only, inert under a mouse. No grey flash painted over whatever is
      tapped (the :active rule below is the feedback instead), and no font
@@ -465,6 +481,16 @@ a {
 img {
   display: block;
   max-width: 100%;
+}
+/* The wrapper components/Picture puts around an <img>. No box of its own, so
+   the image lays out exactly as it would without it. */
+.picture {
+  display: contents;
+}
+/* Otherwise a flex or grid parent counts the <source> as an item, and its gap
+   pushes the image out of place. */
+.picture > source {
+  display: none;
 }
 button {
   font-family: inherit;

@@ -266,6 +266,23 @@
   border-color: var(--rust);
 }
 
+.contact .contact__field :is(input, select, textarea):focus-visible {
+  border-color: var(--rust-text);
+  box-shadow: 0 0 0 2px var(--rust-text);
+}
+
+/* appearance: none takes the native arrow with it */
+.contact__field select {
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23f5f0e8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+.contact__form-wrap:focus {
+  outline: none;
+}
+
 .contact__field select option {
   background: var(--charcoal);
   color: var(--cream);
@@ -462,8 +479,8 @@
   color: rgba(245, 240, 232, 0.66);
 }
 
-:root[data-theme='dark'] .contact__field input::placeholder,
-:root[data-theme='dark'] .contact__field textarea::placeholder {
+.contact .contact__field input::placeholder,
+.contact .contact__field textarea::placeholder {
   /* 0.55 measured 5.5:1 - a hint, but one a visitor is meant to read */
   color: rgba(245, 240, 232, 0.64);
 }
@@ -471,21 +488,21 @@
 /* Cream on the rust fill measured 4.1:1; white on it clears AA without
    moving the button's colour. On hover the face turns cream and the label
    rust, 4.1:1 again - the label takes rust deepened toward the panel ink. */
-:root[data-theme='dark'] .contact__submit {
+.contact .contact__submit {
   color: #fff;
 }
-:root[data-theme='dark'] .contact__submit:hover {
+.contact .contact__submit:hover {
   color: color-mix(in srgb, var(--rust) 75%, var(--ink));
 }
 
 /* The heading's accent line, and the colour each line takes on hover, are
    type on the panel too: the same lifted accent as the About panel's, rather
    than panel rust at 3.9:1. The hover em still trades to cream. */
-:root[data-theme='dark'] .contact__title em,
-:root[data-theme='dark'] .contact__word:hover {
+.contact .contact__title em,
+.contact .contact__word:hover {
   color: var(--rust-text);
 }
-:root[data-theme='dark'] .contact__word:hover em {
+.contact .contact__word:hover em {
   color: var(--cream);
 }
 

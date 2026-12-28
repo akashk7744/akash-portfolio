@@ -27,6 +27,7 @@ export default function Cursor() {
     const flush = () => {
       raf = 0;
       pen.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      pen.classList.add('placed');
     };
 
     const move = (e: MouseEvent) => {
