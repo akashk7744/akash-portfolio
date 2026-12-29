@@ -931,16 +931,53 @@
   }
 }
 
+/* Two across, each dial beside its step: above it, the dial left the rest of
+   its row empty. */
 @media (max-width: 1100px) {
   .rw-gauges {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 2.75rem;
+    row-gap: 2rem;
+  }
+  .rw-gauge {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.1rem;
+  }
+  .rw-gauge__dial {
+    width: 5.5rem;
+  }
+  .rw-gauge__num {
+    font-size: 1.4rem;
   }
 }
 
 @media (max-width: 1024px) {
   .rw-total__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* A leader with no room left on the last line starts past the row's edge
+     instead of taking an empty line of its own. */
+  .pd--rewater .st-ticks li::after,
+  .pd--rewater .st-numbered li::after,
+  .pd--rewater .st-audience dt::after {
+    margin-right: calc(-100% - 0.6em);
+  }
+}
+
+/* The overview has the row to itself here: let it run across. */
+@media (max-width: 959px) {
+  .pd--rewater .st-overview__text {
+    max-width: none;
+  }
+}
+
+/* Status, tools and the way out share a line under the total. */
+@media (min-width: 601px) and (max-width: 1024px) {
+  .rw-total__foot {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
   }
 }
 
@@ -989,37 +1026,185 @@
 }
 
 @media (max-width: 600px) {
+  /* 54vw of a large phone or a small tablet stood taller than its screen */
   .rw-tank__item {
-    flex-basis: 54vw;
+    flex-basis: min(54vw, 14rem);
+  }
+  .rw-meter {
+    max-width: none;
+  }
+  .rw-letterhead {
+    margin-top: 1.25rem;
   }
   .rw-letterhead__cat {
     letter-spacing: 0.12em;
   }
-  .rw-ba__tag {
-    position: static;
-    display: inline-block;
+  .rw-hero__grid {
+    gap: 1.75rem;
+    padding-top: 1.5rem;
+  }
+  .rw-hero__title {
     margin-bottom: 1rem;
   }
+  .rw-hero__desc {
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .rw-meter__row {
+    padding-block: 0.65rem;
+  }
+  .rw-head {
+    margin-bottom: 1.1rem;
+  }
+  .rw-head__kicker {
+    margin-bottom: 0.45rem;
+  }
 
-  /* One gauge per row: the dial beside its step. */
+  /* The statement's lines, set a little closer. The drop follows the last
+     line of its row, so it takes the new padding too. */
+  .pd--rewater .st-ticks li,
+  .pd--rewater .st-numbered li {
+    padding-block: 0.65rem;
+    line-height: 1.5;
+  }
+  .pd--rewater .st-ticks li::before,
+  .pd--rewater .st-numbered li::before {
+    bottom: calc(0.65rem + 0.37em);
+  }
+  .pd--rewater .st-numbered li {
+    padding-left: 2.25rem;
+  }
+  .pd--rewater .st-numbered__n {
+    top: 0.65rem;
+    line-height: 1.5rem;
+  }
+  /* each row already rules its own foot */
+  .pd--rewater .st-context {
+    margin-top: 1.25rem;
+    border-bottom: 0;
+  }
+  .pd--rewater .st-context__row {
+    padding-block: 0.6rem;
+  }
+  .pd--rewater .st-audience__row {
+    padding-block: 0.8rem;
+  }
+
+  .rw-role__card,
+  .rw-ba__col {
+    padding: 1.25rem;
+  }
+  .rw-role__card .st-sub {
+    margin-bottom: 0.7rem;
+  }
+  /* The tag sits level with the kicker, at the sheet's top right. */
+  .rw-ba__tag {
+    top: 0.95rem;
+    right: 1.25rem;
+  }
+  .rw-ba__text {
+    line-height: 1.6;
+  }
+  .rw-ba__text--after {
+    font-size: 1.2rem;
+    line-height: 1.42;
+  }
+  .pd--rewater .st-note {
+    padding: 1.1rem 1.15rem;
+  }
+  .pd--rewater .st-note .st-note__source {
+    margin-top: 0.8rem;
+    padding-top: 0.6rem;
+  }
+
+  /* One gauge per row. */
   .rw-gauges {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.75rem;
+    row-gap: 1.35rem;
   }
   .rw-gauge {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1.1rem;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    gap: 1rem;
   }
   .rw-gauge__dial {
-    width: 5.5rem;
+    width: 4.75rem;
   }
   .rw-gauge__num {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
+  }
+  .rw-gauge__title {
+    margin-bottom: 0.35rem;
+  }
+  .rw-gauge__desc {
+    line-height: 1.55;
   }
 
+  .rw-total {
+    padding: 1.25rem;
+  }
   .rw-total__mark.pd-mark {
     width: 3.25rem;
+  }
+  .rw-total__grid {
+    gap: 1.75rem;
+    margin-top: 1rem;
+    padding-top: 1.1rem;
+  }
+  .rw-total__text {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .rw-total__foot {
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+}
+
+/* Too narrow for the category on one line: break it at its dot, two and two,
+   not with one word left over. */
+@media (max-width: 449px) {
+  .rw-letterhead__cat {
+    max-width: 10.5rem;
+  }
+  .rw-letterhead__no {
+    margin-left: auto;
+  }
+}
+
+/* The narrowest phones: each reading keeps its label on the same line. */
+@media (max-width: 359px) {
+  .rw-meter__window {
+    padding-inline: 0.75rem;
+  }
+  .rw-meter__row {
+    column-gap: 0.5rem;
+  }
+  .rw-meter__row dt {
+    letter-spacing: 0.1em;
+  }
+  .rw-meter__row dd {
+    font-size: 1.15rem;
+  }
+  /* and each fact its value */
+  .pd--rewater .st-context__row,
+  .pd--rewater .st-context dt {
+    gap: 0.5rem;
+  }
+  .pd--rewater .st-context dt {
+    letter-spacing: 0.08em;
+  }
+  .pd--rewater .st-context dt::after {
+    min-width: 0.75rem;
+  }
+  .pd--rewater .st-context dd {
+    flex: none;
+  }
+}
+
+/* A phone on its side: a whole screen, number included, fits the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .rw-tank__item {
+    flex-basis: min(30vw, 13rem, calc((100svh - 6rem) * 0.46));
   }
 }
 

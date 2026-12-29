@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 /* One observer for the whole site. It adds `is-revealed` to an element the
    first time it scrolls into view and then stops watching it, so each reveal
    costs a single class change - no React state, no re-render. The motion
-   itself is a CSS animation on opacity and translate (see index.css), which
+   itself is a CSS animation on opacity (see index.css), which
    the browser runs off the main thread. */
 let observer: IntersectionObserver | null = null;
 

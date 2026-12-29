@@ -8,6 +8,7 @@ import type { LanyardProps } from '@/components/Lanyard';
    which would drag the whole badge into the main bundle. */
 import { canRunLanyard, preloadLanyardAssets } from '@/components/Lanyard/assets';
 import LanyardBoundary from '@/components/Lanyard/LanyardBoundary';
+import { introLifts } from '@/components/Intro/plays';
 import { glide } from '@/utils/motion';
 import './Hero.css';
 
@@ -147,22 +148,32 @@ export default function Hero() {
     const els = titleRef.current?.querySelectorAll('.hero__word');
     if (!els?.length) return;
 
-    els.forEach((el, i) => {
-      // the reveal is a transition, so the stagger has to be a transitionDelay
-      (el as HTMLElement).style.transitionDelay = `${STAGGER_START + i * STAGGER_STEP}s`;
-      el.classList.add('animate');
-    });
+    let live = true;
+    let timer = 0;
 
     /* That delay is inline, so it applies to every transitioned property on
        the line - including the hover, which then sat idle for up to half a
        second before it moved. Dropping it once the last line has landed keeps
        the reveal staggered and gives the hover its own timing back. */
     const settled = STAGGER_START + (els.length - 1) * STAGGER_STEP + REVEAL_DURATION;
-    const timer = window.setTimeout(() => {
-      els.forEach((el) => ((el as HTMLElement).style.transitionDelay = ''));
-    }, settled * 1000);
 
-    return () => window.clearTimeout(timer);
+    // starts as the opening curtain lifts, or straight away when there is none
+    introLifts.then(() => {
+      if (!live) return;
+      els.forEach((el, i) => {
+        // the reveal is a transition, so the stagger has to be a transitionDelay
+        (el as HTMLElement).style.transitionDelay = `${STAGGER_START + i * STAGGER_STEP}s`;
+        el.classList.add('animate');
+      });
+      timer = window.setTimeout(() => {
+        els.forEach((el) => ((el as HTMLElement).style.transitionDelay = ''));
+      }, settled * 1000);
+    });
+
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   /* Scroll drives one variable, which the dot grid reads off, so

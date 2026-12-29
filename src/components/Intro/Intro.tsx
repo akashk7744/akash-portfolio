@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { INTRO_PLAYS } from './plays';
+import { INTRO_PLAYS, introFont, markIntroLift } from './plays';
 import './Intro.css';
 
 /* Opening curtain: the name sets, a rule fills, and the whole panel lifts away.
+   Nothing moves until the name's typeface is in hand, so it is never seen in a
+   fallback face and then swapped.
 
    The timing lives in the stylesheet, not here - the fill animation ending is
    what starts the exit, and the panel finishing its slide is what unmounts it.
@@ -14,12 +16,31 @@ const NAME = ['Akash', 'Khangare'];
 /* Backstop only. Animations are paused while the tab is in the background, so a
    visitor who opens the site in a background tab could otherwise come back to a
    curtain that never got its animationend. */
-const MAX_MS = 3000;
+const MAX_MS = 5000;
 
-type Phase = 'run' | 'exit' | 'done';
+type Phase = 'wait' | 'run' | 'exit' | 'done';
 
 export default function Intro() {
-  const [phase, setPhase] = useState<Phase>(INTRO_PLAYS ? 'run' : 'done');
+  const [phase, setPhase] = useState<Phase>(INTRO_PLAYS ? 'wait' : 'done');
+
+  useEffect(() => {
+    if (phase !== 'wait') return;
+    let live = true;
+    introFont().then(() => {
+      if (live) setPhase('run');
+    });
+    return () => {
+      live = false;
+    };
+  }, [phase]);
+
+  /* The hero's entrance is held until the curtain lifts. 'done' releases it as
+     well as 'exit', for when the backstop below skips the exit. */
+  useEffect(() => {
+    const holding = phase === 'wait' || phase === 'run';
+    document.documentElement.classList.toggle('intro-holding', holding);
+    if (!holding) markIntroLift();
+  }, [phase]);
 
   useEffect(() => {
     if (phase === 'done') {
@@ -50,7 +71,7 @@ export default function Intro() {
 
   return (
     <div
-      className={`intro ${phase === 'exit' ? 'intro--out' : ''}`}
+      className={`intro ${phase === 'wait' ? 'intro--wait' : phase === 'exit' ? 'intro--out' : ''}`}
       onTransitionEnd={onLifted}
       aria-hidden="true"
     >
@@ -60,7 +81,7 @@ export default function Intro() {
         <h1 className="intro__name">
           {NAME.map((line, i) => (
             <span key={line} className="intro__line">
-              <span style={{ animationDelay: `${0.03 + i * 0.05}s` }}>
+              <span style={{ animationDelay: `${0.05 + i * 0.12}s` }}>
                 {line}
                 {i === NAME.length - 1 && <em className="intro__dot">.</em>}
               </span>

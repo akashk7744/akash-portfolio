@@ -958,7 +958,7 @@
 @media (max-width: 719px) {
   .iv-bars {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.75rem;
+    row-gap: 1.35rem;
   }
   .iv-bar__plot {
     flex-direction: row;
@@ -969,13 +969,14 @@
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--pd-hair-strong);
   }
+  /* wide enough for the figures, so the bar starts clear of them */
   .iv-bar__n {
     flex: none;
-    width: 1.75rem;
+    width: 2.5rem;
     margin: 0;
   }
   .iv-bar__track {
-    width: calc((100% - 2.5rem) * var(--v));
+    width: calc((100% - 3.25rem) * var(--v));
     height: 0.75rem;
   }
   .iv-bar__fill {
@@ -984,7 +985,11 @@
     transform-origin: left;
   }
   .iv-bar__title {
-    margin-top: 0.75rem;
+    margin-top: 0.65rem;
+  }
+  .iv-bar__desc {
+    margin-top: 0.3rem;
+    line-height: 1.55;
   }
 }
 
@@ -1136,6 +1141,118 @@
 
 /* ── Small screens ─────────────────────────────────────────────────────── */
 
+/* Three modules, three across: at fourteen rem each the third dropped to a
+   row of its own beside an empty slot. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .iv-discovery .st-notes {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  /* beside the role panel there is room for two facts, not three */
+  .iv-role .st-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iv-role .st-context__row {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.7rem;
+  }
+  .iv-role .st-context dd {
+    margin-top: 0;
+  }
+}
+
+/* The client's name is one long word: its column gets the width to hold it. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .iv-facts__list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+}
+
+/* The rule between challenge and approach stands midway in the gap. Drawn at
+   the first column's edge, it touched the ends of the longer lines. */
+@media (min-width: 760px) and (max-width: 1279px) {
+  .iv-brief__col + .iv-brief__col {
+    padding-left: clamp(1rem, 2vw, 1.75rem);
+    margin-left: calc(clamp(1rem, 2vw, 1.75rem) * -1);
+  }
+}
+
+/* Between a phone and a tablet, sets of three and four broke into a row and
+   one left over. Each closes its set instead. */
+@media (min-width: 600px) and (max-width: 759px) {
+  .iv-facts__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .iv-facts__tools {
+    grid-column: 1 / -1;
+  }
+  .iv-discovery .st-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .iv-discovery .st-note:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .iv-problems .st-numbered {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* One column from here down: the running text takes the width it has. */
+@media (max-width: 1023px) {
+  .iv-outcome__text {
+    max-width: none;
+  }
+}
+@media (max-width: 899px) {
+  .iv-role .st-overview__text {
+    max-width: none;
+  }
+}
+
+/* The figures are a set, not a scroll: one row that swipes, each window as
+   large as the screen allows and the next one showing at the edge. */
+@media (max-width: 759px) {
+  .iv-figures__grid {
+    display: flex;
+    gap: 0.85rem;
+    /* out to the screen's edges, still starting on the gutter */
+    margin-inline: calc(var(--gutter) * -1);
+    margin-top: 1rem;
+    padding: 0.25rem var(--gutter) 0.5rem;
+    scroll-padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .iv-figures__grid::-webkit-scrollbar {
+    display: none;
+  }
+  .iv-fig {
+    flex: 0 0 min(80vw, 26rem);
+    scroll-snap-align: start;
+  }
+  .iv-fig__cap {
+    margin-top: 0.85rem;
+  }
+
+  /* Number and feature name share the line at the head of each row. */
+  .iv-features .st-ftable tbody th {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .iv-features .st-ftable tbody th .st-feature__n {
+    margin-bottom: 0;
+  }
+  .iv-features .st-ftable tbody tr:last-child {
+    padding-bottom: 0;
+  }
+}
+
 @media (max-width: 899px) {
   .iv-guides__grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1155,12 +1272,144 @@
   .iv-guides__grid span:nth-child(n + 5) {
     display: none;
   }
+  /* Every item carries its divider and the row is clipped by one divider's
+     width on the left, so whichever item starts a line, it starts on the
+     gutter without a stray rule. */
   .iv-meta {
-    letter-spacing: 0.1em;
+    margin-left: -0.6rem;
+    row-gap: 0.25rem;
+    letter-spacing: 0.06em;
+    clip-path: inset(0 0 0 2px);
   }
+  .iv-meta span,
   .iv-meta span + span {
-    margin-left: 0.6rem;
-    padding-left: 0.6rem;
+    margin-left: 0;
+    padding-inline: 0.6rem;
+    border-left: 1px solid var(--pd-hair-strong);
+  }
+  .iv-meta span:last-child {
+    padding-right: 0;
+  }
+
+  .iv-row__side {
+    padding-top: 0.75rem;
+    margin-bottom: 0.7rem;
+  }
+  .iv-title {
+    margin-bottom: 1rem;
+  }
+  .iv-brief .iv-title {
+    margin-bottom: 0.7rem;
+  }
+  .iv-text {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .iv-hero__title {
+    margin-bottom: 1.25rem;
+  }
+  .iv-hero__grid {
+    row-gap: 1.1rem;
+  }
+  .iv-hero__desc {
+    line-height: 1.6;
+  }
+  .iv-hero__act {
+    gap: 0.75rem 1rem;
+    margin-top: 1.25rem;
+  }
+
+  /* In brief: one line per fact, the label answering on the left. */
+  .iv-facts {
+    padding-top: 1.75rem;
+    row-gap: 0.75rem;
+  }
+  .iv-facts__title {
+    padding-top: 0.75rem;
+  }
+  .iv-facts__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iv-facts__list > div {
+    display: grid;
+    grid-template-columns: min(6.25rem, 45%) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 1rem;
+    padding-block: 0.7rem;
+  }
+  .iv-facts__list dt {
+    margin-bottom: 0;
+  }
+  .iv-facts__list dd {
+    font-size: 1rem;
+  }
+  .iv-facts__tools .pd-tags {
+    margin-top: 0;
+  }
+
+  .iv-role__grid {
+    gap: 1.5rem;
+  }
+  .iv-role .st-overview__text {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+  .iv-role .st-context {
+    margin-top: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iv-brief__cols {
+    gap: 1.5rem;
+  }
+
+  /* The number beside its problem, not above it. */
+  .iv-problems.st-problems {
+    margin-top: 1.5rem;
+  }
+  .iv-problems .st-numbered {
+    gap: 0;
+  }
+  .iv-problems .st-numbered li,
+  .iv-problems .st-numbered li:last-child {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.8rem;
+  }
+  .iv-problems .st-numbered__n {
+    font-size: 1.25rem;
+  }
+
+  .iv-goals .st-goals {
+    gap: 1.25rem;
+  }
+  .iv-goals .st-goals__col {
+    padding-top: 0.85rem;
+  }
+  .iv-discovery .st-notes {
+    gap: 0.75rem;
+  }
+  .iv-discovery .st-note {
+    padding: 0.95rem 1.1rem 1.05rem;
+  }
+
+  /* The sidebar keeps its order and its shape, a little closer set. */
+  .iv-structure .st-nav__railwrap {
+    gap: 0.9rem;
+  }
+  .iv-structure .st-nav__brand {
+    padding-block: 0.7rem;
+  }
+  .iv-structure .st-nav__menu li {
+    padding-block: 0.42rem;
+  }
+
+  .iv-outcome__text {
+    font-size: 1.2rem;
+  }
+  .iv-outcome__foot {
+    margin-top: 1.25rem;
   }
   .iv-browser__bar,
   .iv-lead .iv-browser__bar {
@@ -1177,5 +1426,14 @@
   }
   .iv-panel {
     border-radius: 0.5rem;
+  }
+}
+
+/* Text enlarged in the browser (see the end of index.css): eleven gutters at
+   that size are wider than a phone, so they close up. */
+@media (max-width: 19.5rem) {
+  .iv-grid,
+  .iv-guides__grid {
+    column-gap: 0.25rem;
   }
 }

@@ -63,4 +63,12 @@
   .not-found {
     padding: 1.5rem;
   }
+  /* a watermark over the message, not a screenful of its own */
+  .not-found__code {
+    font-size: clamp(6rem, 28vw, 11rem);
+    margin-bottom: 0.5rem;
+  }
+  .not-found__desc {
+    margin-bottom: 1.75rem;
+  }
 }

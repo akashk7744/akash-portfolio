@@ -1068,3 +1068,158 @@
     margin: 0;
   }
 }
+
+/* The first journey's track takes the tile's rule: drawn in teal on a teal
+   tile, the line between the stops could not be seen. */
+@media (max-width: 1279px) {
+  .cm-map .st-journey:first-child {
+    --st-track: var(--pd-hair-strong);
+  }
+}
+
+/* ── Tablet, in place of a stretched phone column ──────────────────────── */
+
+/* The piece goes back beside the card, as on the full board, with the stats
+   in one row beneath them both. */
+@media (min-width: 720px) and (max-width: 899px) {
+  .cm-hero__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      'piece card'
+      'stats stats';
+  }
+  .cm-hero__mark.pd-mark {
+    width: min(78%, 12rem);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  /* Who's playing: three pawns side by side on their tile. */
+  .cm-players .st-audience {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  .cm-players .st-audience__row,
+  .cm-players .st-audience__row:last-child {
+    grid-template-rows: auto 1fr;
+    column-gap: 0.75rem;
+    border-top: 0;
+  }
+}
+
+/* The overview's three facts fit across, and the third note takes the row it
+   was sharing with an empty half. */
+@media (min-width: 600px) and (max-width: 719px) {
+  .cm-role__over .st-context {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  .cm-research .st-note:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Where the board is still two tiles wide but the tiles are narrow, sets of
+   three and four stop breaking into a row and one left over. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .cm-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cm-stat {
+    padding-inline: 0.85rem;
+  }
+  .cm-role__over .st-context {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  /* no figures beside the outcome at this width: it takes the whole tile */
+  .cm-win.cm-tile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-map .st-nav__nodes {
+    max-width: none;
+  }
+  .cm-map .st-nav__items {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+}
+
+/* the last part's own padding and the tile's were adding up at the foot */
+@media (max-width: 1099px) {
+  .cm-modes .st-feature__dl > div:last-child {
+    padding-bottom: 0;
+  }
+}
+
+/* two modes across leave a narrow column: a tighter label gives the text room */
+@media (min-width: 720px) and (max-width: 1099px) {
+  .cm-modes .st-feature__dl > div {
+    grid-template-columns: 5.1rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+  .cm-modes .st-feature__dl dt {
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 899px) {
+  .cm-step {
+    padding-right: 0.75rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .cm-role__over .st-overview__text {
+    max-width: none;
+  }
+  /* full-width tiles of short lines: two across */
+  .cm-role__mine .st-ticks,
+  .cm-system .st-system__patterns .st-ticks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+/* ── Phone, continued ──────────────────────────────────────────────────── */
+
+/* number beside its line, not on a row of its own */
+@media (max-width: 600px), (min-width: 900px) and (max-width: 1099px) {
+  .cm-problems .st-numbered {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .cm-problems .st-numbered li,
+  .cm-problems .st-numbered li:last-child {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  /* the chips stay tiles, a little less tall */
+  .cm-system .st-swatch__chip {
+    aspect-ratio: 16 / 10;
+  }
+  .cm-system .st-swatch {
+    padding-bottom: 0.8rem;
+  }
+  /* the destinations' lines are too long to run two across in the tree */
+  .cm-map .st-nav__items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A mode's label keeps its place beside its text while there is room for it. */
+@media (min-width: 360px) and (max-width: 600px) {
+  .cm-modes .st-feature__dl > div {
+    grid-template-columns: 5.1rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .cm-modes .st-feature__dl dt {
+    margin-top: 0.2rem;
+    letter-spacing: 0.1em;
+  }
+}

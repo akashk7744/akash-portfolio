@@ -15,7 +15,12 @@ html.intro-open body {
   place-items: center;
   background: var(--ink);
   will-change: transform;
-  transition: transform 0.5s var(--ease-expo);
+  transition: transform 0.7s var(--ease-expo);
+}
+
+/* Held on the first frame until the name's typeface has loaded. */
+.intro--wait :is(.intro__eyebrow, .intro__line > span, .intro__bar, .intro__bar-fill) {
+  animation-play-state: paused;
 }
 
 .intro--out {
@@ -48,7 +53,7 @@ html.intro-open body {
   color: var(--rust);
   margin-bottom: 1.8rem;
   opacity: 0;
-  animation: intro-fade 0.35s var(--ease-expo) forwards;
+  animation: intro-fade 0.5s var(--ease-expo) forwards;
 }
 
 .intro__name {
@@ -75,7 +80,7 @@ html.intro-open body {
 .intro__line > span {
   display: block;
   transform: translateY(110%);
-  animation: intro-rise 0.5s var(--ease-expo) forwards;
+  animation: intro-rise 0.8s var(--ease-expo) forwards;
 }
 
 .intro__dot {
@@ -100,7 +105,7 @@ html.intro-open body {
   transform-origin: left center;
   /* Slow at both ends, quick through the middle - a flat linear sweep reads as
      a timer, this reads as something actually loading. */
-  animation: intro-fill 0.55s cubic-bezier(0.62, 0.02, 0.2, 1) 0.05s forwards;
+  animation: intro-fill 1.6s cubic-bezier(0.62, 0.02, 0.2, 1) 0.05s forwards;
 }
 
 @keyframes intro-fade {
@@ -126,8 +131,8 @@ html.intro-open body {
 
 @media (max-width: 768px) {
   .intro__eyebrow {
-    font-size: 0.65rem;
-    letter-spacing: 0.24em;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
     margin-bottom: 1.4rem;
   }
   .intro__bar {

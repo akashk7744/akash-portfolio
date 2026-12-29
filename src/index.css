@@ -73,13 +73,16 @@
      Capped at 6rem rather than 8rem: two neighbours each spending 8rem put up
      to 256px of empty page between a section's last line and the next
      eyebrow, which read as the page ending rather than turning over. Phones
-     keep the same 4rem floor. */
+     take less again, below. */
   --section-y: clamp(4rem, 7vw, 6rem);
 }
 
 @media (max-width: 768px) {
   :root {
     --gutter: max(1.5rem, var(--safe-left), var(--safe-right));
+    /* Two sections meeting spend this twice, so 4rem put 128px of nothing
+       between one's last line and the next one's eyebrow. */
+    --section-y: 3rem;
   }
 }
 
@@ -500,42 +503,53 @@ button {
 }
 
 /* ── Scroll reveal (hooks/useReveal.ts) ──
-   Elements marked data-reveal fade and rise in once, the first time they scroll
-   into view. Only `animation` is used, never `transition` or `transform`, so it
-   cannot collide with an element's own hover transitions or transforms; and it
-   fills backwards only, so once it ends the element is back on its own styles.
-   opacity and translate are composited, so the motion stays off the main thread. */
+   Elements marked data-reveal fade in once, the first time they scroll into
+   view: one short fade, the same everywhere, with no movement and no stagger.
+   It is an `animation` that fills backwards only, so it cannot collide with an
+   element's own hover transitions, and once it ends the element is back on its
+   own styles. */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal]:not(.is-revealed) {
     opacity: 0;
   }
   [data-reveal].is-revealed {
-    animation: reveal-up 0.8s var(--ease-expo) backwards;
-  }
-  [data-reveal='left'].is-revealed {
-    animation-name: reveal-left;
-  }
-  /* siblings that arrive together land one after another */
-  [data-reveal]:nth-child(2) {
-    animation-delay: 0.08s;
-  }
-  [data-reveal]:nth-child(3) {
-    animation-delay: 0.16s;
-  }
-  [data-reveal]:nth-child(n + 4) {
-    animation-delay: 0.24s;
+    animation: reveal 0.4s ease-out backwards;
   }
 }
 
-@keyframes reveal-up {
+@keyframes reveal {
   from {
     opacity: 0;
-    translate: 0 1.75rem;
   }
 }
-@keyframes reveal-left {
-  from {
-    opacity: 0;
-    translate: -1.5rem 0;
+
+/* ── Enlarged text ──
+   Phones and tablets follow the text size set in the browser; at the default it
+   is the same 16px. */
+@media (max-width: 1279px) {
+  html {
+    font-size: 100%;
+  }
+}
+/* The menu bar shows its links in full here, so the text can grow only as far
+   as they still fit. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  html {
+    font-size: min(100%, 2vw);
+  }
+}
+/* Media queries measure rem against that setting, so these widths are reached
+   only when text has been made larger: at the default size they would be a
+   phone under 312px, or a tablet narrower than itself. Long words then break
+   inside their column instead of running off the screen. */
+@media (max-width: 19.5rem),
+  (min-width: 540px) and (max-width: 33rem),
+  (min-width: 760px) and (max-width: 40rem) {
+  main,
+  .footer {
+    overflow-wrap: anywhere;
+  }
+  :where(main) :where(div, article, figure, ul, ol, li, dl, p, h2, h3) {
+    min-width: 0;
   }
 }

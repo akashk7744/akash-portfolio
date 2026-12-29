@@ -772,3 +772,33 @@
     letter-spacing: 0.1em;
   }
 }
+
+/* The same floor on tablets, where the pill and the channel labels were back
+   at 10-11px. */
+@media (min-width: 600px) and (max-width: 1279px) {
+  .footer__link-label,
+  .footer__available {
+    font-size: 0.75rem;
+  }
+}
+
+/* A column too narrow for the copyright and the pill on one line each: the
+   pill takes the second line, as it does on a phone. */
+@container footer-base (min-width: 37.01rem) and (max-width: 48rem) {
+  .footer__available {
+    /* two lines' worth: wrapped text leaves its box at full width otherwise */
+    max-width: 17.5rem;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.35;
+  }
+}
+
+/* Enlarged text: both ends of the row may wrap, so neither pushes the other
+   out of the footer. */
+@media (max-width: 1279px) {
+  .footer__copy,
+  .footer__available {
+    white-space: normal;
+  }
+}

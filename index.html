@@ -42,10 +42,12 @@
     <meta name="keywords" content="UI/UX Designer, Product Designer, User Experience, Interaction Design, Akash Khangare, Portfolio" />
     <link rel="canonical" href="https://akashkhangare.vercel.app/" />
 
-    <!-- Typography is self-hosted (src/fonts.css). Only the headline face is
-         preloaded: it is small and prevents most of the swap shift. Preloading
+    <!-- Typography is self-hosted (src/fonts.css). Two faces are
+         preloaded: the headline's, which prevents most of the swap shift, and
+         the UI face, which the opening name is set in and waits for. Preloading
          the body faces too delayed the app script on slow connections. -->
     <link rel="preload" href="/src/assets/fonts/anton-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/syne-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />

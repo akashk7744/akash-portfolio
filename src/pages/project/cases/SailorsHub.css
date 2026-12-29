@@ -684,22 +684,57 @@
 }
 
 @media (max-width: 900px) {
+  /* Still two columns on a tablet: the porthole keeps its place beside the
+     copy, only smaller. */
   .sh-hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'back'
-      'port'
-      'copy';
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2.5rem;
   }
   .sh-hero__port {
-    justify-self: start;
-    width: min(52vw, 13rem);
-    margin: 1.5rem 0 0.5rem 1.5rem;
+    width: clamp(10rem, 32vw, 17rem);
+    margin: 0 1rem 1rem;
   }
   .sh-outcome {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
   }
+  /* The porthole beside the entry's head, not a row above it. Its margin is
+     the width of its ring, so the ring ends on the gutter. */
+  .sh-outcome__aside {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+  .sh-outcome__aside .sh-porthole--sm {
+    order: 2;
+    margin-right: calc(0.35rem + 1px);
+  }
+  .sh-outcome__foot {
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  /* A figure and what it measures share a line. */
+  .sh-outcome .st-impact__fact {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    align-items: center;
+  }
+  .sh-outcome .st-impact__value {
+    grid-row: span 2;
+  }
+}
 
+/* Side by side until each leg is too narrow to read. The turn is drawn small
+   enough to sit in the legs' padding, clear of their text. */
+@media (min-width: 700px) and (max-width: 900px) {
+  .sh-bearing__turn {
+    width: 2.25rem;
+    height: 2.25rem;
+    box-shadow: 0 0 0 0.3rem var(--cream);
+  }
+}
+@media (max-width: 699px) {
   /* The two legs stack; the turn points down the course between them. */
   .sh-bearing__legs {
     grid-template-columns: minmax(0, 1fr);
@@ -717,11 +752,26 @@
     height: 2.75rem;
     margin-block: -1.75rem;
   }
+}
+
+@media (max-width: 900px) {
+  /* The ruled line gives way before the words beside it wrap. */
+  .sh-head__rule {
+    flex-shrink: 10000;
+    min-width: 0.75rem;
+  }
+  .sh-leg {
+    padding: 1.4rem 1.25rem;
+  }
+  .sh-leg__text {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
 
   /* The route turns to run down the chart. */
   .sh-route__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 1.4rem;
   }
   .sh-route__line {
     top: 0;
@@ -740,9 +790,71 @@
     transform: scaleY(var(--draw, 1));
     transform-origin: top;
   }
+  /* each stop's number leads its title on one line */
   .sh-waypoint {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: baseline;
     padding-top: 0;
-    padding-left: calc(var(--pin) + 1.25rem);
+    padding-left: calc(var(--pin) + 0.8rem);
+  }
+  .sh-waypoint__num,
+  .sh-waypoint__title {
+    margin-bottom: 0.35rem;
+  }
+  .sh-waypoint__desc {
+    grid-column: 1 / -1;
+    line-height: 1.6;
+  }
+}
+
+/* Four log lines never fit abreast here, and auto-fit left the fourth alone
+   under three: two by two on a tablet, one on a phone, the number beside its
+   line on both. */
+@media (max-width: 1080px) {
+  .sh-problems .st-numbered {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sh-problems .st-numbered li,
+  .sh-problems .st-numbered li:last-child {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    text-wrap: pretty;
+  }
+}
+
+/* Tablets: the three soundings as ruled rows, the label beside its text, and
+   the three screen notes under their own screens - neither leaves an orphan. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .sh-soundings .st-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .sh-soundings .st-note {
+    display: grid;
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding: 1.1rem 1.35rem;
+  }
+  .sh-soundings .st-note__label {
+    grid-row: 1 / span 2;
+    margin: 0;
+    line-height: 1.65;
+  }
+  .sh-soundings .st-note__text,
+  .sh-soundings .st-note__source {
+    grid-column: 2;
+  }
+  .sh-soundings .st-note__source {
+    margin-top: 0.35rem;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .sh-horizon .st-screens__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 4vw, 4rem);
   }
 }
 
@@ -754,7 +866,7 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
-    padding-block: 2.5rem 0.5rem;
+    padding-block: 1.25rem 0.5rem;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
@@ -762,13 +874,82 @@
     display: none;
   }
   .sh-horizon__item {
-    flex: 0 0 62vw;
+    flex: 0 0 min(62vw, 15.5rem);
     scroll-snap-align: start;
+  }
+  .sh-horizon__item:nth-child(3n + 2) {
+    translate: 0 -1rem;
+  }
+  .sh-horizon__stage {
+    padding-block: 0 1.25rem;
   }
   .sh-particulars {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .sh-particulars > div,
+  .sh-particulars > div:first-child {
+    padding-block: 0.7rem;
+  }
+  .sh-particulars dt {
+    margin-bottom: 0.2rem;
+  }
   .sh-porthole--sm {
     width: 4rem;
+  }
+}
+
+/* Phones: the porthole rises into the top corner, level with the back link,
+   so the name and what the app is open the first screen. It hangs a little
+   past its row; its width leaves the link and the kicker clear down to 320px. */
+@media (max-width: 599px) {
+  .sh-hero {
+    grid-template-areas:
+      'back port'
+      'copy copy';
+    column-gap: 0;
+    row-gap: 1.75rem;
+    align-items: start;
+  }
+  .sh-hero__port {
+    width: clamp(3.5rem, 60vw - 8.5rem, 7rem);
+    margin: 0.65rem 0.65rem -4rem 0;
+  }
+  .sh-kicker {
+    margin-bottom: 0.75rem;
+  }
+  .sh-head__meta {
+    gap: 0.7rem;
+  }
+  .sh-head__kicker {
+    letter-spacing: 0.13em;
+  }
+  .sh-hero__title {
+    margin-bottom: 1rem;
+  }
+  .sh-hero__desc {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .sh-problems .st-numbered {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.95rem;
+  }
+  .sh-soundings .st-notes {
+    gap: 0.75rem;
+  }
+  .sh-soundings .st-note {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+  .sh-manifest .st-audience__row {
+    padding-block: 0.8rem;
+  }
+  .sh-route__chart {
+    padding: 1.4rem 1.1rem;
+  }
+  .sh-outcome__text {
+    font-size: 1.3rem;
+    line-height: 1.4;
   }
 }

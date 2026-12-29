@@ -4,7 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import Cursor from '@/components/Cursor';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import Intro from '@/components/Intro';
-import { INTRO_PLAYS } from '@/components/Intro/plays';
+import { INTRO_PLAYS, introFont } from '@/components/Intro/plays';
 import ScrollManager from '@/components/ScrollManager';
 import ScrollProgress from '@/components/ScrollProgress';
 /* Home is the entry point for practically every visit, so it stays in the
@@ -58,22 +58,31 @@ function PrefetchRoutes() {
  * page behind it is thousands, and laying them out takes a phone a second or
  * more. Rendered together, the screen stayed blank until all of it was done.
  * The curtain goes up first and the page is built behind it, inside the time
- * the curtain takes anyway. With no curtain (see Intro/plays) there is nothing
+ * the curtain takes anyway. It waits for the curtain's typeface too: building
+ * the page keeps the browser too busy to swap in a font that has already
+ * arrived. With no curtain (see Intro/plays) there is nothing
  * to wait behind, and a background tab paints no frames to wait for.
  */
 function useAfterCurtainPaints() {
   const [ready, setReady] = useState(() => !INTRO_PLAYS || document.hidden);
   useEffect(() => {
     if (ready) return;
+    let live = true;
+    let frame = 0;
     let task = 0;
+    let fallback = 0;
     const show = () => setReady(true);
-    // a task queued from a frame callback runs once that frame has painted
-    const frame = requestAnimationFrame(() => {
-      task = window.setTimeout(show);
+    introFont().then(() => {
+      if (!live) return;
+      // a task queued from a frame callback runs once that frame has painted
+      frame = requestAnimationFrame(() => {
+        task = window.setTimeout(show);
+      });
+      // in case the tab is hidden before that frame comes
+      fallback = window.setTimeout(show, 500);
     });
-    // in case the tab is hidden before that frame comes
-    const fallback = window.setTimeout(show, 500);
     return () => {
+      live = false;
       cancelAnimationFrame(frame);
       window.clearTimeout(task);
       window.clearTimeout(fallback);

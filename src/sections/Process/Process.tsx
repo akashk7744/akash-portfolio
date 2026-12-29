@@ -34,7 +34,7 @@ export default function Process() {
   return (
     <section className="process" id="process">
       <div className="process__header">
-        <p className="section-eyebrow" data-reveal="left">
+        <p className="section-eyebrow" data-reveal>
           <span className="eyebrow-line" />
           My Process
         </p>

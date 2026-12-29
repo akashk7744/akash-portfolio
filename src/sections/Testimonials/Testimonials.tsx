@@ -135,7 +135,7 @@ export default function Testimonials() {
   return (
     <section className="testimonials" ref={ref}>
       <div className="testimonials__header">
-        <p className="section-eyebrow" data-reveal="left">
+        <p className="section-eyebrow" data-reveal>
           <span className="eyebrow-line" />
           Kind Words
         </p>

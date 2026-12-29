@@ -163,7 +163,7 @@ export default function Contact() {
 
       <div className="contact__inner">
         <div className="contact__left">
-          <p className="section-eyebrow light" data-reveal="left">
+          <p className="section-eyebrow light" data-reveal>
             <span className="eyebrow-line" />
             Get In Touch
           </p>

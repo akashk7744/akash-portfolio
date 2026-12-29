@@ -962,12 +962,77 @@
   }
   .cc-spec dl > div {
     grid-template-columns: minmax(0, 1fr);
+    /* a one-line value stays under its label beside a three-line one */
+    align-content: start;
+  }
+}
+
+/* A tablet keeps the pathway as drawn - the spine in the middle, a branch
+   either side - on a narrower gap, so the cards hold a readable line. */
+@media (min-width: 720px) and (max-width: 959px) {
+  .pd.pd--clinical-compass-md {
+    --cc-gap: 2.25rem;
+    --cc-pad: 1.25rem;
+  }
+  .cc-hero {
+    column-gap: 2rem;
+  }
+  .cc-audience .st-audience__row,
+  .cc-audience .st-audience__row:last-child {
+    padding-inline: 1.1rem;
+  }
+}
+
+/* Half a fork is too narrow for three facts across: label and value share a
+   line instead of leaving one fact alone on a second row. */
+@media (min-width: 720px) and (max-width: 1199px) {
+  .cc-block .st-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-block .st-context__row {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.65rem;
+    border-top-color: var(--pd-hair);
+  }
+  .cc-block .st-context dd {
+    margin-top: 0;
+  }
+  /* the app's name, its line and the link each hold on one line */
+  .cc-summary {
+    grid-template-columns: minmax(0, 1fr) 17.75rem;
+    gap: 1.75rem 1.5rem;
+  }
+  .cc-summary__side {
+    padding-left: 1.1rem;
+  }
+  .cc-summary__app {
+    gap: 0.8rem;
+  }
+  .cc-summary__mark {
+    width: 3.25rem;
+  }
+  .cc-summary__name {
+    font-size: 1.2rem;
+  }
+  .cc-summary__meta {
+    font-size: 0.8rem;
+  }
+}
+
+/* two even lines, never "MD" on its own */
+@media (max-width: 1279px) {
+  .cc-hero__title,
+  .cc-hero .cc-kicker {
+    text-wrap: balance;
   }
 }
 
 /* Below this the spine moves to the left edge and everything sits to its
    right, read straight down. */
-@media (max-width: 959px) {
+@media (max-width: 719px) {
   .cc-path {
     --cc-indent: 1.6rem;
     --cc-x: 0.35rem;
@@ -1111,7 +1176,9 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
-    margin-right: calc(var(--gutter) * -1);
+    /* the quarter rem is room for the first screen's hairline; the margin
+       takes it back, so the screen itself lines up with the heading */
+    margin-inline: -0.25rem calc(var(--gutter) * -1);
     padding: 0.25rem var(--gutter) 0.5rem 0.25rem;
     scroll-padding-inline-start: 0.25rem;
     scrollbar-width: none;
@@ -1128,5 +1195,130 @@
   }
   .cc-spec dl > div {
     padding: 0.85rem 1rem;
+  }
+}
+
+/* The spine and a card's edge both spend a phone's width: each gives a little
+   back, so a line of text holds five or six words rather than four. */
+@media (max-width: 599px) {
+  .pd.pd--clinical-compass-md {
+    --cc-pad: 1.1rem;
+    --cc-head-gap: 1.25rem;
+  }
+  .cc-path {
+    --cc-indent: 1.4rem;
+  }
+  /* issue, field and year on one line */
+  .cc-hero .cc-kicker {
+    gap: 0.55rem;
+    letter-spacing: 0.08em;
+  }
+  .cc-hero__dial {
+    width: min(68vw, 17rem);
+  }
+
+  .cc-block .st-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cc-block--split {
+    row-gap: 1rem;
+  }
+
+  .cc-problems.st-problems {
+    margin-top: 0.75rem;
+  }
+  .cc-problems .st-numbered {
+    gap: 0.6rem;
+  }
+  .cc-problems .st-numbered li,
+  .cc-problems .st-numbered li:last-child {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    padding: 0.85rem 1rem;
+  }
+  .cc-problems .st-numbered li::after {
+    top: 1.4rem;
+  }
+
+  .cc-goals .st-goals__col + .st-goals__col {
+    margin-top: 1.4rem;
+  }
+  .cc-goals .st-ticks li {
+    padding-block: 0.65rem;
+    padding-left: 1.4rem;
+  }
+  .cc-goals .st-ticks li::before {
+    top: calc(0.65rem + 0.55em);
+  }
+
+  .cc-audience .st-audience {
+    gap: 0.75rem;
+  }
+  .cc-audience .st-audience__row,
+  .cc-audience .st-audience__row:last-child {
+    padding: 1rem 1.1rem;
+  }
+  .cc-audience .st-audience dt {
+    margin-bottom: 0.35rem;
+  }
+
+  .cc-features .st-features--cards {
+    row-gap: 0.9rem;
+  }
+  .cc-structure .st-structure {
+    gap: 1rem;
+  }
+
+  .cc-flow {
+    --flow-gap: 1.6rem;
+  }
+  .cc-flow__step {
+    padding: 1.1rem;
+  }
+  .cc-flow__count {
+    margin-bottom: 0.7rem;
+  }
+  .cc-flow__title {
+    margin-bottom: 0.4rem;
+  }
+
+  /* the tree hangs close to the card's edge, and each line gets a row: they
+     are too long to run two across inside it */
+  .cc-structure .st-nav__nodes {
+    margin-left: 0.6rem;
+    padding-left: 1rem;
+  }
+  .cc-structure .st-nav__node::before {
+    left: -1rem;
+    width: 1rem;
+  }
+  .cc-structure .st-nav__node::after {
+    left: -1rem;
+  }
+  .cc-structure .st-nav__items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cc-legend.st-screens {
+    margin-top: 1rem;
+  }
+  .cc-legend .st-screens__btn {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+  }
+
+  .cc-summary__text {
+    font-size: 1.25rem;
+  }
+
+  .cc-summary__side {
+    gap: 1.1rem;
+  }
+  .cc-summary__app {
+    gap: 0.8rem;
+  }
+  .cc-summary__mark {
+    width: 3.25rem;
+  }
+  .cc-summary__name {
+    font-size: 1.2rem;
   }
 }

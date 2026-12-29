@@ -133,7 +133,7 @@
 
 /* An odd last card would sit alone on the left with an empty slot beside it;
    centre it under the pair instead. */
-@media (min-width: 901px) {
+@media (min-width: 700px) {
   .projects-grid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
@@ -145,6 +145,11 @@
   .projects-hero {
     padding: 8rem var(--gutter) 4rem;
   }
+}
+
+/* One column only where two would be narrower than a phone's. At one per row a
+   tablet's cards were 720px wide and the page twice as long as it needed. */
+@media (max-width: 699px) {
   .projects-grid {
     grid-template-columns: 1fr;
   }
@@ -155,13 +160,21 @@
 
 @media (max-width: 768px) {
   .projects-hero {
-    padding: 7rem var(--gutter) 3rem;
+    padding: calc(var(--nav-clearance) + 1.75rem) var(--gutter) 2.25rem;
+  }
+  .projects-hero__back {
+    margin-bottom: 2rem;
   }
   .projects-hero__title {
-    font-size: clamp(3rem, 12vw, 5rem);
+    font-size: clamp(2.5rem, 11vw, 5rem);
+    margin-bottom: 1.25rem;
+  }
+  .projects-hero__intro {
+    font-size: 1rem;
+    line-height: 1.65;
   }
   .projects-grid-section {
-    padding: 3rem var(--gutter) 5rem;
+    padding: 2.25rem var(--gutter) 3.5rem;
   }
 }
 
@@ -194,9 +207,9 @@
   color: rgba(245, 240, 232, 0.7);
 }
 
-/* Phones: nothing below 12px. These labels were sized for a desktop column and
+/* Phones and tablets: nothing below 12px. These labels were sized for a desktop column and
    only ever stepped down from there, so on a phone they ended up at 10-11px. */
-@media (max-width: 599px) {
+@media (max-width: 1279px) {
   .projects-hero__back,
   .projects-hero__eyebrow {
     font-size: 0.75rem;

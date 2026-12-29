@@ -262,10 +262,40 @@
   background: var(--rust);
 }
 
-@media (max-width: 900px) {
+/* Phones and tablets: the 20rem box left the quote floating between two bands
+   of nothing. All four quotes share one grid cell instead, so the box is
+   exactly as tall as the longest of them at this width: still no jump when
+   they rotate, and no spare height. */
+@media (max-width: 1279px) {
+  .testimonials__quote-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    min-height: 0;
+  }
+  .testimonials__quote,
+  .testimonials__quote.active {
+    position: relative;
+    grid-area: 1 / 1;
+  }
+}
+
+@media (max-width: 900px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
   .testimonials {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  /* they hang from the top, a fixed gap under the heading, now there is no
+     heading beside them to centre on */
+  .testimonials__quote,
+  .testimonials__quote.active {
+    justify-content: flex-start;
+  }
+  .testimonials__quote p {
+    margin-bottom: 1.5rem;
+  }
+  .testimonials__nav {
+    margin-top: 1.75rem;
   }
 }
 
@@ -304,14 +334,20 @@
   touch-action: pan-y;
 }
 
-/* Phones: the dots' targets grow sideways only as far as the gap, and 1.5rem
-   left the resting 8px dot a 32px-wide target. 2.25rem brings each to the full
-   44px without neighbours overlapping; the row is still only ~160px. */
-@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+/* Phones and tablets: the dots' targets grow sideways only as far as the gap,
+   and 1.5rem left the resting 8px dot a 32px-wide target. 2.25rem brings each
+   to the full 44px without neighbours overlapping; the row is still only
+   ~160px. */
+@media (max-width: 1279px) {
   .testimonials__nav {
     gap: 2.25rem;
   }
   .testimonials__dot {
     --dot-gap: 2.25rem;
+  }
+  /* measured from inside the button's 1px border, so the border is added back;
+     without it the target came out at 42px */
+  .testimonials__pause::after {
+    inset: calc((var(--tap) - 1.75rem) / -2 - 1px);
   }
 }

@@ -392,9 +392,14 @@
 }
 
 @media (max-width: 900px) {
+  /* The heading's own margin used to add to this gap, ~100px of nothing
+     between the line and the form it introduces. The gap alone spaces them. */
   .contact__inner {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .contact__left .contact__title {
+    margin-bottom: 0;
   }
   /* The column stacks here, so the section goes tall and narrow and `cover`
      crops to a magnified slice of the sculpture that runs the full height
@@ -410,8 +415,20 @@
       var(--charcoal) 100%
     );
   }
+}
+
+/* A tablet has the width for the heading as two lines of two and for name
+   beside email; stacked, both sat in the left half of the screen. */
+@media (min-width: 600px) and (max-width: 900px) {
+  .contact__title {
+    font-size: min(9vw, 15vh);
+  }
+  .contact__word {
+    display: inline-block;
+    margin-right: 0.24em;
+  }
   .contact__row {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -438,13 +455,28 @@
   }
 }
 
-/* Phones: let the one stacked column be narrower than the form's natural
-   minimum. A bare 1fr can't shrink below the widest field's intrinsic size
-   (~299px here), so on a 320px screen the column, the heading and the form all
-   ran 5px past the right edge. The fields stretch to the column either way. */
+/* Phones: one column, and one that may be narrower than its fields' natural
+   minimum. A bare 1fr can't shrink below an input's intrinsic size (~250px),
+   so on a 320px screen the name and email boxes ran out through the right
+   side of the form's own panel. The fields stretch to the column either
+   way. */
 @media (max-width: 599px) {
   .contact__inner {
+    gap: 2rem;
+  }
+  .contact__row {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .contact__form {
+    gap: 1.25rem;
+  }
+  .contact__form-wrap {
+    padding: 1.5rem 1.25rem;
+  }
+  .contact__submit {
+    min-height: 3.25rem;
+    padding-inline: 1rem;
   }
 }
 
@@ -456,17 +488,13 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
   .contact__inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3rem;
+    gap: 2rem;
   }
   .contact__left .contact__title {
-    margin-bottom: 3rem;
+    margin-bottom: 0;
   }
-}
-/* ...from 700px across: on an SE-size phone (568px) two fields side by side
-   left the email label too narrow to fit. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) and (max-width: 950px) {
   .contact__row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -506,11 +534,31 @@
   color: var(--cream);
 }
 
-/* Phones: nothing below 12px. These labels were sized for a desktop column and
-   only ever stepped down from there, so on a phone they ended up at 10-11px. */
-@media (max-width: 599px) {
+/* Phones and tablets: nothing below 12px. These labels were sized for a
+   desktop column. The eyebrow takes the value the dark theme already uses: the
+   panel is the same near-black in both, and 0.4 measured 3.5:1 on it. */
+@media (max-width: 1279px) {
   .contact__field label,
   .contact__link-label {
     font-size: 0.75rem;
+  }
+  .section-eyebrow.light {
+    color: rgba(245, 240, 232, 0.66);
+  }
+  /* the select came out 4px shorter than the inputs above it */
+  .contact__field :is(input, select) {
+    min-height: 3.125rem;
+  }
+  /* the failure message ends in an email address, one long word */
+  .contact__error {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Text enlarged in the browser (see the end of index.css): the headline is
+   already the largest text here, so it stays within the column. */
+@media (max-width: 19.5rem) {
+  .contact__title {
+    font-size: min(3.5rem, 15vw);
   }
 }

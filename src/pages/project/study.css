@@ -795,8 +795,9 @@
   color: var(--pd-muted);
 }
 
-/* narrow: tag and step count share a line, the name gets its own */
-@media (max-width: 599px) {
+/* narrow, or two cards side by side: tag and step count share a line, the
+   name gets its own */
+@media (max-width: 899px) {
   .st-journey__name {
     order: 3;
     flex-basis: 100%;
@@ -1290,5 +1291,174 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--pd-muted);
+  }
+}
+
+/* ── Phones: the same parts, set for a narrow column ───────────────────────
+   Nothing is dropped. Short facts share a line instead of stacking, labels sit
+   closer to what they name, and lists of one- and two-word items run two
+   across, so a chapter takes fewer screens to read. */
+@media (max-width: 599px) {
+  .st-overview__text {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  /* label and value on one line, like a settings row */
+  .st-context {
+    margin-top: 1.5rem;
+    grid-template-columns: 1fr;
+    border-bottom: 1px solid var(--pd-hair);
+  }
+  .st-context__row {
+    display: grid;
+    grid-template-columns: minmax(min(8.25rem, 48%), 5fr) minmax(0, 7fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-top-color: var(--pd-hair);
+  }
+  .st-context dd {
+    margin-top: 0;
+  }
+
+  .st-role__summary {
+    font-size: 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .st-ticks {
+    gap: 0.6rem;
+  }
+  .st-ticks li,
+  .st-numbered li,
+  .st-note__text,
+  .st-audience dd,
+  .st-feature__dl dd {
+    line-height: 1.55;
+  }
+
+  .st-problems {
+    margin-top: 1.5rem;
+  }
+  .st-numbered li {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    padding-block: 0.8rem;
+  }
+  .st-goals {
+    gap: 1.5rem;
+  }
+  .st-kicker {
+    text-wrap: balance;
+  }
+  .st-sub {
+    margin-bottom: 0.9rem;
+  }
+  * + .st-sub {
+    margin-top: 1.75rem;
+  }
+
+  .st-notes {
+    gap: 1.25rem;
+  }
+  .st-note {
+    padding-top: 0.9rem;
+  }
+  .st-audience__row {
+    padding-block: 0.8rem;
+  }
+
+  .st-nav__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.75rem;
+  }
+  .st-journey__head {
+    margin-bottom: 1rem;
+  }
+  .st-journey__step {
+    padding-bottom: 0.8rem;
+  }
+
+  .st-swatches {
+    gap: 1.1rem 0.9rem;
+  }
+  .st-swatch__chip {
+    aspect-ratio: 2 / 1;
+  }
+
+  .st-feature__dl {
+    gap: 0.75rem;
+  }
+  .st-feature__dl dt {
+    margin-bottom: 0.15rem;
+  }
+  .st-features--rows .st-feature {
+    gap: 0.8rem;
+    padding-block: 1.25rem;
+  }
+  .st-features--cards .st-feature {
+    gap: 0.9rem;
+    padding: 1.15rem 1.15rem 1.25rem;
+  }
+
+  .st-impact__facts {
+    gap: 1.1rem;
+  }
+}
+
+/* ── Tablets: use the width ────────────────────────────────────────────────
+   Between a phone and the 900px layouts these parts were a phone's single
+   column stretched to 720px: short cards and one-line answers with most of
+   each row empty. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .st-journeys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-features--rows .st-feature__dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .st-nav__railwrap {
+    grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* The map keeps its outline form up to about 1190px on the larger products, so
+   it fills the column and sets each card's items across until it fans out. */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .st-nav__nodes {
+    max-width: none;
+  }
+  .st-nav__node .st-nav__items {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: 0.45rem 1rem;
+  }
+}
+
+/* Three facts, three columns: auto-fit dropped the last one to a row of its
+   own, its rule tight under the value above. */
+@media (min-width: 600px) and (max-width: 1279px) {
+  .st-context {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 1.25rem;
+  }
+}
+
+/* 320px, inside a padded tile: the label gives way so the longer values fit. */
+@media (max-width: 359px) {
+  .st-context__row {
+    grid-template-columns: min(6rem, 45%) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .st-context dt {
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Text enlarged in the browser (see the end of index.css): the sidebar and the
+   screens it opens stack, as they do on a phone. */
+@media (min-width: 600px) and (max-width: 25rem) {
+  .st-nav__railwrap {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -615,7 +615,10 @@
     padding-left: 0;
     border-left: 0;
     border-top: 1px solid var(--pd-hair);
-    margin-top: 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .pd-pager__link {
+    padding-top: 1.25rem;
   }
   .pd-pager__link--prev {
     padding-right: 0;
@@ -642,6 +645,14 @@
   }
   .pd-eyebrow {
     letter-spacing: 0.16em;
+  }
+}
+
+/* "View on Google Play" is a few pixels wider than a 320px phone's column. */
+@media (max-width: 359px) {
+  .pd-cta {
+    padding-left: 1.25rem;
+    letter-spacing: 0.1em;
   }
 }
 

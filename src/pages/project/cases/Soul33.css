@@ -685,15 +685,75 @@
 @media (max-width: 1024px) {
   .sl-phases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 2.75rem;
+    row-gap: 2rem;
   }
   .sl-phases::before {
     content: none;
   }
 }
 
-/* Tablet and phone: one column. The copy first, the window after it. */
-@media (max-width: 860px) {
+/* Below a desktop the copy is too narrow to set the facts beside the rating:
+   they were squeezed to a word a line and ran on under the window. The figure
+   and its label share a line instead, the facts beneath. */
+@media (max-width: 1279px) {
+  .sl-rating__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+  }
+  .sl-rating__score {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .sl-rating__value {
+    flex: none;
+  }
+  .sl-rating__label {
+    margin-top: 0;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  /* centred lines in narrow columns: no single word left on the last one */
+  .sl-overview .st-overview__text,
+  .sl-role .st-role__summary,
+  .sl-problems .st-numbered li,
+  .sl-audience .st-audience dd {
+    text-wrap: balance;
+  }
+
+  /* A swatch is a card here: its words clear the card's edges. */
+  .pd--soul33 .st-swatch {
+    padding: 0.5rem 0.5rem 0.75rem;
+    border-radius: 0.9rem;
+  }
+  .pd--soul33 .st-swatch > :not(.st-swatch__chip) {
+    margin-inline: 0.25rem;
+  }
+}
+
+/* Tablet: the window stays beside the copy, and a ritual's problem, solution
+   and benefit are read across instead of down. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .sl-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    column-gap: 2.25rem;
+  }
+  .sl-window::after {
+    margin-inline: -0.5rem;
+  }
+  .sl-hero .sl-kicker {
+    letter-spacing: 0.1em;
+  }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .sl-features .st-feature__dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* Phone: one column. The copy first, the window after it. */
+@media (max-width: 599px) {
   .sl-hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -702,7 +762,12 @@
       'window';
   }
   .sl-window {
-    width: min(100%, 26rem);
+    width: min(100%, 22rem);
+  }
+  /* what the app is: a row per fact, label then value */
+  .sl-overview .st-context {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
   }
 }
 
@@ -727,21 +792,39 @@
   }
   .sl-face--left .sl-face__text,
   .sl-face__text {
+    max-width: none;
+    font-size: 1.125rem;
+    line-height: 1.5;
     text-align: left;
-    margin-inline: auto;
+  }
+
+  /* The moon rises beside its kicker rather than on a line of its own. The
+     full moon keeps the sanctum's crown. */
+  .sl-head:not(.sl-head--sanctum) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.25rem;
+  }
+  .sl-head:not(.sl-head--sanctum) .sl-moon {
+    --sl-moon-size: 1.35rem;
+  }
+  .sl-head:not(.sl-head--sanctum) .sl-title {
+    flex: 0 0 100%;
+    max-width: none;
   }
 }
 
 /* Phone: the screens become a strip that swipes, one arch at a time; the
    phases run down their line. */
 @media (max-width: 640px) {
-  .sl-rating__row {
-    grid-template-columns: minmax(0, 1fr);
-  }
   /* a long centred paragraph is hard to follow on a phone */
   .sl-overview .st-overview__text,
   .sl-role .st-role__summary {
     text-align: left;
+    text-wrap: pretty;
   }
   .sl-window::after {
     margin-inline: -0.5rem;
@@ -749,7 +832,7 @@
 
   .sl-arcade {
     display: flex;
-    gap: 1rem;
+    gap: 1.35rem;
     max-width: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -761,6 +844,10 @@
   .sl-arcade::-webkit-scrollbar {
     display: none;
   }
+  /* the strip clips: leave room above for the line drawn outside each arch */
+  .sl-arcade {
+    padding-top: 0.55rem;
+  }
   .sl-arcade__item {
     flex: 0 0 min(60vw, 15rem);
     padding-top: 0;
@@ -769,31 +856,149 @@
 
   .sl-phases {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 2rem;
+    row-gap: 1.5rem;
   }
-  .sl-phases::before {
+  /* the line, a phase at a time: moon to moon, and it stops at the last */
+  .sl-phase:not(:last-child)::before {
     content: '';
-    top: calc(var(--sl-moon-size) / 2);
-    bottom: 2rem;
+    position: absolute;
+    top: calc(var(--sl-moon-size) + 0.6rem);
+    bottom: -0.9rem;
     left: calc(var(--sl-moon-size) / 2);
-    right: auto;
     width: 1px;
-    height: auto;
+    background: var(--sl-line);
   }
   .sl-phase {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
-    gap: 1.25rem;
+    gap: 1.1rem;
     text-align: left;
   }
+  .sl-phase__title {
+    margin-bottom: 0.35rem;
+  }
   .sl-phase__desc {
+    max-width: none;
     margin-inline: 0;
+    line-height: 1.6;
+  }
+
+  .sl-hero {
+    row-gap: 1.5rem;
+  }
+  .sl-hero__desc {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .sl-hero__cta {
+    margin-top: 1.5rem;
+  }
+
+  /* The arches keep their curve but come down with the column, so a card is
+     mostly its words. */
+  .sl-arch-card,
+  .sl-goals .st-goals__col {
+    padding: 2.4rem 1.2rem 1.3rem;
+    border-radius: 50% 50% 1.25rem 1.25rem / 2.75rem 2.75rem 1.25rem 1.25rem;
+  }
+  .sl-role {
+    margin-top: 1.5rem;
+  }
+  .sl-goals .st-goals,
+  .sl-audience .st-audience {
+    gap: 0.75rem;
+  }
+  .sl-goals .st-kicker {
+    margin-bottom: 0.9rem;
+  }
+  .sl-audience .st-audience__row,
+  .sl-audience .st-audience__row:last-child {
+    gap: 0.35rem;
+    padding: 1.6rem 1.2rem 1rem;
+    border-radius: 50% 50% 1.25rem 1.25rem / 2.1rem 2.1rem 1.25rem 1.25rem;
+  }
+  .pd--soul33 .sl-sec * + .st-sub {
+    margin-top: 2rem;
+  }
+
+  /* what it meant in practice: the number leads its line, read from the left */
+  .sl-problems.st-problems {
+    margin-top: 1.75rem;
+  }
+  .sl-problems .st-numbered {
+    gap: 0;
+  }
+  .sl-problems .st-numbered li,
+  .sl-problems .st-numbered li:last-child {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .sl-problems .st-numbered__n {
+    padding-top: 0.2em;
+  }
+
+  .sl-notes.st-screens {
+    margin-top: 1.5rem;
+  }
+
+  .sl-sanctum {
+    padding: 2rem 1.25rem 1.5rem;
+  }
+  .sl-head--sanctum {
+    margin-bottom: 1rem;
+  }
+  .sl-outcome__text {
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+  .sl-outcome__badge,
+  .sl-outcome__foot {
+    margin-top: 1.25rem;
+  }
+  .sl-impact.st-impact {
+    margin-top: 1.75rem;
   }
 }
 
 @media (max-width: 380px) {
+  /* small caps drawn in a little, so a label keeps to one line */
+  .sl-hero .sl-kicker {
+    letter-spacing: 0.08em;
+  }
+  .sl-rating__label {
+    letter-spacing: 0.08em;
+  }
+  .pd--soul33 .sl-sec .st-sub {
+    gap: 0.75rem;
+  }
+  .pd--soul33 .sl-sec .st-sub::before,
+  .pd--soul33 .sl-sec .st-sub::after {
+    flex-basis: 1.5rem;
+  }
+  /* one fact a line, label beside value */
   .sl-facts {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .sl-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .sl-facts dd {
+    margin-top: 0;
+  }
+}
+
+/* The longest kicker still shares its line with its moon at 320px. */
+@media (max-width: 350px) {
+  .sl-head .sl-kicker {
+    letter-spacing: 0.08em;
   }
 }
 

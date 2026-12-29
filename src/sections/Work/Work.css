@@ -115,9 +115,12 @@
   color: var(--stone);
 }
 
-@media (max-width: 900px) {
+/* Two columns hold down to 700px: a portrait tablet has room for two cards
+   side by side, and one card across the whole of it was a phone column blown
+   up. Same step as the projects page's grid. */
+@media (max-width: 699px) {
   .work__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   /* One column has no second column to zigzag against - the offset would just
      read as an inconsistent gap between cards. */
@@ -141,16 +144,54 @@
   }
 }
 
-/* Phones: nothing below 12px. These labels were sized for a desktop column and
-   only ever stepped down from there, so on a phone they ended up at 10-11px. */
-@media (max-width: 599px) {
+/* Phones and tablets: nothing below 12px. These labels were sized for a
+   desktop column, and 11.5px is too small to read at arm's length. */
+@media (max-width: 1279px) {
   .section-eyebrow,
   .work__more-count {
     font-size: 0.75rem;
   }
+}
+
+/* Below 768px the title's own floor held it at 40px, which on a phone took
+   three lines of a 320px screen for five words. It now falls with the screen:
+   40px at 768 (where the clamp above takes over), 32px at 390, 30px at 320. */
+@media (max-width: 767px) {
+  .section-title {
+    font-size: clamp(1.875rem, 1.484rem + 2.11vw, 2.5rem);
+    line-height: 1.18;
+  }
+  .section-eyebrow {
+    margin-bottom: 0.875rem;
+  }
+}
+
+/* The next section sits on the same cream ground, so this pad and that one
+   read as a single gap - nearly 100px of it on a phone. Halved here, as the
+   Experience section already does on its side of the join. */
+@media (max-width: 1279px) {
+  .work {
+    padding-bottom: calc(var(--section-y) / 2);
+  }
+  .work__header {
+    margin-bottom: 2.75rem;
+  }
+}
+
+@media (max-width: 699px) {
+  /* the link on the left edge the cards sit on, the count on the right one:
+     centred, the pair missed both by a few pixels */
+  .work__more {
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-top: 2.25rem;
+  }
+}
+
+@media (max-width: 599px) {
   /* 64px between the heading and the first wallet read as a gap on a phone,
      where the heading is already the whole first screen of the section. */
   .work__header {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
   }
 }

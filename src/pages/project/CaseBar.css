@@ -310,7 +310,9 @@
    and sits beside the thumb rather than spanning a wide screen. */
 @media (orientation: landscape) and (max-height: 500px) {
   .pd-sheet__panel {
-    max-height: calc(100dvh - 1rem - var(--safe-top));
+    /* below the site bar, which floats above every page layer: at full height
+       the bar covered the sheet's title and its close button */
+    max-height: calc(100dvh - var(--nav-clearance) - 0.5rem);
     max-width: 24rem;
     margin-right: max(0.5rem, var(--safe-right));
   }

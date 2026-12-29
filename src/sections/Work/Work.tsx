@@ -13,7 +13,7 @@ export default function Work() {
   return (
     <section className="work" id="work">
       <div className="work__header">
-        <p className="section-eyebrow" data-reveal="left">
+        <p className="section-eyebrow" data-reveal>
           <span className="eyebrow-line" />
           Selected Work
         </p>

@@ -11,7 +11,7 @@ export default function About() {
     <section className="about" id="about">
       <div className="about__inner">
         <header className="about__header">
-          <p className="section-eyebrow" data-reveal="left">
+          <p className="section-eyebrow" data-reveal>
             <span className="eyebrow-line" />
             About Me
           </p>
@@ -22,7 +22,7 @@ export default function About() {
 
         <div className="about__grid">
           <div className="about__left">
-            <figure className="about__portrait" data-reveal="left">
+            <figure className="about__portrait" data-reveal>
               <div className="about__portrait-inner">
                 <div className="about__initials" aria-hidden="true">
                   AK

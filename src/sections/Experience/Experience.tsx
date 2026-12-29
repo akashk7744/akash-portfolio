@@ -12,7 +12,7 @@ export default function Experience() {
   return (
     <section className="exp-home" id="experience">
       <div className="exp-home__header">
-        <p className="section-eyebrow" data-reveal="left">
+        <p className="section-eyebrow" data-reveal>
           <span className="eyebrow-line" />
           Career Journey
         </p>

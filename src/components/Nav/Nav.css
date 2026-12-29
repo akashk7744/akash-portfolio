@@ -834,3 +834,15 @@
 .nav__mobile .nav__mobile-link:hover {
   color: var(--rust-text);
 }
+
+/* The full bar's narrowest range. At the desktop gaps the six links plus the
+   icons left the logo no track of its own, and HOME ran under the portrait
+   from 901px to about 950px. */
+@media (min-width: 901px) and (max-width: 1023px) {
+  .nav {
+    gap: 1rem;
+  }
+  .nav__links {
+    gap: 1.35rem;
+  }
+}

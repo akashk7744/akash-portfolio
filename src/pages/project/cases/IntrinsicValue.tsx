@@ -446,7 +446,8 @@ export default function IntrinsicValue({ detail, back, issue, open }: CaseProps)
             {figures.map((src, j) => {
               const i = j + 1;
               return (
-                <Reveal as="figure" key={src} className="iv-fig" delay={(j % 2) * 0.08}>
+                /* a low amount: on a phone only the edge of the next one shows */
+                <Reveal as="figure" key={src} className="iv-fig" delay={(j % 2) * 0.08} amount={0.08}>
                   <Browser>
                     <ShotButton
                       src={src}

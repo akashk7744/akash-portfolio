@@ -156,12 +156,19 @@
   transition: color 0.25s var(--ease-expo);
 }
 
-/* At phone sizes the heading's type is smaller and 0.4rem left the box 40px
-   tall; a little more brings it to the 44px a thumb needs. Still inline
-   padding, so nothing moves. */
-@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 950px) {
+/* On touch screens 0.4rem left the box 40px tall; a little more brings it to
+   the 44px a thumb needs. A block, so a name on two lines is one target with
+   no dead corner beside the short line, and the margin takes the padding back
+   so nothing moves. Positioned, because the role line after it otherwise
+   covers the lower part and takes the tap. */
+@media (max-width: 1279px) {
   .exp-card__company-link {
-    padding-block: 0.65rem;
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    padding-block: 0.75rem;
+    margin-block: -0.75rem;
+    vertical-align: top;
   }
 }
 
@@ -293,21 +300,128 @@
   }
 }
 
-@media (max-width: 600px) {
-  .exp-card__content {
-    padding: 1.5rem 1.35rem;
-  }
-  .exp-card__period {
-    font-size: 0.72rem;
-  }
-}
-
-/* Phones: nothing below 12px. These labels were sized for a desktop column and
-   only ever stepped down from there, so on a phone they ended up at 10-11px. */
-@media (max-width: 599px) {
+/* Phones and tablets: nothing below 12px. These labels were sized for a
+   desktop column. */
+@media (max-width: 1279px) {
   .exp-card__role,
   .exp-card__period,
   .exp-card__location {
     font-size: 0.75rem;
+  }
+
+  /* When and where are one fact, so they share a line. As a row each, with
+     the pill's margin and then the pin's, they put ~100px between the company
+     and the first sentence about it. display: contents lifts the pill out of
+     the heading block to sit beside the location. */
+  .exp-card__content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: 0.75rem;
+  }
+  .exp-card__top {
+    display: contents;
+  }
+  .exp-card__heading,
+  .exp-card__desc,
+  .exp-card__highlights {
+    grid-column: 1 / -1;
+  }
+  .exp-card__heading {
+    margin-bottom: 1rem;
+  }
+  .exp-card__period,
+  .exp-card__location {
+    align-self: center;
+    justify-self: start;
+    margin-bottom: 1.1rem;
+  }
+}
+
+/* The index and dot move into the card's top corner, where the Process steps
+   already carry their number on a phone, instead of a row of their own above
+   every card. The company name keeps clear of them; the role line runs under. */
+@media (max-width: 900px) {
+  .exp-card {
+    position: relative;
+  }
+  .exp-card__marker {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.35rem;
+    z-index: 1;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+  .exp-card__location {
+    white-space: nowrap;
+  }
+  .exp-card__index {
+    font-size: 1.75rem;
+  }
+  .exp-card__dot {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  .exp-card__content {
+    padding: 1.5rem 1.35rem;
+  }
+  .exp-card__heading {
+    gap: 0.875rem;
+  }
+  .exp-card__company {
+    padding-right: 3.5rem;
+  }
+  .exp-card__desc {
+    line-height: 1.7;
+    margin-bottom: 1.1rem;
+  }
+  .exp-card__highlights li {
+    line-height: 1.6;
+  }
+}
+
+/* One card across a large phone or small tablet is wide enough to set the
+   four highlights as two pairs. */
+@media (min-width: 560px) and (max-width: 699px) {
+  .exp-card__highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
+/* The narrowest cards - a small phone, or the first two-column widths: a
+   smaller tile, name and pill keep "EC Infosolutions" and the date with its
+   location on one line each. */
+@media (max-width: 374px), (min-width: 700px) and (max-width: 767px) {
+  .exp-card__content {
+    padding-inline: 1.1rem;
+    column-gap: 0.5rem;
+  }
+  .exp-card__marker {
+    top: 1.25rem;
+    right: 1rem;
+    gap: 0.5rem;
+  }
+  .exp-card__index {
+    font-size: 1.4rem;
+  }
+  .exp-card__heading {
+    gap: 0.7rem;
+  }
+  .exp-card__logo {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .exp-card__company {
+    font-size: 1.15rem;
+    padding-right: 2.25rem;
+  }
+  .exp-card__role {
+    letter-spacing: 0.03em;
+  }
+  .exp-card__period {
+    padding-inline: 0.5rem;
+    letter-spacing: 0;
   }
 }

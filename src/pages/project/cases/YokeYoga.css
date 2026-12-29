@@ -876,7 +876,15 @@
 
 /* ── Responsive ────────────────────────────────────────────────────────── */
 
-@media (max-width: 900px) {
+/* Tablet: the art stays beside the copy, the sun rising behind it. */
+@media (min-width: 700px) and (max-width: 900px) {
+  .yk-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    column-gap: 2rem;
+  }
+}
+
+@media (max-width: 699px) {
   .yk-hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -891,10 +899,93 @@
   }
 }
 
-/* A decorative sun on its own would be a gap in a single column. */
+/* One column. A head standing alone in a spread already has the grid's gap
+   under it; its own margin on top of that doubled the space. */
 @media (max-width: 899px) {
+  .yk-spread {
+    gap: 1.25rem;
+  }
+  .yk-spread > .yk-head {
+    margin-bottom: 0;
+  }
+
+  /* The app's mark on its sun rises into the corner beside the approach's
+     head: on a row of its own it would be a gap in the column. */
+  .yk-spread:has(> .yk-dawn) > * {
+    grid-area: 1 / 1;
+  }
   .yk-dawn {
-    display: none;
+    --yk-ring: 0.5rem;
+    justify-self: end;
+    align-self: start;
+    padding: calc(var(--yk-ring) * 2);
+  }
+  .yk-dawn__disc,
+  :root[data-theme='dark'] .yk-dawn__disc {
+    width: 4.25rem;
+    box-shadow:
+      0 0 0 var(--yk-ring) color-mix(in srgb, var(--yk-saffron) 18%, transparent),
+      0 0 0 calc(var(--yk-ring) * 2) color-mix(in srgb, var(--yk-saffron) 8%, transparent);
+  }
+
+  /* The outcome's mark sits beside its head, the copy under both. */
+  .yk-dusk__lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+  .yk-dusk__mark {
+    order: 1;
+    margin-bottom: 1.25rem;
+  }
+  .yk-dusk__lead > .yk-dusk__text,
+  .yk-dusk__foot {
+    grid-column: 1 / -1;
+    order: 2;
+    max-width: 52ch;
+  }
+  .yk-dusk__foot {
+    margin-top: 1.25rem;
+  }
+  .yk-dusk__inner {
+    gap: 0.5rem;
+  }
+
+  /* a figure and what it measures share a line */
+  .yk-closing .st-impact__fact {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    align-items: center;
+    padding: 0.9rem 1.1rem;
+  }
+  .yk-closing .st-impact__value {
+    grid-row: span 2;
+  }
+}
+
+/* Tablet: short names sit three abreast, the challenge beside what it meant,
+   and the day's four steps two by two. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .yk-audience .st-audience {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+@media (min-width: 700px) and (max-width: 899px) {
+  .yk-spread:has(> .yk-problems) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .yk-cycle__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yk-step {
+    align-content: start;
   }
 }
 
@@ -903,6 +994,94 @@
     flex-basis: min(62vw, 15rem);
   }
   .yk-hero__title {
+    margin-bottom: 0.9rem;
     font-size: clamp(3rem, 15vw, 4.25rem);
+  }
+  .yk-pill {
+    margin-bottom: 0.75rem;
+  }
+  .yk-hero {
+    row-gap: 1.5rem;
+  }
+  .yk-hero__desc {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+  }
+  .yk-facts {
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .yk-facts > div {
+    padding: 0.6rem 0.9rem;
+  }
+  .yk-body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .yk-quote {
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+  .yk-mat,
+  .yk-goals .st-goals__col {
+    padding: 1.15rem 1.15rem 1.25rem;
+  }
+  .yk-goals .st-goals,
+  .yk-features .st-features--cards {
+    gap: 0.75rem;
+  }
+  .yk-discovery .st-notes {
+    gap: 0.6rem;
+  }
+  .yk-discovery .st-note {
+    padding: 1rem 1.15rem;
+  }
+  .yk-audience .st-audience {
+    gap: 0.9rem;
+  }
+  .yk-problems .st-numbered {
+    gap: 0.75rem;
+  }
+  .yk-cycle__steps {
+    gap: 0.6rem;
+  }
+  .yk-step {
+    padding: 1rem 1.1rem;
+    row-gap: 0.25rem;
+  }
+  .yk-step__desc {
+    line-height: 1.55;
+  }
+  .yk-system .st-swatch__chip {
+    width: 4.25rem;
+  }
+  .yk-dusk__art {
+    padding-top: 2.75rem;
+  }
+  .yk-closing {
+    padding: 1.15rem;
+  }
+}
+
+/* The narrowest phones: the hero's pill keeps to one line, and a fact's label
+   sits beside its value, so three facts are three short lines. */
+@media (max-width: 380px) {
+  .yk-hero .yk-pill {
+    gap: 0.25rem 0.4rem;
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-width: 350px) {
+  .yk-hero .yk-pill {
+    padding-inline: 0.7rem;
+    letter-spacing: 0;
+  }
+  .yk-facts > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .yk-facts dt {
+    margin-bottom: 0;
   }
 }
