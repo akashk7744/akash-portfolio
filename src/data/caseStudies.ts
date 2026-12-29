@@ -19,7 +19,7 @@ import type { CaseStudy } from '@/types';
 export const CASE_STUDIES: Record<string, CaseStudy> = {
   sailorshub: {
     overview:
-      'SailorsHUB is a social and professional network for the merchant navy. It brings a seafarer’s working life into one app: a profile and résumé, live vacancies from shipping companies, networking groups and the “Day Room” for meet-ups, industry news, merchant-navy courses and tracking for the documents a career at sea depends on.',
+      'SailorsHUB is a social and professional network for the merchant navy. It brings a seafarer’s working life into one app: a profile and resume, live vacancies from shipping companies, networking groups and the “Day Room” for meet-ups, industry news, merchant-navy courses and tracking for the documents a career at sea depends on.',
     context: [
       { label: 'Platforms', value: 'iOS & Android' },
       { label: 'Store category', value: 'Social Networking' },
@@ -30,7 +30,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         'I was the sole UI/UX designer on SailorsHUB, working from the first mapping of the seafarer journey through to developer handoff.',
       items: [
         'Mapped the seafarer journey across job hunting, networking and document management, for crew and for hiring companies.',
-        'Structured the app into connected spaces: profile and résumé, jobs, groups, the Day Room and document tracking.',
+        'Structured the app into connected spaces: profile and resume, jobs, groups, the Day Room and document tracking.',
         'Designed the maritime visual language and the feed, listing, profile and messaging screens.',
         'Prototyped the key flows and prepared developer-ready specs and assets for iOS and Android.',
       ],
@@ -88,7 +88,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
         { label: 'Notifications' },
         { label: 'Jobs', children: ['Search', 'Job Role filter', 'Ship Type filter', 'Application status'] },
       ],
-      extras: ['Messages: Private and Groups', 'Day Room', 'Document tracking', 'Profile & résumé'],
+      extras: ['Messages: Private and Groups', 'Day Room', 'Document tracking', 'Profile & resume'],
       flows: [
         {
           name: 'Applying for a role',

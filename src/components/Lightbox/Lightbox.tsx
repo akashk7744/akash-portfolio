@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useBackCloses } from '@/hooks/useBackCloses';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import './Lightbox.css';
 
@@ -39,34 +40,8 @@ export default function Lightbox({
 }: LightboxProps) {
   const open = index !== null;
 
-  /* The viewer is a step in the tab's history while it is open, so a phone's
-     Back closes it instead of leaving the case study. Every other way of
-     closing takes that same step back. The entry copies the router's own
-     state, which therefore sees no change of page. */
-  const closing = useRef(false);
-  /* A refresh keeps that step but not the viewer it stood for, which would
-     leave a Back that does nothing: take it back as the page opens. */
-  useEffect(() => {
-    if (window.history.state?.lightbox) window.history.back();
-  }, []);
-  useEffect(() => {
-    if (!open) return;
-    closing.current = false;
-    if (!window.history.state?.lightbox)
-      window.history.pushState({ ...window.history.state, lightbox: true }, '');
-    const onPop = () => {
-      if (!window.history.state?.lightbox) onClosed();
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, [open, onClosed]);
-  const onClose = useCallback(() => {
-    if (closing.current) return; // a second Escape must not go back twice
-    if (window.history.state?.lightbox) {
-      closing.current = true;
-      window.history.back();
-    } else onClosed();
-  }, [onClosed]);
+  // a phone's Back closes the viewer instead of leaving the case study
+  const onClose = useBackCloses('lightbox', open, onClosed);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);

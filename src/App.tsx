@@ -5,6 +5,7 @@ import Cursor from '@/components/Cursor';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import Intro from '@/components/Intro';
 import { INTRO_PLAYS, introFont } from '@/components/Intro/plays';
+import ResumeViewer from '@/components/ResumeViewer';
 import ScrollManager from '@/components/ScrollManager';
 import ScrollProgress from '@/components/ScrollProgress';
 /* Home is the entry point for practically every visit, so it stays in the
@@ -173,6 +174,7 @@ function Page() {
           }
         />
       </Routes>
+      <ResumeViewer />
     </>
   );
 }

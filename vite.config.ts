@@ -133,6 +133,43 @@ function imageVariants(): Plugin {
   }
 }
 
+/* The pictures of the résumé's pages, as 'virtual:resume-pages' (used by
+   src/components/ResumeViewer). Made by scripts/resume-pages.mjs and named
+   <hash of the PDF>.<page>.<width>.avif or .webp, so pictures of an earlier résumé are
+   never shown over a new one: the Resume links open the PDF itself instead. */
+const RESUME_PAGES_ID = 'virtual:resume-pages'
+function resumePages(): Plugin {
+  const resolvedId = '\0' + RESUME_PAGES_ID
+  let publicDir = ''
+  return {
+    name: 'resume-pages',
+    configResolved(config) {
+      publicDir = config.publicDir
+    },
+    resolveId(id) {
+      if (id === RESUME_PAGES_ID) return resolvedId
+    },
+    load(id) {
+      if (id !== resolvedId) return
+      const pdf = readFileSync(join(publicDir, 'akash-khangare-resume.pdf'))
+      const hash = createHash('sha256').update(pdf).digest('hex').slice(0, 8)
+      const dir = join(publicDir, 'resume')
+      const pages: Record<string, { src?: string; avif: string[] }> = {}
+      for (const file of existsSync(dir) ? readdirSync(dir) : []) {
+        const m = /^([0-9a-f]{8})\.(\d+)\.(\d+)\.(avif|webp)$/.exec(file)
+        if (m?.[1] !== hash) continue
+        const page = (pages[m[2]] ??= { avif: [] })
+        if (m[4] === 'webp') page.src = `/resume/${file}`
+        else page.avif.push(`/resume/${file} ${m[3]}w`)
+      }
+      const list = Object.values(pages).map((p) => ({ src: p.src, avif: p.avif.join(', ') }))
+      if (!list.length)
+        this.warn('the résumé has changed: phones open the PDF directly until scripts/resume-pages.mjs is run.')
+      return `export default ${JSON.stringify(list)}`
+    },
+  }
+}
+
 /* The case studies' own chunks, read off the registry the site uses
    (src/pages/project/cases/index.ts), so a new project needs no entry here. */
 function caseStudyRoutes(page: string): Record<string, string[]> {
@@ -356,6 +393,7 @@ export default defineConfig({
     react(),
     rapierWasmAsset(),
     imageVariants(),
+    resumePages(),
     preloadRouteChunks({
       '/projects': ['src/pages/Projects.tsx'],
       ...caseStudyRoutes('src/pages/project/index.ts'),

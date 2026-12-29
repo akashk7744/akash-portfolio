@@ -6,6 +6,7 @@ import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { useTheme } from '@/hooks/useTheme';
 import ThemeToggle from '@/components/ThemeToggle';
+import { RESUME, viewResume } from '@/components/ResumeViewer/open';
 import { NAV_LINKS } from '@/data/navigation';
 import { SOCIAL_LINKS } from '@/data/social';
 import { CONTACT_LINKS } from '@/data/contact';
@@ -18,14 +19,14 @@ const SECTION_IDS = ['hero', 'about', 'work', 'experience', 'process', 'contact'
 /* Header socials are derived from the existing social/contact data rather than a new
    list, so there's one place to edit a handle. Anything without a glyph is skipped.
    LinkedIn is set as a monogram in the UI font - lucide carries no brand marks.
-   The résumé leads the row: the same PDF the About section links to. */
+   The resume leads the row: the same PDF the About section links to. */
 const SOCIAL_GLYPHS: Record<string, ReactNode> = {
   LinkedIn: <span className="nav__social-monogram">in</span>,
   Email: <Mail size={15} strokeWidth={2} />,
   Resume: <FileText size={15} strokeWidth={2} />,
 };
 
-const RESUME_LINK = { label: 'Resume', href: '/akash-khangare-resume.pdf' };
+const RESUME_LINK = { label: 'Resume', href: RESUME };
 
 const HEADER_SOCIALS = [
   RESUME_LINK,
@@ -227,6 +228,7 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
                 target={opensNewTab(href) ? '_blank' : undefined}
                 rel={opensNewTab(href) ? 'noreferrer' : undefined}
                 aria-label={label}
+                onClick={href === RESUME ? viewResume : undefined}
                 data-cursor
               >
                 {glyph}
@@ -296,7 +298,10 @@ const Nav = memo(function Nav({ dark = false }: { dark?: boolean }) {
               target={opensNewTab(href) ? '_blank' : undefined}
               rel={opensNewTab(href) ? 'noreferrer' : undefined}
               aria-label={label}
-              onClick={() => setMenuOpen(false)}
+              onClick={(e) => {
+                if (href === RESUME) viewResume(e);
+                setMenuOpen(false);
+              }}
               data-cursor
             >
               {glyph}

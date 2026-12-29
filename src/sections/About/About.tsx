@@ -1,6 +1,7 @@
 import { CERTIFICATIONS } from '@/data/certifications';
 import CertMark from './CertMarks';
 import ShaderPortraitReveal from '@/components/ShaderPortraitReveal';
+import { RESUME, viewResume } from '@/components/ResumeViewer/open';
 import { useOffscreenPause } from '@/hooks/useOffscreenPause';
 import './About.css';
 
@@ -73,7 +74,8 @@ export default function About() {
           </div>
 
           <a
-            href="/akash-khangare-resume.pdf"
+            href={RESUME}
+            onClick={viewResume}
             target="_blank"
             rel="noopener noreferrer"
             className="about__resume"

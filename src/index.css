@@ -176,7 +176,8 @@
 /* The screenshot viewer's scrim is a mix of --ink: near-black over a cream
    page, but a pale wash over a dark one - the whole screen flashed bright to
    show a picture, under controls drawn for a dark ground. */
-:root[data-theme='dark'] .lightbox {
+:root[data-theme='dark'] .lightbox,
+:root[data-theme='dark'] .resume-viewer {
   --cream: #f5f0e8;
   --ink: var(--panel-dark);
   --charcoal: #1a1a1a;
@@ -190,7 +191,7 @@
 
 /* The same panels in the light theme: near-black there too, where the page's
    deepened stone and rust would sink. --rust-text is for small rust type. */
-:is(.nav__mobile, .intro, .about, .contact, .footer, .projects-hero, .lightbox) {
+:is(.nav__mobile, .intro, .about, .contact, .footer, .projects-hero, .lightbox, .resume-viewer) {
   --stone: #8c8272;
   --rust: #c84b2f;
   --rust-text: #e0654a;

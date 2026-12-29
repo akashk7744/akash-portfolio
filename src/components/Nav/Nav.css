@@ -485,7 +485,7 @@
   transform: translateY(-2px);
 }
 
-/* The résumé is what a recruiter comes for, so it carries its name where the
+/* The resume is what a recruiter comes for, so it carries its name where the
    bar has room for it. */
 .nav__social-label {
   display: none;
@@ -738,7 +738,7 @@
   height: 1.3rem;
 }
 
-.nav__social--mobile /* The résumé is what a recruiter comes for, so it carries its name where the
+.nav__social--mobile /* The resume is what a recruiter comes for, so it carries its name where the
    bar has room for it. */
 .nav__social-label {
   display: none;
