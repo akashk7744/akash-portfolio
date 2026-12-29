@@ -37,6 +37,13 @@ const HERO_VIDEO = {
   dark: '/dark%20mode%20hero%20animation.mp4',
 } as const;
 
+/* The first frame of each, 2-3 KB: on a slow line it holds the footage's place
+   for the seconds the half-megabyte video takes to arrive. */
+const HERO_POSTER = {
+  light: '/hero-poster-light.webp',
+  dark: '/hero-poster-dark.webp',
+} as const;
+
 export default function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -253,6 +260,7 @@ export default function Hero() {
           ref={videoRef}
           className="hero__bg-video"
           src={HERO_VIDEO[theme]}
+          poster={HERO_POSTER[theme]}
           autoPlay={!reducedMotion}
           loop
           muted
@@ -296,7 +304,7 @@ export default function Hero() {
         <h1 className="hero__title" ref={titleRef}>
           {TITLE_LINES.map((line) => (
             <span className="hero__word" key={line}>
-              {line}
+              {line}{' '}
             </span>
           ))}
         </h1>

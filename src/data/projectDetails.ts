@@ -366,7 +366,7 @@ const BASE_DETAILS: Record<string, ProjectDetail> = {
     year: '2024',
     role: 'Sole UI/UX Designer',
     client: 'Culture Max',
-    duration: 'Mobile · Android',
+    duration: 'Mobile · iOS & Android',
     color: '#02A4AB',
     image: '/projects/culture-max.webp',
     imageType: 'app',
@@ -396,10 +396,10 @@ const BASE_DETAILS: Record<string, ProjectDetail> = {
       },
       {
         title: 'Prototyping',
-        desc: 'Prototyped and refined the core gameplay and navigation for Android.',
+        desc: 'Prototyped and refined the core gameplay and navigation for iOS and Android.',
       },
     ],
-    tools: ['Figma', 'Prototyping', 'Game UI', 'Android'],
+    tools: ['Figma', 'Prototyping', 'Game UI', 'iOS', 'Android'],
     screenshots: [
       '/projects/culture-max/shot-1.webp',
       '/projects/culture-max/shot-2.webp',

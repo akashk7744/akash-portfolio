@@ -151,9 +151,10 @@ function Title({ text }: { text: string }) {
   const reduce = useReducedMotion();
   const m = /^(.+?)([A-Z][^A-Z\s]*\.\S+)$/.exec(text);
   const parts = m ? [m[1], m[2]] : [text];
+  if (import.meta.env.SSR) return <h1>{text}</h1>;
   return (
     <h1 className="iv-hero__title">
-      <span className="pd-sr">{text}</span>
+      <span className="pd-sr" data-text={text} />
       <span className="pd-word iv-hero__word" aria-hidden="true">
         <motion.span
           className="pd-word__inner"

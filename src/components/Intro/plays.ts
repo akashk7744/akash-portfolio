@@ -5,6 +5,7 @@ const SEEN = 'akx-intro';
    goes straight to what was asked for. Decided once, when the script loads,
    so everything that waits on the curtain agrees about it. */
 export const INTRO_PLAYS = (() => {
+  if (import.meta.env.SSR) return false; // the build, writing the pages' HTML
   if (window.location.pathname !== '/' || window.location.hash) return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {

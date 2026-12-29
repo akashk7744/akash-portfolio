@@ -73,6 +73,17 @@ export default function Pager({ slug }: { slug: string }) {
         <PagerLink project={prev} dir="prev" />
         <PagerLink project={next} dir="next" />
       </Reveal>
+      <p className="pd-pager__credit">
+        <span>
+          Case study by{' '}
+          <Link to="/" data-cursor>
+            Akash Khangare
+          </Link>
+        </span>{' '}
+        <Link to="/projects" data-cursor>
+          See all projects
+        </Link>
+      </p>
     </nav>
   );
 }

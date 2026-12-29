@@ -21,7 +21,7 @@ import Picture from '@/components/Picture';
 /**
  * Words rise out of a clipped line box - the site's signature entrance. The
  * split words are hidden from assistive tech and the intact string set
- * beside them for it to read. The observer watches the unclipped wrapper: each word parks
+ * beside them for it to read (see .pd-sr[data-text]). The observer watches the unclipped wrapper: each word parks
  * below its own overflow-hidden box, where an observer on the word would see a
  * ratio of zero forever.
  */
@@ -40,11 +40,11 @@ export function MaskWords({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
 
-  if (reduce) return <span className={className}>{text}</span>;
+  if (reduce || import.meta.env.SSR) return <span className={className}>{text}</span>;
 
   return (
     <span ref={ref} className={className}>
-      <span className="pd-sr">{text}</span>
+      <span className="pd-sr" data-text={text} />
       {text.split(' ').map((word, i) => (
         <span className="pd-word" key={`${word}-${i}`} aria-hidden="true">
           <motion.span
@@ -53,7 +53,9 @@ export function MaskWords({
             animate={inView ? { y: '0%' } : { y: '115%' }}
             transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
           >
-            {word}
+            {/* the space keeps the words apart in the page's text; at the
+                end of its box it takes no room */}
+            {word}{' '}
           </motion.span>
         </span>
       ))}
@@ -75,11 +77,11 @@ export function FadeWords({ text, className }: { text: string; className?: strin
     return observeReveal(el);
   }, [reduce]);
 
-  if (reduce) return <p className={className}>{text}</p>;
+  if (reduce || import.meta.env.SSR) return <p className={className}>{text}</p>;
 
   return (
     <p ref={ref} className={`pd-fadewords ${className ?? ''}`}>
-      <span className="pd-sr">{text}</span>
+      <span className="pd-sr" data-text={text} />
       {text.split(' ').map((word, i) => (
         <span
           className="pd-fadeword"
@@ -165,8 +167,8 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   );
 }
 
-/** Counts a figure up once it is seen. Writes nodeValue, never textContent:
-    the cursor watches body for childList mutations. */
+/** Counts a figure up once it is seen. The moving figure is drawn from an
+    attribute, so the page's text only ever holds the real one. */
 export function CountUp({ value }: { value: string }) {
   const match = /^(\d+(?:\.\d+)?)(.*)$/.exec(value.trim());
   const ref = useRef<HTMLSpanElement>(null);
@@ -175,6 +177,7 @@ export function CountUp({ value }: { value: string }) {
   const numeric = Boolean(match);
   const target = match ? Number(match[1]) : 0;
   const decimals = match && match[1].includes('.') ? match[1].split('.')[1].length : 0;
+  const suffix = match?.[2] ?? '';
 
   useEffect(() => {
     if (!numeric || !inView || reduce) return;
@@ -182,21 +185,22 @@ export function CountUp({ value }: { value: string }) {
       duration: 1.4,
       ease: EASE,
       onUpdate: (v) => {
-        const node = ref.current?.firstChild;
-        if (node) node.nodeValue = v.toFixed(decimals);
+        if (ref.current) ref.current.dataset.text = v.toFixed(decimals) + suffix;
       },
     });
     return () => controls.stop();
-  }, [numeric, inView, reduce, target, decimals]);
+  }, [numeric, inView, reduce, target, decimals, suffix]);
 
   if (!match) return <>{value}</>;
 
   return (
     <>
-      <span aria-hidden="true">
-        <span ref={ref}>{reduce ? target.toFixed(decimals) : (0).toFixed(decimals)}</span>
-        {match[2]}
-      </span>
+      <span
+        ref={ref}
+        className="pd-count"
+        aria-hidden="true"
+        data-text={(reduce ? target : 0).toFixed(decimals) + suffix}
+      />
       <span className="pd-sr">{value}</span>
     </>
   );

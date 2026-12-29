@@ -71,6 +71,15 @@ export default function About() {
               Currently at <strong>EC Infosolutions Pvt Ltd</strong>, creating intuitive digital
               experiences for websites and mobile apps.
             </p>
+            <p>
+              I'm open to <strong>full-time roles and freelance projects</strong> and work remotely
+              with teams worldwide on product design, UX audits, design systems, mobile apps and web
+              platforms.
+            </p>
+            <p>
+              I trained in UI/UX design at <strong>Felix-IT Systems</strong> and hold an M.Sc. in
+              Zoology (2022).
+            </p>
           </div>
 
           <a

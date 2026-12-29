@@ -56,6 +56,17 @@ function Quote({ testimonial, active }: { testimonial: Testimonial; active: bool
   const { measureRef, lines } = useVisualLines(testimonial.quote);
   const words = testimonial.quote.split(' ');
 
+  /* The lines are measured in a browser; the build writes the quote whole. */
+  if (import.meta.env.SSR)
+    return (
+      <blockquote>
+        <p>{testimonial.quote}</p>
+        <footer>
+          <strong>{testimonial.name}</strong>, {testimonial.role}
+        </footer>
+      </blockquote>
+    );
+
   return (
     <blockquote
       className={`testimonials__quote ${active ? 'active' : ''}`}
@@ -140,7 +151,7 @@ export default function Testimonials() {
           Kind Words
         </p>
         <h2 className="section-title" data-reveal>
-          What collaborators
+          What collaborators{' '}
           <br />
           <em>say</em>
         </h2>

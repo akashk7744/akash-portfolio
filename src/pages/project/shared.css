@@ -113,6 +113,13 @@
   white-space: nowrap;
   border: 0;
 }
+/* The spoken copy of a line whose visible words are split up to animate. Drawn
+   from an attribute, so the page's own text holds each line once: search
+   engines read both copies as text, and saw every heading twice. */
+.pd-sr[data-text]::before,
+.pd-count::before {
+  content: attr(data-text);
+}
 
 /* ── Section marker ────────────────────────────────────────────────────── */
 
@@ -626,6 +633,31 @@
   .pd-pager__dir {
     font-size: 0.75rem;
   }
+}
+
+/* Who made this, and the way to the rest of the work. */
+.pd-pager__credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+  margin-top: 1.5rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: var(--tap);
+  color: var(--pd-muted);
+}
+.pd-pager__credit a {
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--pd-hair-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.3s;
+  cursor: none;
+}
+.pd-pager__credit a:hover {
+  text-decoration-color: currentColor;
 }
 
 /* ═══ Focus ══════════════════════════════════════════════════════════════ */

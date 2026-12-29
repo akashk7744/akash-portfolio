@@ -1,9 +1,10 @@
-import { defineConfig, runnerImport, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createHash } from 'crypto'
 import { existsSync, readFileSync, readdirSync } from 'fs'
 import type { AtRule as AtRuleNode, Plugin as PostcssPlugin, Rule } from 'postcss'
 import { dirname, join, resolve } from 'path'
+import { staticPages } from './scripts/static-pages.ts'
 
 /* @dimforge/rapier3d-compat (the physics engine behind the hero's lanyard)
    ships its 1.5 MB WebAssembly binary twice: as a real .wasm file, and
@@ -181,146 +182,6 @@ function caseStudyRoutes(page: string): Record<string, string[]> {
   )
 }
 
-/* The routes other than Home are lazy chunks, which the browser only learns
-   about once the entry bundle and the framework have downloaded and run: on a
-   slow phone a deep link to a case study sat for two seconds before its own
-   code was even requested. This writes a tiny script into index.html that
-   reads the path and, for a split route, starts that route's chunk, its
-   imports and its stylesheet alongside the entry bundle. It only hints
-   downloads - React still loads and renders the route exactly as before - and
-   the files are the same ones the lazy import fetches, so nothing loads twice.
-   Build only; the dev server serves modules unbundled. */
-function preloadRouteChunks(routes: Record<string, string[]>): Plugin {
-  let base = '/'
-  return {
-    name: 'preload-route-chunks',
-    apply: 'build',
-    configResolved(config) {
-      base = config.base
-    },
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        const bundle = ctx.bundle
-        if (!bundle) return
-        const chunks = Object.values(bundle).filter((c) => c.type === 'chunk')
-        const entry = chunks.find((c) => c.isEntry)
-        // what the entry already pulls in statically needs no second hint
-        const loaded = new Set<string>()
-        const walk = (file: string) => {
-          if (loaded.has(file)) return
-          loaded.add(file)
-          const c = bundle[file]
-          if (c?.type === 'chunk') c.imports.forEach(walk)
-        }
-        if (entry) walk(entry.fileName)
-
-        // every file once, and each route as positions in that list
-        const files: string[] = []
-        const map: Record<string, number[]> = {}
-        for (const [path, pages] of Object.entries(routes)) {
-          const js: string[] = []
-          const css = new Set<string>()
-          const seen = new Set<string>()
-          const add = (file: string) => {
-            if (seen.has(file) || loaded.has(file)) return
-            seen.add(file)
-            const c = bundle[file]
-            if (c?.type !== 'chunk') return
-            js.push(base + file)
-            c.viteMetadata?.importedCss.forEach((f) => css.add(base + f))
-            c.imports.forEach(add)
-          }
-          for (const page of pages) {
-            const chunk = chunks.find((c) => c.facadeModuleId?.replace(/\\/g, '/').endsWith(page))
-            if (chunk) add(chunk.fileName)
-            else this.warn?.(`preload-route-chunks: no chunk for ${page}`)
-          }
-          map[path] = [...js, ...css].map((f) => {
-            if (!files.includes(f)) files.push(f)
-            return files.indexOf(f)
-          })
-        }
-        if (!Object.keys(map).length) return
-        const script =
-          `<script>(function(f,m,p){(m[p.replace(/\\/$/,'')]||[]).forEach(function(i){` +
-          `var l=document.createElement('link'),u=f[i];` +
-          `if(/css$/.test(u)){l.rel='preload';l.as='style'}else l.rel='modulepreload';` +
-          `l.crossOrigin='';l.href=u;document.head.appendChild(l)})` +
-          `})(${JSON.stringify(files)},${JSON.stringify(map)},location.pathname)</script>`
-        /* Straight after the viewport tag: past <meta charset>, which has to
-           sit in the first 1024 bytes, and ahead of the stylesheets, which
-           would hold an inline script back until they had downloaded. */
-        const anchor = /<meta name="viewport"[^>]*>/
-        if (!anchor.test(html)) {
-          this.warn?.('preload-route-chunks: no viewport meta, hint skipped')
-          return
-        }
-        return html.replace(anchor, (m) => `${m}\n    ${script}`)
-      },
-    },
-  }
-}
-
-/* Link previews. The crawlers behind LinkedIn, Slack and the rest do not run
-   JavaScript, so every case study showed them the home page's title. This
-   writes each one its own copy of index.html - the same page, with its own
-   title, description and address in the head - which the host serves for that
-   path ahead of the catch-all in vercel.json. */
-const SITE = 'https://akashkhangare.vercel.app'
-function projectHeads(): Plugin {
-  type Details = Record<string, { slug: string; title: string; heroDesc: string }>
-  const esc = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-  return {
-    name: 'project-heads',
-    apply: 'build',
-    generateBundle: {
-      order: 'post',
-      async handler(_, bundle) {
-        const page = bundle['index.html']
-        if (page?.type !== 'asset') return this.warn('project-heads: no index.html, skipped')
-        const html = String(page.source)
-        const { module } = await runnerImport<{ PROJECT_DETAILS: Details }>(
-          resolve(__dirname, 'src/data/projectDetails.ts'),
-          { configFile: false, logLevel: 'error' },
-        )
-        const pages = [
-          {
-            // as in src/pages/Projects.tsx
-            path: 'projects',
-            name: 'Projects',
-            about:
-              'Every project by Akash Khangare - UI/UX case studies across mobile apps, web platforms and design systems.',
-          },
-          ...Object.values(module.PROJECT_DETAILS).map((p) => ({
-            path: `project/${p.slug}`,
-            name: p.title,
-            about: p.heroDesc,
-          })),
-        ]
-        for (const p of pages) {
-          const title = esc(`${p.name} - Akash Khangare`)
-          const desc = esc(p.about)
-          const url = `${SITE}/${p.path}`
-          const set = (s: string, at: RegExp, value: string) => {
-            if (!at.test(s)) this.error(`project-heads: ${at} is not in index.html`)
-            return s.replace(at, (_m, a: string, b: string) => a + value + b)
-          }
-          let out = set(html, /(<title>)[^<]*(<\/title>)/, title)
-          out = set(out, /(<link rel="canonical" href=")[^"]*(")/, url)
-          out = set(out, /(<meta property="og:url" content=")[^"]*(")/, url)
-          for (const tag of ['property="og:', 'name="twitter:']) {
-            out = set(out, new RegExp(`(<meta ${tag}title" content=")[^"]*(")`), title)
-            out = set(out, new RegExp(`(<meta ${tag}description" content=")[^"]*(")`), desc)
-          }
-          this.emitFile({ type: 'asset', fileName: `${p.path}/index.html`, source: out })
-        }
-      },
-    },
-  }
-}
-
 /* Hover effects only where a pointer can hover.
 
    A touch screen has no hover, so browsers fake one: the first tap on an
@@ -394,11 +255,20 @@ export default defineConfig({
     rapierWasmAsset(),
     imageVariants(),
     resumePages(),
-    preloadRouteChunks({
-      '/projects': ['src/pages/Projects.tsx'],
-      ...caseStudyRoutes('src/pages/project/index.ts'),
+    staticPages({
+      root: __dirname,
+      chunks: {
+        '/projects': ['src/pages/Projects.tsx'],
+        ...caseStudyRoutes('src/pages/project/index.ts'),
+      },
+      // their titles are set in the serif, not the headline face
+      headlineFonts: Object.fromEntries(
+        Object.keys(caseStudyRoutes(''))
+          .filter((path) => !/culture-max|intrinsicvalue/.test(path))
+          .map((path) => [path, 'dm-serif-display-normal-latin']),
+      ),
+      plugins: () => [rapierWasmAsset(), imageVariants(), resumePages()],
     }),
-    projectHeads(),
   ],
   resolve: {
     alias: {

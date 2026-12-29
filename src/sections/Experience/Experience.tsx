@@ -17,7 +17,7 @@ export default function Experience() {
           Career Journey
         </p>
         <h2 className="section-title" data-reveal>
-          Where craft
+          Where craft{' '}
           <br />
           <em>meets career</em>
         </h2>

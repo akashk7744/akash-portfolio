@@ -171,6 +171,7 @@ export default function Lightbox({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose, step]);
 
+  if (import.meta.env.SSR) return null; // closed until it is asked for
   return createPortal(
     <AnimatePresence>
       {open && (

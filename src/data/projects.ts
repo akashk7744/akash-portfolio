@@ -35,7 +35,7 @@ export const PROJECTS: Project[] = [
     title: 'Culture Max',
     category: 'Games · Mobile App',
     desc: 'A playful Marathi language and brain-teaser game - card-based puzzles and daily challenges that blend entertainment with multilingual learning for all ages.',
-    tags: ['Mobile App', 'UI/UX', 'Games', 'Android'],
+    tags: ['Mobile App', 'UI/UX', 'Games', 'iOS & Android'],
     color: '#02A4AB',
     year: '2024',
     role: 'UI/UX Designer',

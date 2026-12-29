@@ -437,6 +437,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     ],
     impact: [
       { value: '4.6★', label: 'Google Play rating, from 30 reviews', source: 'Google Play, Dec 2026' },
+      { value: '1K+', label: 'Downloads on Google Play', source: 'Google Play, Dec 2026' },
     ],
     learnings: [
       'A familiar pattern, the vertical feed, carried the newest idea in the product: yoga as a short daily habit.',
@@ -952,12 +953,12 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       { label: 'Publisher', value: 'EC Infosolutions Pvt. Ltd.' },
     ],
     role: {
-      summary: 'I was the sole UI/UX designer on Culture Max, from game concept to Android prototype.',
+      summary: 'I was the sole UI/UX designer on Culture Max, from game concept to prototype on iOS and Android.',
       items: [
         'Shaped card-based puzzles and script-identification play.',
         'Designed the daily challenges and leaderboards that keep players returning.',
         'Created the bright visual style for a wide age range.',
-        'Prototyped and refined the core gameplay and navigation for Android.',
+        'Prototyped and refined the core gameplay and navigation for iOS and Android.',
       ],
     },
     problems: [
@@ -1062,7 +1063,9 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
       'Guess the Script: choose the script of a sentence',
       'Guess the Gender',
     ],
-    impact: [],
+    impact: [
+      { value: '1K+', label: 'Downloads on Google Play', source: 'Google Play, Dec 2026' },
+    ],
     learnings: [
       'Simple controls (drag, pick or type) let one game work across a very wide age range.',
       'A daily, dated challenge gives a reason to return that a static game doesn’t have.',

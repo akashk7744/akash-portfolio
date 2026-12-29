@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import Cursor from '@/components/Cursor';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import Intro from '@/components/Intro';
@@ -96,25 +95,23 @@ export default function App() {
   const ready = useAfterCurtainPaints();
 
   return (
-    <HelmetProvider>
-      <BrowserRouter>
-        {ready && <PrefetchRoutes />}
-        <a
-          className="skip-link"
-          href="#main"
-          onClick={(e) => {
-            e.preventDefault();
-            const main = document.getElementById('main');
-            main?.focus({ preventScroll: true });
-            main?.scrollIntoView({ behavior: 'instant' });
-          }}
-        >
-          Skip to content
-        </a>
-        <Intro />
-        {ready && <Page />}
-      </BrowserRouter>
-    </HelmetProvider>
+    <BrowserRouter>
+      {ready && <PrefetchRoutes />}
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          const main = document.getElementById('main');
+          main?.focus({ preventScroll: true });
+          main?.scrollIntoView({ behavior: 'instant' });
+        }}
+      >
+        Skip to content
+      </a>
+      <Intro />
+      {ready && <Page />}
+    </BrowserRouter>
   );
 }
 

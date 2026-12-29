@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useParams } from 'react-router-dom';
 import { PROJECT_DETAILS } from '@/data/projectDetails';
 import { PROJECTS } from '@/data/projects';
 import { useCardOrigin } from '@/hooks/useCardReturn';
+import { usePageMeta } from '@/hooks/usePageMeta';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Lightbox from '@/components/Lightbox';
@@ -62,6 +62,7 @@ export default function ProjectDetail() {
 
   const detail = slug ? PROJECT_DETAILS[slug] : undefined;
   const entry = slug ? CASES[slug] : undefined;
+  usePageMeta(detail && entry ? `/project/${detail.slug}` : null);
   /* Held for as long as the project is: the entry swaps its lazy stand-in for
      the real component once that has loaded, and picking that up halfway
      through a visit would remount the page. */
@@ -87,12 +88,6 @@ export default function ProjectDetail() {
 
   return (
     <>
-      <Helmet>
-        {/* one string child: react-helmet drops a <title> built from several */}
-        <title>{`${detail.title} - Akash Khangare`}</title>
-        <meta name="description" content={detail.heroDesc} />
-      </Helmet>
-
       <Nav dark={DARK_HEROES.has(detail.slug)} />
       <main
         id="main"

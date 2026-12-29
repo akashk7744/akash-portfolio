@@ -20,6 +20,8 @@
          the face. Inline and dependency-free, so it costs no round trip. -->
     <script>
       (function () {
+        // the script runs, so the plain copy of the page is not needed
+        document.documentElement.classList.add('js');
         try {
           var saved = localStorage.getItem('akx-theme');
           var theme = saved === 'dark' ? 'dark' : 'light';
@@ -32,14 +34,14 @@
     </script>
 
     <!-- Primary SEO -->
-    <title>Akash Khangare · UI/UX Designer</title>
-    <!-- No static description: every route sets its own through Helmet, and on
-         React 19 Helmet adds its tag rather than replacing one here, which left
-         two descriptions on every page with this generic one first. The og: and
-         twitter: tags below still give link previews a default. -->
+    <title>Akash Khangare · UI/UX Designer in Pune, India</title>
+    <!-- These are the home page's. The build writes every other page its own
+         copy of this file, with its own values, from src/data/seo.ts (see
+         scripts/static-pages.ts), and usePageMeta updates them in place as a
+         visitor moves between pages. -->
+    <meta name="description" content="Akash Khangare is a UI/UX designer in Pune, India, who turns complex products in health, finance and mapping into simple mobile and web apps." />
     <meta name="author" content="Akash Khangare" />
-    <meta name="robots" content="index, follow" />
-    <meta name="keywords" content="UI/UX Designer, Product Designer, User Experience, Interaction Design, Akash Khangare, Portfolio" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://akashkhangare.vercel.app/" />
 
     <!-- Typography is self-hosted (src/fonts.css). Two faces are
@@ -58,8 +60,8 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://akashkhangare.vercel.app/" />
-    <meta property="og:title" content="Akash Khangare · UI/UX Designer" />
-    <meta property="og:description" content="UI/UX Designer crafting digital experiences that matter. Explore case studies in user-centered design, interaction design, and product thinking." />
+    <meta property="og:title" content="Akash Khangare · UI/UX Designer in Pune, India" />
+    <meta property="og:description" content="Akash Khangare is a UI/UX designer in Pune, India, who turns complex products in health, finance and mapping into simple mobile and web apps." />
     <meta property="og:image" content="https://akashkhangare.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -67,8 +69,8 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Akash Khangare · UI/UX Designer" />
-    <meta name="twitter:description" content="UI/UX Designer crafting digital experiences that matter. Explore case studies in user-centered design, interaction design, and product thinking." />
+    <meta name="twitter:title" content="Akash Khangare · UI/UX Designer in Pune, India" />
+    <meta name="twitter:description" content="Akash Khangare is a UI/UX designer in Pune, India, who turns complex products in health, finance and mapping into simple mobile and web apps." />
     <meta name="twitter:image" content="https://akashkhangare.vercel.app/og-image.png" />
   </head>
   <body>

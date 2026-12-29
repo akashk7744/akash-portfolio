@@ -39,7 +39,7 @@ export default function Process() {
           My Process
         </p>
         <h2 className="section-title" data-reveal>
-          How great design
+          How great design{' '}
           <br />
           <em>gets made</em>
         </h2>

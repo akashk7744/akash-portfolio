@@ -100,7 +100,7 @@ const Footer = memo(function Footer() {
           </span>
           <div className="footer__intro">
             <p className="footer__tagline">
-              Designing with intention.
+              Designing with intention.{' '}
               <br />
               Shipping with care.
             </p>

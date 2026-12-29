@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
+import { usePageMeta } from '@/hooks/usePageMeta';
 import './NotFound.css';
 
 export default function NotFound() {
+  usePageMeta(null);
   const navigate = useNavigate();
 
   const goHome = useCallback(() => {
@@ -12,9 +13,6 @@ export default function NotFound() {
 
   return (
     <>
-      <Helmet>
-        <title>404 - Akash Khangare</title>
-      </Helmet>
       <main id="main" tabIndex={-1} className="not-found">
         <div className="not-found__content">
           <span className="not-found__code">404</span>
@@ -34,6 +32,8 @@ export default function NotFound() {
               />
             </svg>
           </button>
+          {/* the button needs the script; the plain HTML gets a link */}
+          {import.meta.env.SSR && <a href="/">Back to Home</a>}
         </div>
       </main>
     </>

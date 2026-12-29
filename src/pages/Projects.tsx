@@ -1,7 +1,7 @@
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ProjectCard from '@/components/ProjectCard';
+import { usePageMeta } from '@/hooks/usePageMeta';
 import { useReveal } from '@/hooks/useReveal';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
@@ -9,17 +9,11 @@ import { PROJECTS } from '@/data/projects';
 import './Projects.css';
 
 export default function Projects() {
+  usePageMeta('/projects');
   useReveal();
 
   return (
     <>
-      <Helmet>
-        <title>Projects - Akash Khangare</title>
-        <meta
-          name="description"
-          content="Every project by Akash Khangare - UI/UX case studies across mobile apps, web platforms and design systems."
-        />
-      </Helmet>
       <Nav dark />
       <main id="main" tabIndex={-1} className="projects">
         <section className="projects-hero">
