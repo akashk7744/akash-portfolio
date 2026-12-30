@@ -39,10 +39,7 @@ export default function About() {
                 {/* Rests on the drawing and resolves to the photo above under
                     the cursor. Drop this line and the plain <img> takes over
                     again. The %20 is the space in the filename. */}
-                <ShaderPortraitReveal
-                  src="/akash-portrait.jpg"
-                  hiddenSrc="/before-reveal.webp"
-                />
+                <ShaderPortraitReveal src="/akash-portrait.jpg" hiddenSrc="/before-reveal.webp" />
               </div>
               <span className="about__portrait-frame" aria-hidden="true" />
               <span className="about__portrait-badge">Pixel Alchemist</span>
@@ -52,56 +49,90 @@ export default function About() {
           <div className="about__right">
             <div className="about__bio" data-reveal>
               <p className="about__lead">
-              Hi, I'm <strong>Akash Khangare</strong> - a UI/UX Designer based in Pune, passionate
-              about creating user-centered designs that are both aesthetically pleasing and
-              functional. I believe great design is invisible: it just works.
-            </p>
-            <p>
-              I turn ambiguity into <strong>clear product design direction</strong> and ship with
-              cross-functional teams at speed - translating messy, complex problems into focused,
-              buildable experiences.
-            </p>
-            <p>
-              I build with <strong>AI</strong> too, prototyping ideas and exploring the edge of
-              design and technology. I'm hands-on in <strong>Visual Studio Code</strong> and{' '}
-              <strong>Claude Code</strong>, moving fluidly from design straight into working
-              prototypes.
-            </p>
-            <p>
-              Currently at <strong>EC Infosolutions Pvt Ltd</strong>, creating intuitive digital
-              experiences for websites and mobile apps.
-            </p>
-            <p>
-              I'm open to <strong>full-time roles and freelance projects</strong> and work remotely
-              with teams worldwide on product design, UX audits, design systems, mobile apps and web
-              platforms.
-            </p>
-            <p>
-              I trained in UI/UX design at <strong>Felix-IT Systems</strong> and hold an M.Sc. in
-              Zoology (2022).
-            </p>
-          </div>
+                Hi, I'm <strong>Akash Khangare</strong>&nbsp;- a UI/UX Designer based in Pune,
+                India, with <b>over 3 years of professional experience</b> creating intuitive,
+                visually compelling, and user-centered digital experiences. I believe great design
+                is invisible: it simplifies complexity and works effortlessly.
+              </p>
+              <p>
+                My expertise spans the <strong>entire product design lifecycle</strong>, including
+                user research, information architecture, wireframing, UI design, design systems,
+                prototyping, usability testing, and developer handoff.
+              </p>
+              <p>
+                I integrate <strong>AI-powered design and agentic workflows</strong> using{' '}
+                <strong>
+                  Figma MCP, Firecrawl MCP, Claude Code, Visual Studio Code, and Readdy.ai
+                </strong>{' '}
+                to accelerate research, explore creative solutions, and build functional prototypes,
+                bridging the gap between design and development.
+              </p>
+              <p>
+                I leverage <strong>Claude Skills</strong>&nbsp;- Unslop, Figma Use, Figma Generate
+                Design, UI/UX Pro Max, Frontend Design, Mobile Native, Better UI, and Design Taste
+                Frontend&nbsp;- to enhance design quality, usability, responsiveness, and
+                design-to-code workflows.
+              </p>
+              <p>
+                For design inspiration and industry best practices, I actively explore{' '}
+                <strong>
+                  Mobbin, Dribbble, Behance, Awwwards, Refero, and{' '}
+                  <span className="about__keep">Land-book</span>
+                </strong>{' '}
+                while maintaining originality in my work.
+              </p>
+              <p>
+                I currently work at{' '}
+                <strong>
+                  EC Infosolutions <span className="about__keep">Pvt. Ltd.</span>
+                </strong>
+                , contributing to{' '}
+                <strong>8+ production applications across 7 industry domains</strong>&nbsp;- AI,
+                FinTech, SaaS, Wellness, Maritime, Enterprise, and Utilities.
+              </p>
+              <p>
+                I completed my UI/UX design training at{' '}
+                <strong>
+                  <span className="about__keep">Felix-IT</span> Systems
+                </strong>{' '}
+                and hold an <strong>M.Sc. in Zoology (2022)</strong>, bringing an analytical and
+                multidisciplinary perspective to design.
+              </p>
+              <p>
+                I'm open to{' '}
+                <strong>
+                  full-time opportunities, freelance projects, and remote collaborations worldwide
+                </strong>
+                , specializing in product design, UX audits, design systems, mobile apps, responsive
+                web platforms, and <span className="about__keep">AI-assisted</span> prototyping.
+              </p>
+              <p>
+                Driven by <strong>design, technology, and artificial intelligence</strong>, I aim to
+                create innovative, future-ready digital experiences that deliver meaningful value to
+                users and businesses.
+              </p>
+            </div>
 
-          <a
-            href={RESUME}
-            onClick={viewResume}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="about__resume"
-            data-reveal
-            data-cursor
-          >
-            Resume
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path
-                d="M9 3v9M5 8l4 4 4-4M4 14h10"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
+            <a
+              href={RESUME}
+              onClick={viewResume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about__resume"
+              data-reveal
+              data-cursor
+            >
+              Resume
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path
+                  d="M9 3v9M5 8l4 4 4-4M4 14h10"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
           </div>
         </div>
 

@@ -176,7 +176,12 @@ export default function Testimonials() {
           ))}
         </div>
 
-        <div className="testimonials__nav" role="group" aria-label="Choose a testimonial">
+        <div
+          className="testimonials__nav"
+          style={{ '--count': TESTIMONIALS.length } as React.CSSProperties}
+          role="group"
+          aria-label="Choose a testimonial"
+        >
           {TESTIMONIALS.map((_, i) => (
             <button
               key={i}

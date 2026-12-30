@@ -58,6 +58,15 @@
   right: 0;
   visibility: hidden;
   pointer-events: none;
+  /* the drawn lines follow this copy, so no review ends on a single word */
+  text-wrap: pretty;
+}
+
+/* A hyphenated word ("high-quality") must measure as one piece. Left free to
+   break at its hyphen, it counted as part of the line it started on, which then
+   ran too long and wrapped a second time when drawn. */
+.testimonials__measure [data-word] {
+  white-space: nowrap;
 }
 
 .testimonials__text {
@@ -263,7 +272,7 @@
 }
 
 /* Phones and tablets: the 20rem box left the quote floating between two bands
-   of nothing. All four quotes share one grid cell instead, so the box is
+   of nothing. All the quotes share one grid cell instead, so the box is
    exactly as tall as the longest of them at this width: still no jump when
    they rotate, and no spare height. */
 @media (max-width: 1279px) {
@@ -314,7 +323,7 @@
   }
 
   /* Bar is full-height and simply fades with its quote, so the stacked inactive
-     copies don't leave four accent rules showing at once. */
+     copies don't leave every accent rule showing at once. */
   .testimonials__text::before {
     transform: scaleY(1);
     opacity: 0;
@@ -334,16 +343,22 @@
   touch-action: pan-y;
 }
 
-/* Phones and tablets: the dots' targets grow sideways only as far as the gap,
-   and 1.5rem left the resting 8px dot a 32px-wide target. 2.25rem brings each
-   to the full 44px without neighbours overlapping; the row is still only
-   ~160px. */
+/* Phones and tablets: the dots' targets grow sideways only as far as the gap.
+   2.25rem brings each to the full 44px without neighbours overlapping; where
+   the row would then outgrow the screen, the gap gives way so every dot and the
+   pause button (3rem between them and the active pill) stay on one line. The
+   quote also swipes, so the dots are not the only way through on a phone. */
 @media (max-width: 1279px) {
   .testimonials__nav {
-    gap: 2.25rem;
+    --dot-gap: clamp(
+      0.5rem,
+      calc((100vw - 2 * var(--gutter) - 3rem) / var(--count) - 0.5rem),
+      2.25rem
+    );
+    gap: var(--dot-gap);
   }
   .testimonials__dot {
-    --dot-gap: 2.25rem;
+    --dot-gap: inherit;
   }
   /* measured from inside the button's 1px border, so the border is added back;
      without it the target came out at 42px */

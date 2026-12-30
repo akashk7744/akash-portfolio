@@ -37,8 +37,6 @@
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
   gap: 5rem;
-  /* the bio sits on the portrait's horizontal centre line, not its top edge */
-  align-items: center;
 }
 
 /* ── Portrait (photo-ready) ── */
@@ -148,8 +146,8 @@
 
 /* lead paragraph - larger opening line */
 .about__bio .about__lead {
-  font-size: 1.2rem;
-  line-height: 1.7;
+  font-size: 1.1rem;
+  line-height: 1.6;
   color: var(--cream);
 }
 
@@ -158,20 +156,27 @@
 }
 
 .about__bio p {
-  font-size: 1rem;
-  line-height: 1.8;
+  font-size: 0.925rem;
+  line-height: 1.65;
   color: rgba(245, 240, 232, 0.7);
-  margin-bottom: 1.2rem;
+  margin-bottom: 0.85rem;
+  /* no last line of a single word */
+  text-wrap: pretty;
 }
 
-.about__bio strong {
+.about__bio :is(strong, b) {
   color: var(--cream);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* names that must not split over two lines */
+.about__keep {
+  white-space: nowrap;
 }
 
 /* The name carries the accent. Scoped to the lead deliberately: it is the only
-   strong in the bio that is a name rather than a term - the other five are
-   emphasis on a phrase and stay cream, or the accent stops meaning anything.
+   strong in the bio that is a name rather than a term - the others are
+   emphasis on a phrase and stay cream (the lead's own is a <b>), or the accent stops meaning anything.
 
    --rust rather than the literal #c84b2f. .about is held out of the theme
    inversion, so the token is that exact value here in both themes, and reading
@@ -540,20 +545,22 @@
   }
 }
 
-/* Tablets and sideways phones: portrait and bio side by side, as on a
-   desktop. Stacked, the photo stood alone at the left with half the screen
-   empty beside it, and the bio ran the full 720px under it. The button moves
-   up under the photo (display: contents frees it from the bio's column), where
-   the shorter column has the room. */
-@media (min-width: 700px) and (max-width: 900px) {
+/* Landscape tablets and up: portrait and bio side by side. The button sits under
+   the photo (display: contents frees it from the bio's column), where the
+   shorter column has the room. */
+@media (min-width: 1000px) {
   .about__grid {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    grid-template-rows: auto 1fr;
+    /* the photo holds one size, the bio takes the rest */
+    grid-template-columns: 25rem minmax(0, 1fr);
+    /* the even rows above and below hold the photo and button, as one group, on
+       the text's horizontal centre line */
+    grid-template-rows: 1fr auto auto 1fr;
     grid-template-areas:
+      '. bio'
       'portrait bio'
-      'resume bio';
-    gap: 2.5rem clamp(2.5rem, 6vw, 3.5rem);
-    align-items: start;
+      'resume bio'
+      '. bio';
+    gap: 0 5rem;
   }
   .about__left {
     grid-area: portrait;
@@ -565,23 +572,36 @@
     grid-area: bio;
     margin-bottom: 0;
   }
+  .about__bio p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+  }
   .about__bio p:last-child {
     margin-bottom: 0;
   }
   .about__resume {
     grid-area: resume;
     justify-content: center;
+    /* clears the offset frame under the photo */
+    margin-top: 3rem;
   }
   .about__portrait {
     margin: 0;
   }
 }
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .about__grid {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+}
 
-/* 500-699px is too narrow for two columns - the bio ran on ~500px past the
+/* 500-999px is too narrow for two columns - the bio ran on ~500px past the
    photo - and too wide for a full-width photo, nearly 600px tall. The
    introduction sits beside the photo and the rest of the copy starts, full
    width, under both. */
-@media (min-width: 500px) and (max-width: 699px) {
+@media (min-width: 500px) and (max-width: 999px) {
   .about__grid {
     display: flow-root;
   }
@@ -604,15 +624,23 @@
     margin-bottom: 0;
   }
 }
+/* wide enough for the second paragraph to fit beside the photo as well */
+@media (min-width: 700px) and (max-width: 999px) {
+  .about__left {
+    width: 16.5rem;
+    margin-right: 3rem;
+  }
+  .about__bio p:nth-child(2) {
+    clear: none;
+  }
+  .about__bio p:nth-child(3) {
+    clear: left;
+  }
+}
 
-/* Landscape tablets keep the desktop's two columns, but from the top: centred
-   on a bio this much taller, the photo hung ~130px below the heading. */
 @media (min-width: 901px) and (max-width: 1279px) {
   .about__header {
     margin-bottom: 3rem;
-  }
-  .about__grid {
-    align-items: start;
   }
 }
 
@@ -642,12 +670,7 @@
     margin-bottom: 0;
   }
   .about__bio .about__lead {
-    font-size: 1.125rem;
-    line-height: 1.6;
-  }
-  .about__bio p {
-    line-height: 1.7;
-    margin-bottom: 1rem;
+    font-size: 1.0625rem;
   }
   .about__resume {
     display: flex;
