@@ -28,6 +28,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "app-store-screenshots": {
+      "commit": "ed6801a4d6c09f287e4d9a9bd6260d699082d2d5",
+      "computedHash": "111feb38f338b58e5356d6f21e20fb72097ae07179f39fae53fe1a6932038e81",
+      "skillPath": "skills/app-store-screenshots/SKILL.md",
+      "source": "ParthJadhav/app-store-screenshots",
+      "sourceType": "github"
+    },
     "apple-design": {
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "computedHash": "163ba8b42c7d9d5ccb08674266d4727c9ec610b9d876c906b1f29ce5e0d933da",
