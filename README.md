@@ -1,4 +1,4 @@
-# Akash Khanagre - UI/UX Designer Portfolio
+# Akash Khangare - UI/UX Designer Portfolio
 
 A modern, animated portfolio built with React + Vite + Three.js.
 
